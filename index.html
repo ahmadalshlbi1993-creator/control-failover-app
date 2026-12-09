@@ -235,20 +235,17 @@
         ctx.lineWidth = 18;
         ctx.strokeRect(26, 26, 460, 460);
 
-        // قوس القفل العلوي
         ctx.strokeStyle = "#f8fafc";
         ctx.lineWidth = 34;
         ctx.beginPath();
         ctx.arc(256, 195, 76, Math.PI, 0, false);
         ctx.stroke();
 
-        // جسم القفل
         ctx.fillStyle = "#38bdf8";
         ctx.beginPath();
         ctx.roundRect(142, 205, 228, 185, 28);
         ctx.fill();
 
-        // ثقب المفتاح
         ctx.fillStyle = "#070e1a";
         ctx.beginPath();
         ctx.arc(256, 278, 22, 0, Math.PI * 2);
@@ -278,9 +275,10 @@
       } catch (e) {}
     })();
 
-    const VAULT_STORAGE_KEY = "sy_vault_full_custom_fields_v1";
+    const VAULT_STORAGE_KEY = "sy_vault_ownership_release_v1";
 
     const DEFAULT_SOUQ_FIXED = {
+      ownerName: "أحمد الشلبي",
       projectUrl: "https://ahmadalshlabi.neocities.org/",
       programPassword: "",
       supabaseUrl: "https://upmlsnxwbaqojpjpluor.supabase.co",
@@ -315,14 +313,14 @@
       el.textContent = msg;
       el.style.display = "block";
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { el.style.display = "none"; }, 2000);
+      toastTimer = setTimeout(() => { el.style.display = "none"; }, 2200);
     }
 
     function createBackupFromFixed(index, progName, fixedInfo, customFieldsTemplate) {
       const cleanBaseName = (progName || "البرنامج").replace(/\s*الفعلي\s*$/, "").trim() || "البرنامج";
       const customMap = {};
       (customFieldsTemplate || []).forEach(cf => {
-        customMap[cf.id] = ""; // يبقى فارغاً بشكل افتراضي ولا يضر بالمزامنة
+        customMap[cf.id] = "";
       });
 
       return {
@@ -346,6 +344,7 @@
 
     function createDefaultProgram(name, icon, fixedPreset) {
       const fixedInfo = Object.assign({
+        ownerName: "أحمد الشلبي",
         projectUrl: "",
         programPassword: "",
         supabaseUrl: "",
@@ -647,9 +646,11 @@
       if (!p) return;
       const cleanVal = (fixedKey === "projectUrl" || fixedKey === "supabaseUrl") ? sanitizeUrlField(val) : val;
       p.fixedInfo[fixedKey] = cleanVal;
-      p.backups.forEach(b => {
-        b[fixedKey] = cleanVal;
-      });
+      if (fixedKey !== "ownerName") {
+        p.backups.forEach(b => {
+          b[fixedKey] = cleanVal;
+        });
+      }
       await persistOuterVault();
     }
 
@@ -717,6 +718,67 @@
       );
     }
 
+    // توليد ونسخ ترويسة حقوق الملكية + سجل إثبات الإصدار لنسخة محددة
+    function generateAndCopyBackupOwnershipHeader(progId, bkIdx) {
+      const p = vaultStore.programs.find(x => x.id === progId);
+      if (!p) return;
+      const b = p.backups.find(x => x.index === bkIdx);
+      if (!b) return;
+
+      const owner = (p.fixedInfo && p.fixedInfo.ownerName) || "أحمد الشلبي";
+      const year = new Date().getFullYear();
+      const nowIso = new Date().toISOString().slice(0, 16).replace("T", " ");
+      const envLabel = b.syncState === "prod" ? "النسخة الفعلية (Production)" : (b.syncState === "demo" ? "النسخة التجريبية (Demo)" : "نسخة احتياطية مستقلة");
+      const versionStr = b.versionTag || `Backup-${b.index}`;
+      const dateStr = b.releaseDate || nowIso;
+      const urlStr = sanitizeUrlField(b.projectUrl || p.fixedInfo.projectUrl || "");
+      const notesStr = b.notes || "إصدار محفوظ وموثق في الخزنة";
+
+      const headerBlock = [
+        "<!-- ==========================================================================",
+        `  جميع الحقوق محفوظة © ${year} - ${owner}`,
+        `  البرنامج: ${p.name} | السجل: ${b.title}`,
+        `  رقم الإصدار: ${versionStr} | تاريخ الإصدار/التوثيق: ${dateStr}`,
+        `  حالة البيئة: ${envLabel}`,
+        urlStr ? `  الرابط الرسمي المعتمد: ${urlStr}` : null,
+        `  سجل التعديلات: ${notesStr}`,
+        "  يُمنع نسخ أو إعادة توزيع أو تعديل الكود المصدري أو الهوية بدون إذن خطي من المالك.",
+        "=========================================================================== -->"
+      ].filter(Boolean).join("\n");
+
+      copyTextSafe(headerBlock, "تم توليد ونسخ ترويسة حقوق الملكية وسجل الإصدار");
+    }
+
+    // توليد ونسخ سجل الملكية الشامل للبرنامج بكل نسخه
+    function generateAndCopyFullProgramOwnershipLog(progId) {
+      const p = vaultStore.programs.find(x => x.id === progId);
+      if (!p) return;
+
+      const owner = (p.fixedInfo && p.fixedInfo.ownerName) || "أحمد الشلبي";
+      const year = new Date().getFullYear();
+      const nowIso = new Date().toISOString().slice(0, 16).replace("T", " ");
+      const urlStr = sanitizeUrlField(p.fixedInfo.projectUrl || "");
+
+      const lines = [
+        "<!-- ==========================================================================",
+        `  وثيقة ملكية وسجل إثبات إصدارات البرنامج © ${year}`,
+        `  اسم البرنامج: ${p.name}`,
+        `  المالك وصاحب الحقوق: ${owner}`,
+        urlStr ? `  الرابط الرسمي: ${urlStr}` : null,
+        `  تاريخ استخراج السجل: ${nowIso}`,
+        "  --------------------------------------------------------------------------"
+      ];
+
+      p.backups.forEach(b => {
+        const st = b.syncState === "prod" ? "فعلي" : (b.syncState === "demo" ? "تجريبي" : "غير متزامن");
+        lines.push(`  • ${b.title} | الإصدار: ${b.versionTag || "-"} | التاريخ: ${b.releaseDate || "-"} | الحالة: ${st}`);
+        if (b.notes) lines.push(`    ملاحظات: ${b.notes}`);
+      });
+
+      lines.push("=========================================================================== -->");
+      copyTextSafe(lines.filter(Boolean).join("\n"), "تم نسخ سجل الملكية الشامل للبرنامج");
+    }
+
     async function toggleBackupSyncMenu(progId, idx) {
       const p = vaultStore.programs.find(x => x.id === progId);
       if (!p) return;
@@ -761,15 +823,16 @@
       await persistOuterVault();
     }
 
-    function copyTextSafe(val) {
+    function copyTextSafe(val, customToast) {
       if (!val) {
         showMiniToast("الحقل فارغ");
         return;
       }
+      const msg = customToast || "تم النسخ";
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(val).then(() => showMiniToast("تم النسخ")).catch(() => fallbackCopy(val));
+        navigator.clipboard.writeText(val).then(() => showMiniToast(msg)).catch(() => fallbackCopy(val, msg));
       } else {
-        fallbackCopy(val);
+        fallbackCopy(val, msg);
       }
     }
 
@@ -789,14 +852,14 @@
       copyTextSafe(String(b.customValues[cfId] ?? ""));
     }
 
-    function fallbackCopy(val) {
+    function fallbackCopy(val, customToast) {
       const ta = document.createElement("textarea");
       ta.value = val;
       document.body.appendChild(ta);
       ta.select();
       document.execCommand("copy");
       document.body.removeChild(ta);
-      showMiniToast("تم النسخ");
+      showMiniToast(customToast || "تم النسخ");
     }
 
     function renderBackupField(progId, bkIdx, label, fieldKey, placeholder, value) {
@@ -844,7 +907,10 @@
                   <strong>${escHtml(b.title)}</strong>
                   <div class="muted">${syncBadge(b)}</div>
                 </div>
-                <button type="button" class="btn btn-primary" onclick="toggleBackupSyncMenu(${p.id}, ${b.index})">🔄 مزامنة</button>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-ghost" onclick="generateAndCopyBackupOwnershipHeader(${p.id}, ${b.index})" title="توليد ونسخ ترويسة حقوق الملكية + سجل إثبات الإصدار">📜 نسخ حقوق الملكية</button>
+                  <button type="button" class="btn btn-primary" onclick="toggleBackupSyncMenu(${p.id}, ${b.index})">🔄 مزامنة</button>
+                </div>
               </div>
 
               ${b.menuOpen ? `
@@ -899,7 +965,7 @@
                   <span class="live-prog-icon">${escHtml(p.icon || "🛒")}</span>
                   <span>
                     <strong style="font-size:15px;display:block;">${escHtml(p.name || "برنامج بدون اسم")}</strong>
-                    <span class="muted">اضغط لضبط معلومات البرنامج الفعلي، رمز المرور، والحقول الإضافية</span>
+                    <span class="muted">اضغط لضبط معلومات البرنامج الفعلي، الملكية، والحقول الإضافية</span>
                   </span>
                 </span>
                 <span class="muted">${p.editorOpen ? "▲ إغلاق" : "▼ فتح"}</span>
@@ -909,7 +975,7 @@
 
             ${p.editorOpen ? `
               <div class="editor-panel">
-                <div class="grid-3" style="margin-bottom:10px;">
+                <div class="grid-2" style="margin-bottom:10px;">
                   <div>
                     <span class="field-title">أيقونة البرنامج</span>
                     <input type="text" value="${escAttr(p.icon)}" oninput="updateProgramMeta(${p.id}, 'icon', this.value)" />
@@ -917,6 +983,10 @@
                   <div>
                     <span class="field-title">اسم البرنامج الفعلي</span>
                     <input type="text" value="${escAttr(p.name)}" oninput="updateProgramMeta(${p.id}, 'name', this.value)" />
+                  </div>
+                  <div>
+                    <span class="field-title">مالك البرنامج / حقوق الملكية</span>
+                    <input type="text" value="${escAttr(p.fixedInfo.ownerName || 'أحمد الشلبي')}" oninput="updateProgramFixedField(${p.id}, 'ownerName', this.value)" />
                   </div>
                   <div>
                     <span class="field-title">رمز أو كلمة مرور البرنامج</span>
@@ -964,7 +1034,10 @@
                   </div>
                 </div>
 
-                <div style="margin-top:12px;">
+                <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-primary" onclick="generateAndCopyFullProgramOwnershipLog(${p.id})">
+                    📜 توليد ونسخ ترويسة حقوق الملكية + سجل إثبات الإصدار
+                  </button>
                   <button type="button" class="btn btn-success" onclick="restoreFixedInfoToBackups(${p.id})">
                     🛡️ استعادة وملء المعلومات الثابتة للنسخ الاحتياطية (مع ترك خانات التعديل فارغة)
                   </button>
