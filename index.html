@@ -1,182 +1,461 @@
-<!-- خزنة المفاتيح وكلمات المرور بكلمة مرور منفصلة (واجهة + منطق التشفير) -->
-<div id="vaultCard" class="card" style="margin-bottom:18px">
-  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-    <div>
-      <h3 style="margin:0;font-size:15px">🔐 خزنة المفاتيح وكلمات المرور (مشفرة AES-GCM)</h3>
-      <span id="vaultStatusText" class="muted">الحالة: مقفلة — تحتاج كلمة مرور مستقلة لفتحها</span>
-    </div>
-    <div id="vaultActions" style="display:flex;gap:8px;flex-wrap:wrap">
-      <input id="vaultPassInput" type="password" placeholder="كلمة مرور الخزنة المنفصلة" style="width:210px;margin:0;padding:8px 10px" />
-      <button class="btn-primary" onclick="unlockVault()">فتح الخزنة</button>
-    </div>
-  </div>
-
-  <div id="vaultBody" style="display:none;margin-top:14px">
-    <div class="row">
-      <input id="vaultTitle" placeholder="العنوان (مثال: حساب Supabase أو مفتاح نسخة)" />
-      <input id="vaultUser" placeholder="اسم المستخدم أو البريد أو المعرف" />
-      <input id="vaultSecret" type="password" placeholder="كلمة المرور أو المفتاح السري" />
-      <button class="btn-primary" onclick="addVaultItem()">حفظ مشفر في الخزنة</button>
-    </div>
-
-    <div id="vaultList" style="margin-top:12px"></div>
-  </div>
-</div>
-
-<script>
-  const VAULT_STORAGE_KEY = "control_vault_secrets_v1";
-  let vaultSessionKey = null;
-  let vaultUnlockedItems = [];
-
-  async function deriveAesKey(passphrase, saltBytes) {
-    const enc = new TextEncoder();
-    const baseKey = await crypto.subtle.importKey(
-      "raw",
-      enc.encode(passphrase),
-      "PBKDF2",
-      false,
-      ["deriveKey"]
-    );
-    return crypto.subtle.deriveKey(
-      { name: "PBKDF2", salt: saltBytes, iterations: 150000, hash: "SHA-256" },
-      baseKey,
-      { name: "AES-GCM", length: 256 },
-      false,
-      ["encrypt", "decrypt"]
-    );
-  }
-
-  function bytesToBase64(bytes) {
-    let bin = "";
-    bytes.forEach(b => (bin += String.fromCharCode(b)));
-    return btoa(bin);
-  }
-
-  function base64ToBytes(b64) {
-    const bin = atob(b64);
-    const out = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
-    return out;
-  }
-
-  async function encryptVaultData(items, passphrase) {
-    const salt = crypto.getRandomValues(new Uint8Array(16));
-    const iv = crypto.getRandomValues(new Uint8Array(12));
-    const key = await deriveAesKey(passphrase, salt);
-    const encoded = new TextEncoder().encode(JSON.stringify(items));
-    const cipherBuffer = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, encoded);
-
-    return JSON.stringify({
-      v: 1,
-      salt: bytesToBase64(salt),
-      iv: bytesToBase64(iv),
-      data: bytesToBase64(new Uint8Array(cipherBuffer))
-    });
-  }
-
-  async function decryptVaultData(payloadStr, passphrase) {
-    const parsed = JSON.parse(payloadStr);
-    const salt = base64ToBytes(parsed.salt);
-    const iv = base64ToBytes(parsed.iv);
-    const data = base64ToBytes(parsed.data);
-    const key = await deriveAesKey(passphrase, salt);
-    const plainBuffer = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, data);
-    return JSON.parse(new TextDecoder().decode(plainBuffer));
-  }
-
-  async function unlockVault() {
-    const pass = document.getElementById("vaultPassInput").value;
-    if (!pass || pass.length < 4) {
-      return alert("أدخل كلمة مرور قوية للخزنة (4 أحرف أو أرقام على الأقل).");
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مزامنة الخزنة مع البرنامج الفعلي والتجريبي</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #172033;
+      --card-soft: #0f172a;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --success: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --border: #27354f;
     }
 
-    const stored = localStorage.getItem(VAULT_STORAGE_KEY);
-    try {
-      vaultUnlockedItems = stored ? await decryptVaultData(stored, pass) : [];
-      vaultSessionKey = pass;
-      document.getElementById("vaultPassInput").value = "";
-      document.getElementById("vaultBody").style.display = "block";
-      document.getElementById("vaultStatusText").textContent = "الحالة: مفتوحة مؤقتاً في الذاكرة";
-      document.getElementById("vaultActions").innerHTML =
-        `<button class="btn-warn" onclick="lockVault()">قفل الخزنة الآن</button>`;
-      renderVaultItems();
-    } catch {
-      alert("كلمة مرور الخزنة غير صحيحة أو البيانات المشفرة لا تطابقها!");
-    }
-  }
-
-  function lockVault() {
-    vaultSessionKey = null;
-    vaultUnlockedItems = [];
-    document.getElementById("vaultBody").style.display = "none";
-    document.getElementById("vaultList").innerHTML = "";
-    document.getElementById("vaultStatusText").textContent = "الحالة: مقفلة — تحتاج كلمة مرور مستقلة لفتحها";
-    document.getElementById("vaultActions").innerHTML = `
-      <input id="vaultPassInput" type="password" placeholder="كلمة مرور الخزنة المنفصلة" style="width:210px;margin:0;padding:8px 10px" />
-      <button class="btn-primary" onclick="unlockVault()">فتح الخزنة</button>
-    `;
-  }
-
-  async function addVaultItem() {
-    if (!vaultSessionKey) return alert("افتح الخزنة أولاً.");
-    const title = document.getElementById("vaultTitle").value.trim();
-    const user = document.getElementById("vaultUser").value.trim();
-    const secret = document.getElementById("vaultSecret").value;
-    if (!title || !secret) return alert("أدخل العنوان والسر/كلمة المرور.");
-
-    vaultUnlockedItems.unshift({
-      id: "sec-" + Date.now(),
-      title,
-      user,
-      secret,
-      revealed: false
-    });
-
-    const encrypted = await encryptVaultData(vaultUnlockedItems, vaultSessionKey);
-    localStorage.setItem(VAULT_STORAGE_KEY, encrypted);
-
-    document.getElementById("vaultTitle").value = "";
-    document.getElementById("vaultUser").value = "";
-    document.getElementById("vaultSecret").value = "";
-    renderVaultItems();
-  }
-
-  function toggleRevealSecret(id) {
-    const item = vaultUnlockedItems.find(x => x.id === id);
-    if (!item) return;
-    item.revealed = !item.revealed;
-    renderVaultItems();
-  }
-
-  async function deleteVaultItem(id) {
-    if (!vaultSessionKey) return;
-    vaultUnlockedItems = vaultUnlockedItems.filter(x => x.id !== id);
-    const encrypted = await encryptVaultData(vaultUnlockedItems, vaultSessionKey);
-    localStorage.setItem(VAULT_STORAGE_KEY, encrypted);
-    renderVaultItems();
-  }
-
-  function renderVaultItems() {
-    const container = document.getElementById("vaultList");
-    if (!vaultUnlockedItems.length) {
-      container.innerHTML = `<div class="muted">لا توجد مفاتيح أو كلمات مرور محفوظة في الخزنة بعد.</div>`;
-      return;
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
     }
 
-    container.innerHTML = vaultUnlockedItems.map(item => `
-      <div class="slot-item">
-        <div>
-          <div style="font-weight:700;font-size:13px">${item.title}</div>
-          <div class="muted">المعرف/المستخدم: ${item.user || "—"}</div>
-          <div style="margin-top:4px;font-family:monospace;font-size:13px">
-            السر: ${item.revealed ? item.secret : "••••••••••••"}
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      line-height: 1.5;
+    }
+
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    h2, h3 {
+      margin: 0 0 10px;
+      font-size: 16px;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-soft);
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 13px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .btn-primary { background: var(--accent); color: #052033; }
+    .btn-success { background: var(--success); color: #052e16; }
+    .btn-warn { background: var(--warn); color: #271700; }
+    .btn-danger { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); }
+    .btn-ghost { background: var(--card-soft); color: var(--text); border-color: var(--border); }
+
+    .shortcut-box {
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+
+    .row-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .vault-item {
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+
+    .sync-log {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.09);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      font-size: 13px;
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div>
+        <strong>🛡️ الخزنة ومزامنة النسخ مع البرنامج</strong>
+        <div class="muted" id="vaultStatusText">حالة الخزنة: مقفلة</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-danger" onclick="lockVault()">🔒 قفل الخزنة</button>
+      </div>
+    </div>
+
+    <!-- فتح الخزنة -->
+    <div id="unlockCard" class="card">
+      <h2>🔑 فتح الخزنة</h2>
+      <div class="muted" style="margin-bottom:10px;">أدخل كلمة مرور الخزنة (في المرة الأولى اكتب كلمة مرور جديدة لإنشائها).</div>
+      <div class="grid-2" style="margin-bottom:10px;">
+        <input id="vaultPassInput" type="password" placeholder="كلمة مرور الخزنة..." />
+      </div>
+      <button class="btn btn-primary" onclick="unlockVault()">🔓 فتح الخزنة</button>
+      <div id="unlockError" class="muted" style="color:#fca5a5;margin-top:8px;"></div>
+    </div>
+
+    <!-- المحتوى بعد الفتح -->
+    <div id="mainCardArea" class="hidden">
+
+      <!-- روابط البرنامج الفعلي والتجريبي واختصاراتهما -->
+      <div class="card">
+        <h3>🔗 روابط البرنامج الفعلي والتجريبي واختصاراتهما</h3>
+        <div class="grid-2">
+          <div class="shortcut-box">
+            <label class="muted">رابط البرنامج الفعلي (Production)</label>
+            <input id="prodUrlInput" type="url" placeholder="https://example.com/prod" oninput="saveAll()" style="margin-top:6px;" />
+            <div class="row-actions">
+              <button class="btn btn-success" onclick="openTargetUrl('prod')">🚀 فتح البرنامج الفعلي</button>
+              <button class="btn btn-ghost" onclick="copyTargetUrl('prod')">📋 نسخ رابط الفعلي</button>
+              <button class="btn btn-primary" onclick="prepareShortcutMode('prod')">📲 اختصار البرنامج الفعلي</button>
+            </div>
+          </div>
+
+          <div class="shortcut-box">
+            <label class="muted">رابط البرنامج التجريبي (Demo)</label>
+            <input id="demoUrlInput" type="url" placeholder="https://example.com/demo" oninput="saveAll()" style="margin-top:6px;" />
+            <div class="row-actions">
+              <button class="btn btn-warn" onclick="openTargetUrl('demo')">🧪 فتح البرنامج التجريبي</button>
+              <button class="btn btn-ghost" onclick="copyTargetUrl('demo')">📋 نسخ رابط التجريبي</button>
+              <button class="btn btn-primary" onclick="prepareShortcutMode('demo')">📲 اختصار البرنامج التجريبي</button>
+            </div>
           </div>
         </div>
-        <div style="display:flex;gap:6px">
-          <button class="btn-ghost" onclick="toggleRevealSecret('${item.id}')">${item.revealed ? "إخفاء" : "إظهار"}</button>
-          <button class="btn-danger" onclick="deleteVaultItem('${item.id}')">حذف</button>
-        </div>
+
+        <div id="shortcutHelperBox" class="sync-log hidden"></div>
       </div>
-    `).join("");
-  }
-</script>
+
+      <!-- إضافة نسخة/عنصر للخزنة ومزامنته مع الفعلي أو التجريبي -->
+      <div class="card">
+        <h3>📦 إضافة نسخة/عنصر للخزنة ومزامنته مع البرنامج</h3>
+        <div class="grid-3">
+          <input id="itemNameInput" type="text" placeholder="اسم النسخة أو العنصر (مثال: نسخة v1.2)" />
+          <input id="itemSecretInput" type="text" placeholder="مفتاح / رابط / كلمة سر أو بيانات النسخة" />
+          <select id="itemTargetSelect">
+            <option value="prod">البرنامج الفعلي</option>
+            <option value="demo">البرنامج التجريبي</option>
+          </select>
+        </div>
+
+        <div class="row-actions">
+          <button class="btn btn-success" onclick="addAndSyncItem()">➕ حفظ ومزامنة مع البرنامج</button>
+          <button class="btn btn-primary" onclick="syncAllVaultToTarget('prod')">🔄 مزامنة الكل مع البرنامج الفعلي</button>
+          <button class="btn btn-warn" onclick="syncAllVaultToTarget('demo')">🔄 مزامنة الكل مع البرنامج التجريبي</button>
+        </div>
+
+        <div id="syncBanner" class="sync-log">جاهز للمزامنة مع البرنامج الفعلي أو التجريبي.</div>
+      </div>
+
+      <!-- قائمة عناصر/نسخ الخزنة -->
+      <div class="card">
+        <h3>📋 نسخ وعناصر الخزنة وحالة مزامنتها</h3>
+        <div id="vaultItemsContainer"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "simple_vault_program_sync_v1";
+    let currentPass = null;
+    let data = {
+      prodUrl: "",
+      demoUrl: "",
+      items: []
+    };
+
+    async function deriveKey(password, salt) {
+      const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"]);
+      return crypto.subtle.deriveKey(
+        { name: "PBKDF2", salt, iterations: 120000, hash: "SHA-256" },
+        base,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["encrypt", "decrypt"]
+      );
+    }
+
+    async function encryptData(obj, password) {
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const key = await deriveKey(password, salt);
+      const cipher = await crypto.subtle.encrypt(
+        { name: "AES-GCM", iv },
+        key,
+        new TextEncoder().encode(JSON.stringify(obj))
+      );
+      return JSON.stringify({
+        s: Array.from(salt),
+        iv: Array.from(iv),
+        d: Array.from(new Uint8Array(cipher))
+      });
+    }
+
+    async function decryptData(raw, password) {
+      const parsed = JSON.parse(raw);
+      const key = await deriveKey(password, new Uint8Array(parsed.s));
+      const plain = await crypto.subtle.decrypt(
+        { name: "AES-GCM", iv: new Uint8Array(parsed.iv) },
+        key,
+        new Uint8Array(parsed.d)
+      );
+      return JSON.parse(new TextDecoder().decode(plain));
+    }
+
+    async function unlockVault() {
+      const pass = document.getElementById("vaultPassInput").value;
+      const err = document.getElementById("unlockError");
+      err.textContent = "";
+
+      if (!pass || pass.length < 4) {
+        err.textContent = "أدخل كلمة مرور من 4 أحرف/أرقام على الأقل.";
+        return;
+      }
+
+      const existing = localStorage.getItem(STORAGE_KEY);
+      try {
+        if (existing) {
+          data = await decryptData(existing, pass);
+        } else {
+          data = { prodUrl: "", demoUrl: "", items: [] };
+          localStorage.setItem(STORAGE_KEY, await encryptData(data, pass));
+        }
+        currentPass = pass;
+        document.getElementById("vaultPassInput").value = "";
+        document.getElementById("unlockCard").classList.add("hidden");
+        document.getElementById("mainCardArea").classList.remove("hidden");
+        document.getElementById("vaultStatusText").textContent = "حالة الخزنة: مفتوحة ومشفّرة محلياً";
+        renderUI();
+      } catch (e) {
+        err.textContent = "كلمة مرور الخزنة غير صحيحة.";
+      }
+    }
+
+    function lockVault() {
+      currentPass = null;
+      data = { prodUrl: "", demoUrl: "", items: [] };
+      document.getElementById("vaultItemsContainer").innerHTML = "";
+      document.getElementById("mainCardArea").classList.add("hidden");
+      document.getElementById("unlockCard").classList.remove("hidden");
+      document.getElementById("vaultStatusText").textContent = "حالة الخزنة: مقفلة";
+    }
+
+    async function saveAll() {
+      if (!currentPass) return;
+      data.prodUrl = document.getElementById("prodUrlInput").value.trim();
+      data.demoUrl = document.getElementById("demoUrlInput").value.trim();
+      localStorage.setItem(STORAGE_KEY, await encryptData(data, currentPass));
+    }
+
+    function getUrlByType(type) {
+      return type === "prod"
+        ? document.getElementById("prodUrlInput").value.trim()
+        : document.getElementById("demoUrlInput").value.trim();
+    }
+
+    function openTargetUrl(type) {
+      const url = getUrlByType(type);
+      if (!url) return alert(type === "prod" ? "أدخل رابط البرنامج الفعلي أولاً." : "أدخل رابط البرنامج التجريبي أولاً.");
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    async function copyTargetUrl(type) {
+      const url = getUrlByType(type);
+      if (!url) return alert("لا يوجد رابط لإدخاله/نسخه.");
+      await navigator.clipboard.writeText(url);
+      alert("تم نسخ الرابط.");
+    }
+
+    function prepareShortcutMode(type) {
+      const url = getUrlByType(type);
+      const label = type === "prod" ? "البرنامج الفعلي" : "البرنامج التجريبي";
+      const box = document.getElementById("shortcutHelperBox");
+      box.classList.remove("hidden");
+
+      if (!url) {
+        box.textContent = `ضع رابط (${label}) أولاً ثم اضغط زر الاختصار.`;
+        return;
+      }
+
+      // توجيه مباشر لرابط النسخة لإنشاء اختصار لها من قائمة المتصفح (⋮ -> الإضافة إلى الشاشة الرئيسية)
+      box.innerHTML = `
+        <div><strong>اختصار ${label}:</strong> سيتم فتح الرابط مباشرة لتتمكن من إضافته إلى الشاشة الرئيسية من قائمة المتصفح (⋮ ← الإضافة إلى الشاشة الرئيسية).</div>
+        <div class="row-actions">
+          <a class="btn btn-primary" href="${escAttr(url)}" target="_blank" rel="noopener noreferrer">فتح رابط ${label} الآن</a>
+        </div>
+      `;
+    }
+
+    async function addAndSyncItem() {
+      if (!currentPass) return;
+      const name = document.getElementById("itemNameInput").value.trim();
+      const secret = document.getElementById("itemSecretInput").value.trim();
+      const target = document.getElementById("itemTargetSelect").value;
+      if (!name && !secret) return;
+
+      const targetUrl = getUrlByType(target);
+      const now = new Date().toLocaleTimeString("ar");
+
+      data.items.unshift({
+        id: Date.now(),
+        name: name || "نسخة بدون اسم",
+        secret,
+        target,
+        targetUrl,
+        syncedAt: now
+      });
+
+      document.getElementById("itemNameInput").value = "";
+      document.getElementById("itemSecretInput").value = "";
+      await saveAll();
+      renderItems();
+      document.getElementById("syncBanner").textContent =
+        `تمت مزامنة (${data.items[0].name}) مع ${target === "prod" ? "البرنامج الفعلي" : "البرنامج التجريبي"} في ${now}.`;
+    }
+
+    async function syncSingleItem(id, target) {
+      const item = data.items.find(x => x.id === id);
+      if (!item) return;
+      const now = new Date().toLocaleTimeString("ar");
+      item.target = target;
+      item.targetUrl = getUrlByType(target);
+      item.syncedAt = now;
+      await saveAll();
+      renderItems();
+      document.getElementById("syncBanner").textContent =
+        `تمت مزامنة (${item.name}) مع ${target === "prod" ? "البرنامج الفعلي" : "البرنامج التجريبي"} في ${now}.`;
+    }
+
+    async function syncAllVaultToTarget(target) {
+      const now = new Date().toLocaleTimeString("ar");
+      const targetUrl = getUrlByType(target);
+      data.items.forEach(item => {
+        item.target = target;
+        item.targetUrl = targetUrl;
+        item.syncedAt = now;
+      });
+      await saveAll();
+      renderItems();
+      document.getElementById("syncBanner").textContent =
+        `تمت مزامنة جميع عناصر الخزنة مع ${target === "prod" ? "البرنامج الفعلي" : "البرنامج التجريبي"} في ${now}.`;
+    }
+
+    async function deleteItem(id) {
+      data.items = data.items.filter(x => x.id !== id);
+      await saveAll();
+      renderItems();
+    }
+
+    function renderUI() {
+      document.getElementById("prodUrlInput").value = data.prodUrl || "";
+      document.getElementById("demoUrlInput").value = data.demoUrl || "";
+      renderItems();
+    }
+
+    function renderItems() {
+      const box = document.getElementById("vaultItemsContainer");
+      if (!data.items.length) {
+        box.innerHTML = `<div class="muted">لا توجد نسخ أو عناصر محفوظة في الخزنة بعد.</div>`;
+        return;
+      }
+
+      box.innerHTML = data.items.map(item => `
+        <div class="vault-item">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong>${escHtml(item.name)}</strong>
+            <span class="muted">${item.target === "prod" ? "🚀 البرنامج الفعلي" : "🧪 البرنامج التجريبي"} • مزامنة: ${escHtml(item.syncedAt || "-")}</span>
+          </div>
+          <div class="muted" style="margin-top:4px;">البيانات/النسخة: <code>${escHtml(item.secret)}</code></div>
+          ${item.targetUrl ? `<div class="muted" style="margin-top:2px;">الرابط: ${escHtml(item.targetUrl)}</div>` : ""}
+          <div class="row-actions">
+            <button class="btn btn-success" onclick="syncSingleItem(${item.id}, 'prod')">مزامنة مع الفعلي</button>
+            <button class="btn btn-warn" onclick="syncSingleItem(${item.id}, 'demo')">مزامنة مع التجريبي</button>
+            <button class="btn btn-danger" onclick="deleteItem(${item.id})">حذف</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function escHtml(v) {
+      return String(v ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+
+    function escAttr(v) {
+      return String(v ?? "").replace(/"/g, "&quot;");
+    }
+  </script>
+</body>
+</html>
