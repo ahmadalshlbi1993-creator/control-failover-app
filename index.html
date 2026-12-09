@@ -1,0 +1,182 @@
+<!-- خزنة المفاتيح وكلمات المرور بكلمة مرور منفصلة (واجهة + منطق التشفير) -->
+<div id="vaultCard" class="card" style="margin-bottom:18px">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+    <div>
+      <h3 style="margin:0;font-size:15px">🔐 خزنة المفاتيح وكلمات المرور (مشفرة AES-GCM)</h3>
+      <span id="vaultStatusText" class="muted">الحالة: مقفلة — تحتاج كلمة مرور مستقلة لفتحها</span>
+    </div>
+    <div id="vaultActions" style="display:flex;gap:8px;flex-wrap:wrap">
+      <input id="vaultPassInput" type="password" placeholder="كلمة مرور الخزنة المنفصلة" style="width:210px;margin:0;padding:8px 10px" />
+      <button class="btn-primary" onclick="unlockVault()">فتح الخزنة</button>
+    </div>
+  </div>
+
+  <div id="vaultBody" style="display:none;margin-top:14px">
+    <div class="row">
+      <input id="vaultTitle" placeholder="العنوان (مثال: حساب Supabase أو مفتاح نسخة)" />
+      <input id="vaultUser" placeholder="اسم المستخدم أو البريد أو المعرف" />
+      <input id="vaultSecret" type="password" placeholder="كلمة المرور أو المفتاح السري" />
+      <button class="btn-primary" onclick="addVaultItem()">حفظ مشفر في الخزنة</button>
+    </div>
+
+    <div id="vaultList" style="margin-top:12px"></div>
+  </div>
+</div>
+
+<script>
+  const VAULT_STORAGE_KEY = "control_vault_secrets_v1";
+  let vaultSessionKey = null;
+  let vaultUnlockedItems = [];
+
+  async function deriveAesKey(passphrase, saltBytes) {
+    const enc = new TextEncoder();
+    const baseKey = await crypto.subtle.importKey(
+      "raw",
+      enc.encode(passphrase),
+      "PBKDF2",
+      false,
+      ["deriveKey"]
+    );
+    return crypto.subtle.deriveKey(
+      { name: "PBKDF2", salt: saltBytes, iterations: 150000, hash: "SHA-256" },
+      baseKey,
+      { name: "AES-GCM", length: 256 },
+      false,
+      ["encrypt", "decrypt"]
+    );
+  }
+
+  function bytesToBase64(bytes) {
+    let bin = "";
+    bytes.forEach(b => (bin += String.fromCharCode(b)));
+    return btoa(bin);
+  }
+
+  function base64ToBytes(b64) {
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  async function encryptVaultData(items, passphrase) {
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const key = await deriveAesKey(passphrase, salt);
+    const encoded = new TextEncoder().encode(JSON.stringify(items));
+    const cipherBuffer = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, encoded);
+
+    return JSON.stringify({
+      v: 1,
+      salt: bytesToBase64(salt),
+      iv: bytesToBase64(iv),
+      data: bytesToBase64(new Uint8Array(cipherBuffer))
+    });
+  }
+
+  async function decryptVaultData(payloadStr, passphrase) {
+    const parsed = JSON.parse(payloadStr);
+    const salt = base64ToBytes(parsed.salt);
+    const iv = base64ToBytes(parsed.iv);
+    const data = base64ToBytes(parsed.data);
+    const key = await deriveAesKey(passphrase, salt);
+    const plainBuffer = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, data);
+    return JSON.parse(new TextDecoder().decode(plainBuffer));
+  }
+
+  async function unlockVault() {
+    const pass = document.getElementById("vaultPassInput").value;
+    if (!pass || pass.length < 4) {
+      return alert("أدخل كلمة مرور قوية للخزنة (4 أحرف أو أرقام على الأقل).");
+    }
+
+    const stored = localStorage.getItem(VAULT_STORAGE_KEY);
+    try {
+      vaultUnlockedItems = stored ? await decryptVaultData(stored, pass) : [];
+      vaultSessionKey = pass;
+      document.getElementById("vaultPassInput").value = "";
+      document.getElementById("vaultBody").style.display = "block";
+      document.getElementById("vaultStatusText").textContent = "الحالة: مفتوحة مؤقتاً في الذاكرة";
+      document.getElementById("vaultActions").innerHTML =
+        `<button class="btn-warn" onclick="lockVault()">قفل الخزنة الآن</button>`;
+      renderVaultItems();
+    } catch {
+      alert("كلمة مرور الخزنة غير صحيحة أو البيانات المشفرة لا تطابقها!");
+    }
+  }
+
+  function lockVault() {
+    vaultSessionKey = null;
+    vaultUnlockedItems = [];
+    document.getElementById("vaultBody").style.display = "none";
+    document.getElementById("vaultList").innerHTML = "";
+    document.getElementById("vaultStatusText").textContent = "الحالة: مقفلة — تحتاج كلمة مرور مستقلة لفتحها";
+    document.getElementById("vaultActions").innerHTML = `
+      <input id="vaultPassInput" type="password" placeholder="كلمة مرور الخزنة المنفصلة" style="width:210px;margin:0;padding:8px 10px" />
+      <button class="btn-primary" onclick="unlockVault()">فتح الخزنة</button>
+    `;
+  }
+
+  async function addVaultItem() {
+    if (!vaultSessionKey) return alert("افتح الخزنة أولاً.");
+    const title = document.getElementById("vaultTitle").value.trim();
+    const user = document.getElementById("vaultUser").value.trim();
+    const secret = document.getElementById("vaultSecret").value;
+    if (!title || !secret) return alert("أدخل العنوان والسر/كلمة المرور.");
+
+    vaultUnlockedItems.unshift({
+      id: "sec-" + Date.now(),
+      title,
+      user,
+      secret,
+      revealed: false
+    });
+
+    const encrypted = await encryptVaultData(vaultUnlockedItems, vaultSessionKey);
+    localStorage.setItem(VAULT_STORAGE_KEY, encrypted);
+
+    document.getElementById("vaultTitle").value = "";
+    document.getElementById("vaultUser").value = "";
+    document.getElementById("vaultSecret").value = "";
+    renderVaultItems();
+  }
+
+  function toggleRevealSecret(id) {
+    const item = vaultUnlockedItems.find(x => x.id === id);
+    if (!item) return;
+    item.revealed = !item.revealed;
+    renderVaultItems();
+  }
+
+  async function deleteVaultItem(id) {
+    if (!vaultSessionKey) return;
+    vaultUnlockedItems = vaultUnlockedItems.filter(x => x.id !== id);
+    const encrypted = await encryptVaultData(vaultUnlockedItems, vaultSessionKey);
+    localStorage.setItem(VAULT_STORAGE_KEY, encrypted);
+    renderVaultItems();
+  }
+
+  function renderVaultItems() {
+    const container = document.getElementById("vaultList");
+    if (!vaultUnlockedItems.length) {
+      container.innerHTML = `<div class="muted">لا توجد مفاتيح أو كلمات مرور محفوظة في الخزنة بعد.</div>`;
+      return;
+    }
+
+    container.innerHTML = vaultUnlockedItems.map(item => `
+      <div class="slot-item">
+        <div>
+          <div style="font-weight:700;font-size:13px">${item.title}</div>
+          <div class="muted">المعرف/المستخدم: ${item.user || "—"}</div>
+          <div style="margin-top:4px;font-family:monospace;font-size:13px">
+            السر: ${item.revealed ? item.secret : "••••••••••••"}
+          </div>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button class="btn-ghost" onclick="toggleRevealSecret('${item.id}')">${item.revealed ? "إخفاء" : "إظهار"}</button>
+          <button class="btn-danger" onclick="deleteVaultItem('${item.id}')">حذف</button>
+        </div>
+      </div>
+    `).join("");
+  }
+</script>
