@@ -3,6 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070e1a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="الخزنة" />
+  <link id="dynamicManifest" rel="manifest" href="" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" href="" />
   <title>الخزنة والنسخ الاحتياطي وإدارة البرامج</title>
   <style>
     :root {
@@ -82,6 +88,10 @@
       background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 13px; margin-top: 10px;
     }
 
+    .custom-field-box {
+      background: rgba(17, 28, 48, 0.7); border: 1px dashed var(--border); border-radius: 10px; padding: 10px; margin-top: 8px;
+    }
+
     .backups-grid {
       display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 12px;
     }
@@ -90,15 +100,9 @@
       border-radius: 13px; padding: 14px; border: 2px solid var(--sync-none-bd); background: var(--sync-none-bg);
       transition: 0.2s ease;
     }
-    .backup-card.state-prod {
-      border-color: var(--sync-prod-bd); background: var(--sync-prod-bg);
-    }
-    .backup-card.state-demo {
-      border-color: var(--sync-demo-bd); background: var(--sync-demo-bg);
-    }
-    .backup-card.state-none {
-      border-color: var(--sync-none-bd); background: var(--sync-none-bg);
-    }
+    .backup-card.state-prod { border-color: var(--sync-prod-bd); background: var(--sync-prod-bg); }
+    .backup-card.state-demo { border-color: var(--sync-demo-bd); background: var(--sync-demo-bg); }
+    .backup-card.state-none { border-color: var(--sync-none-bd); background: var(--sync-none-bg); }
 
     .backup-top {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px;
@@ -144,20 +148,18 @@
   <div id="miniToast" class="toast"></div>
 
   <div class="wrap">
-    <!-- الشريط العلوي مع أيقونة الاختصار وقفل الخزنة الخارجية -->
     <div class="topbar">
       <div class="brand">
-        <span>🛡️</span>
+        <span>🔒</span>
         <span>الخزنة والنسخ الاحتياطي</span>
         <span class="muted" id="outerLockStatus">• مقفلة</span>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button type="button" class="btn btn-primary" onclick="openShortcutGuide()" title="أيقونة الاختصار">📲 اختصار</button>
+        <button type="button" class="btn btn-primary" onclick="openShortcutGuide()" title="أيقونة الاختصار">🔒 اختصار</button>
         <button type="button" class="btn btn-danger" onclick="lockOuterVault()">🔒 قفل الخزنة</button>
       </div>
     </div>
 
-    <!-- شاشة فتح الخزنة الخارجية -->
     <div id="outerUnlockCard" class="card">
       <h3 style="margin:0 0 8px;">🔑 كلمة سر الخزنة الخارجية</h3>
       <p class="muted" style="margin:0 0 10px;">أدخل كلمة سر الخزنة الخارجية (في المرة الأولى اكتب كلمة سر جديدة لإنشاء الخزنة المشفّرة).</p>
@@ -168,10 +170,8 @@
       <div id="outerUnlockErr" class="muted" style="color:#fca5a5;margin-top:8px;"></div>
     </div>
 
-    <!-- محتوى الخزنة بعد الفتح الخارجي -->
     <div id="vaultBody" class="hidden">
 
-      <!-- قفل تشفير كامل المعلومات الداخلية بكلمة سر مستقلة -->
       <div class="card">
         <h3 style="margin:0 0 8px;">🔐 تشفير وفك تشفير كامل المعلومات (كلمة السر الداخلية)</h3>
         <div class="prog-unlock-box">
@@ -182,10 +182,8 @@
         <div class="muted" id="innerCipherState">حالة المعلومات الداخلية: مقفلة ومشفّرة</div>
       </div>
 
-      <!-- كامل المعلومات المحمية بكلمة السر الداخلية -->
       <div id="innerProtectedContent" class="hidden">
 
-        <!-- قسم الإيميلات وكلمات السر -->
         <div class="card">
           <h3 style="margin:0 0 6px;">✉️ الإيميلات وكلمات السر</h3>
           <div class="muted">اسم البرنامج المستخدم له الإيميل، الإيميل، وكلمة سر الإيميل</div>
@@ -195,17 +193,14 @@
           </div>
         </div>
 
-        <!-- قسم البرامج والنسخ الاحتياطية -->
         <div id="programsContainer"></div>
 
-        <!-- إشارة + كبيرة بالمنتصف لإضافة برامج جديدة -->
         <div class="add-big-wrap">
           <button type="button" class="add-big-btn" onclick="askConfirmAddProgram()" title="إضافة برنامج جديد">+</button>
         </div>
 
       </div>
 
-      <!-- رسالة عند قفل المعلومات الداخلية -->
       <div id="innerLockedNotice" class="card">
         <div class="muted">🔒 كامل المعلومات (الإيميلات، البرامج، والنسخ الاحتياطية) مشفّرة ومقفلة بكلمة السر الداخلية. أدخل كلمة السر الداخلية بالأعلى واضغط «فك تشفير كامل المعلومات».</div>
       </div>
@@ -213,7 +208,6 @@
     </div>
   </div>
 
-  <!-- نافذة التأكيد -->
   <div id="confirmModal" class="modal-bg">
     <div class="modal-box">
       <h3 id="confirmTitle" style="margin:0 0 8px;">تأكيد العملية</h3>
@@ -226,17 +220,79 @@
   </div>
 
   <script>
-    const VAULT_STORAGE_KEY = "sy_vault_full_inner_cipher_v1";
+    // أيقونة الاختصار الخارجية بصورة قفل واضح (🔒)
+    (function setupLockShortcutIcon() {
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = 512;
+        canvas.height = 512;
+        const ctx = canvas.getContext("2d");
 
-    // المعلومات الثابتة الافتراضية لبرنامج سوق سوريا الفعلي[span_0](start_span)[span_0](end_span)
+        ctx.fillStyle = "#0a1220";
+        ctx.fillRect(0, 0, 512, 512);
+
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 18;
+        ctx.strokeRect(26, 26, 460, 460);
+
+        // قوس القفل العلوي
+        ctx.strokeStyle = "#f8fafc";
+        ctx.lineWidth = 34;
+        ctx.beginPath();
+        ctx.arc(256, 195, 76, Math.PI, 0, false);
+        ctx.stroke();
+
+        // جسم القفل
+        ctx.fillStyle = "#38bdf8";
+        ctx.beginPath();
+        ctx.roundRect(142, 205, 228, 185, 28);
+        ctx.fill();
+
+        // ثقب المفتاح
+        ctx.fillStyle = "#070e1a";
+        ctx.beginPath();
+        ctx.arc(256, 278, 22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillRect(246, 290, 20, 48);
+
+        const lockIconUrl = canvas.toDataURL("image/png");
+        const appleIcon = document.getElementById("appleTouchIcon");
+        if (appleIcon) appleIcon.href = lockIconUrl;
+
+        const manifestData = {
+          name: "الخزنة والنسخ الاحتياطي",
+          short_name: "الخزنة",
+          start_url: window.location.href.split("#")[0],
+          display: "standalone",
+          background_color: "#070e1a",
+          theme_color: "#070e1a",
+          icons: [
+            { src: lockIconUrl, sizes: "192x192", type: "image/png" },
+            { src: lockIconUrl, sizes: "512x512", type: "image/png" }
+          ]
+        };
+        const manifestLink = document.getElementById("dynamicManifest");
+        if (manifestLink) {
+          manifestLink.href = "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifestData));
+        }
+      } catch (e) {}
+    })();
+
+    const VAULT_STORAGE_KEY = "sy_vault_full_custom_fields_v1";
+
     const DEFAULT_SOUQ_FIXED = {
       projectUrl: "https://ahmadalshlabi.neocities.org/",
+      programPassword: "",
       supabaseUrl: "https://upmlsnxwbaqojpjpluor.supabase.co",
       supabaseKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVwbWxzbnh3YmFxb2pwanBsdW9yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1OTUxOTEsImV4cCI6MjExMjE3MTE5MX0.ZDYtN6YWKK5ck7ZJMxyRrlnk9D1vb0tPfPXyXv3E7dI",
       tableName: "ads",
       whatsappAdmin: "963959430161",
       shamCashAccount: "9fb2a8c5e856481821efdc61d0c1dc96"
     };
+
+    function sanitizeUrlField(val) {
+      return String(val ?? "").replace(/^\/+/, "").trim();
+    }
 
     let outerPassword = null;
     let innerCipherPassword = null;
@@ -262,54 +318,64 @@
       toastTimer = setTimeout(() => { el.style.display = "none"; }, 2000);
     }
 
-    function createBackupFromFixed(index, progName, fixedInfo) {
-      const cleanBaseName = (progName || "البرنامج").replace(/\s*الفعلي\s*$/, "").trim();
+    function createBackupFromFixed(index, progName, fixedInfo, customFieldsTemplate) {
+      const cleanBaseName = (progName || "البرنامج").replace(/\s*الفعلي\s*$/, "").trim() || "البرنامج";
+      const customMap = {};
+      (customFieldsTemplate || []).forEach(cf => {
+        customMap[cf.id] = ""; // يبقى فارغاً بشكل افتراضي ولا يضر بالمزامنة
+      });
+
       return {
         index,
         title: `${cleanBaseName} النسخة الاحتياطية ${index}`,
         syncState: "none",
         menuOpen: false,
-        // الخانات القابلة للتعديل تبقى فارغة تماماً
         versionTag: "",
         releaseDate: "",
         notes: "",
-        // المعلومات الثابتة للبرنامج الفعلي تُملأ تلقائياً
-        projectUrl: fixedInfo.projectUrl || "",
-        supabaseUrl: fixedInfo.supabaseUrl || "",
+        projectUrl: sanitizeUrlField(fixedInfo.projectUrl || ""),
+        programPassword: fixedInfo.programPassword || "",
+        supabaseUrl: sanitizeUrlField(fixedInfo.supabaseUrl || ""),
         supabaseKey: fixedInfo.supabaseKey || "",
         tableName: fixedInfo.tableName || "",
         whatsappAdmin: fixedInfo.whatsappAdmin || "",
-        shamCashAccount: fixedInfo.shamCashAccount || ""
+        shamCashAccount: fixedInfo.shamCashAccount || "",
+        customValues: customMap
       };
     }
 
     function createDefaultProgram(name, icon, fixedPreset) {
       const fixedInfo = Object.assign({
         projectUrl: "",
+        programPassword: "",
         supabaseUrl: "",
         supabaseKey: "",
         tableName: "",
         whatsappAdmin: "",
         shamCashAccount: ""
       }, fixedPreset || {});
+      fixedInfo.projectUrl = sanitizeUrlField(fixedInfo.projectUrl);
+      fixedInfo.supabaseUrl = sanitizeUrlField(fixedInfo.supabaseUrl);
 
+      const customFields = [];
       return {
         id: Date.now() + Math.floor(Math.random() * 10000),
         name,
         icon,
         editorOpen: false,
         fixedInfo,
+        customFields,
         backups: [
-          createBackupFromFixed(1, name, fixedInfo),
-          createBackupFromFixed(2, name, fixedInfo),
-          createBackupFromFixed(3, name, fixedInfo)
+          createBackupFromFixed(1, name, fixedInfo, customFields),
+          createBackupFromFixed(2, name, fixedInfo, customFields),
+          createBackupFromFixed(3, name, fixedInfo, customFields)
         ]
       };
     }
 
     function openShortcutGuide() {
-      const firstUrl = (vaultStore.programs[0] && vaultStore.programs[0].fixedInfo.projectUrl) || DEFAULT_SOUQ_FIXED.projectUrl;
-      alert(`لإنشاء اختصار على الشاشة الرئيسية:\nافتح الرابط: ${firstUrl}\nثم من قائمة المتصفح (⋮) اختر «الإضافة إلى الشاشة الرئيسية».`);
+      const firstUrl = sanitizeUrlField((vaultStore.programs[0] && vaultStore.programs[0].fixedInfo.projectUrl) || DEFAULT_SOUQ_FIXED.projectUrl);
+      alert(`لإضافة الاختصار بصورة القفل على الشاشة الرئيسية:\nافتح قائمة المتصفح (⋮) ← «الإضافة إلى الشاشة الرئيسية» (أو افتح الرابط: ${firstUrl}).`);
     }
 
     function openConfirmModal(title, message, onConfirm) {
@@ -402,7 +468,6 @@
             isInnerUnlocked = true;
           }
         } else {
-          // عند الإنشاء لأول مرة تكون مفتوحة لضبط كلمة السر الداخلية وتعبئة البيانات
           isInnerUnlocked = true;
           encryptedInnerBlob = null;
           localStorage.setItem(VAULT_STORAGE_KEY, await encryptObj({ _plainStore: vaultStore }, pass));
@@ -462,7 +527,6 @@
       }
       innerCipherPassword = key;
       encryptedInnerBlob = await encryptObj(vaultStore, innerCipherPassword);
-      // مسح البيانات من الذاكرة والواجهة أثناء القفل
       vaultStore = { emails: [], programs: [] };
       isInnerUnlocked = false;
       document.getElementById("innerCipherKeyInput").value = "";
@@ -489,7 +553,6 @@
       }
     }
 
-    // --- قسم الإيميلات ---
     function askConfirmAddEmail() {
       openConfirmModal("تأكيد إضافة إيميل", "هل تريد تأكيد إضافة مجموعة جديدة من خانات (اسم البرنامج - الإيميل - كلمة السر)؟", async function () {
         vaultStore.emails.push({ id: Date.now(), programName: "", email: "", password: "" });
@@ -540,7 +603,6 @@
       `).join("");
     }
 
-    // --- قسم البرامج والنسخ الاحتياطية ---
     function askConfirmAddProgram() {
       openConfirmModal("تأكيد إضافة برنامج جديد", "هل تريد تأكيد إضافة برنامج فعلي جديد مع 3 نسخ احتياطية؟", async function () {
         const count = vaultStore.programs.length + 1;
@@ -583,13 +645,57 @@
     async function updateProgramFixedField(progId, fixedKey, val) {
       const p = vaultStore.programs.find(x => x.id === progId);
       if (!p) return;
-      p.fixedInfo[fixedKey] = val;
-      // مزامنة المعلومة الثابتة تلقائياً داخل النسخ الاحتياطية الثلاث للبرنامج مع ترك خانات التعديل فارغة
+      const cleanVal = (fixedKey === "projectUrl" || fixedKey === "supabaseUrl") ? sanitizeUrlField(val) : val;
+      p.fixedInfo[fixedKey] = cleanVal;
       p.backups.forEach(b => {
-        b[fixedKey] = val;
+        b[fixedKey] = cleanVal;
+      });
+      await persistOuterVault();
+    }
+
+    async function addCustomFieldToProgram(progId) {
+      const p = vaultStore.programs.find(x => x.id === progId);
+      if (!p) return;
+      if (!Array.isArray(p.customFields)) p.customFields = [];
+      const newId = "cf_" + Date.now();
+      p.customFields.push({ id: newId, label: "", value: "" });
+      p.backups.forEach(b => {
+        if (!b.customValues) b.customValues = {};
+        b.customValues[newId] = "";
       });
       await persistOuterVault();
       renderPrograms();
+    }
+
+    async function updateCustomFieldMeta(progId, cfId, key, val) {
+      const p = vaultStore.programs.find(x => x.id === progId);
+      if (!p || !Array.isArray(p.customFields)) return;
+      const cf = p.customFields.find(item => item.id === cfId);
+      if (!cf) return;
+      cf[key] = val;
+      await persistOuterVault();
+      if (key === "label") renderPrograms();
+    }
+
+    async function deleteCustomFieldFromProgram(progId, cfId) {
+      const p = vaultStore.programs.find(x => x.id === progId);
+      if (!p || !Array.isArray(p.customFields)) return;
+      p.customFields = p.customFields.filter(item => item.id !== cfId);
+      p.backups.forEach(b => {
+        if (b.customValues) delete b.customValues[cfId];
+      });
+      await persistOuterVault();
+      renderPrograms();
+    }
+
+    async function updateBackupCustomValue(progId, bkIdx, cfId, val) {
+      const p = vaultStore.programs.find(x => x.id === progId);
+      if (!p) return;
+      const b = p.backups.find(x => x.index === bkIdx);
+      if (!b) return;
+      if (!b.customValues) b.customValues = {};
+      b.customValues[cfId] = val;
+      await persistOuterVault();
     }
 
     function restoreFixedInfoToBackups(progId) {
@@ -597,12 +703,12 @@
       if (!p) return;
       openConfirmModal(
         "استعادة وملء المعلومات الثابتة",
-        "سيتم ملء معلومات البرنامج الفعلي الثابتة داخل النسخ الاحتياطية الثلاث وترك خانات التعديل (الإصدار، التاريخ، الملاحظات) فارغة. هل تؤكد ذلك؟",
+        "سيتم ملء معلومات البرنامج الفعلي الثابتة داخل النسخ الاحتياطية الثلاث وترك خانات التعديل والحقول الإضافية فارغة (دون التأثير على المزامنة). هل تؤكد ذلك؟",
         async function () {
           p.backups = [
-            createBackupFromFixed(1, p.name, p.fixedInfo),
-            createBackupFromFixed(2, p.name, p.fixedInfo),
-            createBackupFromFixed(3, p.name, p.fixedInfo)
+            createBackupFromFixed(1, p.name, p.fixedInfo, p.customFields),
+            createBackupFromFixed(2, p.name, p.fixedInfo, p.customFields),
+            createBackupFromFixed(3, p.name, p.fixedInfo, p.customFields)
           ];
           await persistOuterVault();
           renderPrograms();
@@ -651,16 +757,11 @@
       if (!p) return;
       const b = p.backups.find(x => x.index === idx);
       if (!b) return;
-      b[field] = val;
+      b[field] = (field === "projectUrl" || field === "supabaseUrl") ? sanitizeUrlField(val) : val;
       await persistOuterVault();
     }
 
-    function copyBackupField(progId, bkIdx, fieldKey) {
-      const p = vaultStore.programs.find(x => x.id === progId);
-      if (!p) return;
-      const b = p.backups.find(x => x.index === bkIdx);
-      if (!b) return;
-      const val = String(b[fieldKey] ?? "");
+    function copyTextSafe(val) {
       if (!val) {
         showMiniToast("الحقل فارغ");
         return;
@@ -670,6 +771,22 @@
       } else {
         fallbackCopy(val);
       }
+    }
+
+    function copyBackupField(progId, bkIdx, fieldKey) {
+      const p = vaultStore.programs.find(x => x.id === progId);
+      if (!p) return;
+      const b = p.backups.find(x => x.index === bkIdx);
+      if (!b) return;
+      copyTextSafe(String(b[fieldKey] ?? ""));
+    }
+
+    function copyBackupCustomField(progId, bkIdx, cfId) {
+      const p = vaultStore.programs.find(x => x.id === progId);
+      if (!p) return;
+      const b = p.backups.find(x => x.index === bkIdx);
+      if (!b || !b.customValues) return;
+      copyTextSafe(String(b.customValues[cfId] ?? ""));
     }
 
     function fallbackCopy(val) {
@@ -697,44 +814,79 @@
     function renderPrograms() {
       const container = document.getElementById("programsContainer");
       container.innerHTML = vaultStore.programs.map(p => {
+        const customFields = Array.isArray(p.customFields) ? p.customFields : [];
+
         const syncBadge = (b) => {
           if (b.syncState === "prod") return "🔴 متزامنة مع النسخة الفعلية";
           if (b.syncState === "demo") return "🟡 متزامنة مع النسخة التجريبية";
           return "🟢 غير متزامنة";
         };
 
-        const backupsHtml = p.backups.map(b => `
-          <div class="backup-card state-${b.syncState || "none"}">
-            <div class="backup-top">
+        const backupsHtml = p.backups.map(b => {
+          const customInputsHtml = customFields.map(cf => {
+            const cVal = (b.customValues && b.customValues[cf.id]) || "";
+            const cTitle = cf.label ? cf.label : "خانة إضافية (اختيارية)";
+            return `
               <div>
-                <strong>${escHtml(b.title)}</strong>
-                <div class="muted">${syncBadge(b)}</div>
+                <span class="field-title">${escHtml(cTitle)}</span>
+                <div class="field-with-copy">
+                  <input type="text" value="${escAttr(cVal)}" placeholder="فارغ إذا لم يلزم..." oninput="updateBackupCustomValue(${p.id}, ${b.index}, '${escAttr(cf.id)}', this.value)" />
+                  <button type="button" class="copy-mini" title="نسخ" onclick="copyBackupCustomField(${p.id}, ${b.index}, '${escAttr(cf.id)}')">📋</button>
+                </div>
               </div>
-              <button type="button" class="btn btn-primary" onclick="toggleBackupSyncMenu(${p.id}, ${b.index})">🔄 مزامنة</button>
-            </div>
+            `;
+          }).join("");
 
-            ${b.menuOpen ? `
-              <div class="sync-choices">
-                <span class="muted" style="width:100%;">اختر جهة المزامنة:</span>
-                <button type="button" class="btn btn-warn" onclick="setBackupSyncMode(${p.id}, ${b.index}, 'demo')">🟡 تجريبي</button>
-                <button type="button" class="btn btn-danger" onclick="setBackupSyncMode(${p.id}, ${b.index}, 'prod')">🔴 فعلي</button>
-                <button type="button" class="btn btn-success" onclick="setBackupSyncMode(${p.id}, ${b.index}, 'none')">🟢 غير متزامنة</button>
+          return `
+            <div class="backup-card state-${b.syncState || "none"}">
+              <div class="backup-top">
+                <div>
+                  <strong>${escHtml(b.title)}</strong>
+                  <div class="muted">${syncBadge(b)}</div>
+                </div>
+                <button type="button" class="btn btn-primary" onclick="toggleBackupSyncMenu(${p.id}, ${b.index})">🔄 مزامنة</button>
               </div>
-            ` : ""}
 
-            <div class="grid-2">
-              ${renderBackupField(p.id, b.index, "رقم الإصدار (يُملأ عند التعديل)", "versionTag", "فارغ — اكتب رقم الإصدار...", b.versionTag)}
-              ${renderBackupField(p.id, b.index, "تاريخ النسخة (يُملأ عند التعديل)", "releaseDate", "فارغ — اكتب التاريخ...", b.releaseDate)}
-              ${renderBackupField(p.id, b.index, "رابط المنصة / الاستضافة (ثابت)", "projectUrl", "رابط المنصة...", b.projectUrl)}
-              ${renderBackupField(p.id, b.index, "رابط Supabase (ثابت)", "supabaseUrl", "رابط المشروع...", b.supabaseUrl)}
-              ${renderBackupField(p.id, b.index, "مفتاح Supabase العام (ثابت)", "supabaseKey", "Anon Key...", b.supabaseKey)}
-              ${renderBackupField(p.id, b.index, "اسم الجدول (ثابت)", "tableName", "اسم الجدول...", b.tableName)}
-              ${renderBackupField(p.id, b.index, "رقم واتساب الإدارة (ثابت)", "whatsappAdmin", "رقم الواتساب...", b.whatsappAdmin)}
-              ${renderBackupField(p.id, b.index, "حساب شام كاش (ثابت)", "shamCashAccount", "حساب شام كاش...", b.shamCashAccount)}
+              ${b.menuOpen ? `
+                <div class="sync-choices">
+                  <span class="muted" style="width:100%;">اختر جهة المزامنة:</span>
+                  <button type="button" class="btn btn-warn" onclick="setBackupSyncMode(${p.id}, ${b.index}, 'demo')">🟡 تجريبي</button>
+                  <button type="button" class="btn btn-danger" onclick="setBackupSyncMode(${p.id}, ${b.index}, 'prod')">🔴 فعلي</button>
+                  <button type="button" class="btn btn-success" onclick="setBackupSyncMode(${p.id}, ${b.index}, 'none')">🟢 غير متزامنة</button>
+                </div>
+              ` : ""}
+
+              <div class="grid-2">
+                ${renderBackupField(p.id, b.index, "رقم الإصدار (يُملأ عند التعديل)", "versionTag", "فارغ — اكتب رقم الإصدار...", b.versionTag)}
+                ${renderBackupField(p.id, b.index, "تاريخ النسخة (يُملأ عند التعديل)", "releaseDate", "فارغ — اكتب التاريخ...", b.releaseDate)}
+                ${renderBackupField(p.id, b.index, "رمز أو كلمة مرور البرنامج", "programPassword", "رمز/كلمة مرور البرنامج...", b.programPassword)}
+                ${renderBackupField(p.id, b.index, "رابط المنصة / الاستضافة (ثابت)", "projectUrl", "https://...", b.projectUrl)}
+                ${renderBackupField(p.id, b.index, "رابط Supabase (ثابت)", "supabaseUrl", "https://...", b.supabaseUrl)}
+                ${renderBackupField(p.id, b.index, "مفتاح Supabase العام (ثابت)", "supabaseKey", "Anon Key...", b.supabaseKey)}
+                ${renderBackupField(p.id, b.index, "اسم الجدول (ثابت)", "tableName", "اسم الجدول...", b.tableName)}
+                ${renderBackupField(p.id, b.index, "رقم واتساب الإدارة (ثابت)", "whatsappAdmin", "رقم الواتساب...", b.whatsappAdmin)}
+                ${renderBackupField(p.id, b.index, "حساب شام كاش (ثابت)", "shamCashAccount", "حساب شام كاش...", b.shamCashAccount)}
+                ${customInputsHtml}
+              </div>
+              <div style="margin-top:8px;">
+                <span class="field-title">ملاحظات أو كود إضافي للنسخة</span>
+                <input type="text" value="${escAttr(b.notes)}" placeholder="فارغ — اكتب ملاحظات أو كود أو أي معلومة..." oninput="updateBackupField(${p.id}, ${b.index}, 'notes', this.value)" />
+              </div>
             </div>
-            <div style="margin-top:8px;">
-              <span class="field-title">ملاحظات التعديل (تُملأ عند التعديل)</span>
-              <input type="text" value="${escAttr(b.notes)}" placeholder="فارغ — اكتب ملاحظات التعديل..." oninput="updateBackupField(${p.id}, ${b.index}, 'notes', this.value)" />
+          `;
+        }).join("");
+
+        const customDefsHtml = customFields.map(cf => `
+          <div class="custom-field-box">
+            <div class="grid-2" style="align-items:end;">
+              <div>
+                <span class="field-title">عنوان الخانة المضافة (مثال: كود الكاشير / مفتاح / ملاحظة)</span>
+                <input type="text" value="${escAttr(cf.label)}" placeholder="عنوان الخانة..." oninput="updateCustomFieldMeta(${p.id}, '${escAttr(cf.id)}', 'label', this.value)" />
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <input type="text" value="${escAttr(cf.value)}" placeholder="قيمة افتراضية للبرنامج (اختياري)..." oninput="updateCustomFieldMeta(${p.id}, '${escAttr(cf.id)}', 'value', this.value)" />
+                <button type="button" class="btn btn-danger" onclick="deleteCustomFieldFromProgram(${p.id}, '${escAttr(cf.id)}')">🗑️</button>
+              </div>
             </div>
           </div>
         `).join("");
@@ -747,7 +899,7 @@
                   <span class="live-prog-icon">${escHtml(p.icon || "🛒")}</span>
                   <span>
                     <strong style="font-size:15px;display:block;">${escHtml(p.name || "برنامج بدون اسم")}</strong>
-                    <span class="muted">اضغط لضبط المعلومات الثابتة للبرنامج الفعلي واستعادتها للنسخ الاحتياطية</span>
+                    <span class="muted">اضغط لضبط معلومات البرنامج الفعلي، رمز المرور، والحقول الإضافية</span>
                   </span>
                 </span>
                 <span class="muted">${p.editorOpen ? "▲ إغلاق" : "▼ فتح"}</span>
@@ -757,7 +909,7 @@
 
             ${p.editorOpen ? `
               <div class="editor-panel">
-                <div class="grid-2" style="margin-bottom:10px;">
+                <div class="grid-3" style="margin-bottom:10px;">
                   <div>
                     <span class="field-title">أيقونة البرنامج</span>
                     <input type="text" value="${escAttr(p.icon)}" oninput="updateProgramMeta(${p.id}, 'icon', this.value)" />
@@ -765,6 +917,10 @@
                   <div>
                     <span class="field-title">اسم البرنامج الفعلي</span>
                     <input type="text" value="${escAttr(p.name)}" oninput="updateProgramMeta(${p.id}, 'name', this.value)" />
+                  </div>
+                  <div>
+                    <span class="field-title">رمز أو كلمة مرور البرنامج</span>
+                    <input type="text" value="${escAttr(p.fixedInfo.programPassword)}" placeholder="رمز/كلمة مرور البرنامج..." oninput="updateProgramFixedField(${p.id}, 'programPassword', this.value)" />
                   </div>
                 </div>
 
@@ -795,6 +951,16 @@
                   <div>
                     <span class="field-title">حساب شام كاش</span>
                     <input type="text" value="${escAttr(p.fixedInfo.shamCashAccount)}" oninput="updateProgramFixedField(${p.id}, 'shamCashAccount', this.value)" />
+                  </div>
+                </div>
+
+                <div style="margin-top:12px;">
+                  <div class="muted" style="margin-bottom:6px;font-weight:700;color:#bae6fd;">
+                    ➕ خانات إضافية مخصصة (للكود أو المفاتيح أو شاشة الكاشير أو أي معلومة — تبقى فارغة بالبرامج التي لا تحتاجها ولا تؤثر على المزامنة):
+                  </div>
+                  ${customDefsHtml}
+                  <div style="margin-top:8px;">
+                    <button type="button" class="btn btn-primary" onclick="addCustomFieldToProgram(${p.id})">+ إضافة خانة جديدة</button>
                   </div>
                 </div>
 
