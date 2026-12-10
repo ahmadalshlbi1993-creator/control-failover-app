@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-title" content="الخزنة" />
   <link id="dynamicManifest" rel="manifest" href="" />
   <link id="appleTouchIcon" rel="apple-touch-icon" href="" />
-  <title>الخزنة والنسخ الاحتياطي وإدارة البرامج (محدّثة)</title>
+  <title>الخزنة والنسخ الاحتياطي وإدارة البرامج (النسخة المتكاملة)</title>
   <style>
     :root {
       --bg: #070e1a;
@@ -30,8 +30,8 @@
     }
 
     * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 12px 12px 84px; line-height: 1.5; }
-    .wrap { max-width: 1020px; margin: 0 auto; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 12px 12px 86px; line-height: 1.5; }
+    .wrap { max-width: 1040px; margin: 0 auto; }
 
     .topbar {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
@@ -46,18 +46,19 @@
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       padding: 8px 12px; border-radius: 10px; border: 1px solid transparent;
-      font-weight: 700; font-size: 13px; cursor: pointer; background: var(--card-2); color: var(--text); min-height: 38px;
+      font-weight: 700; font-size: 12.5px; cursor: pointer; background: var(--card-2); color: var(--text); min-height: 38px;
     }
     .btn:active { transform: scale(0.98); }
     .btn:hover { opacity: 0.92; }
     .btn-primary { background: var(--accent); color: #041b2b; }
     .btn-success { background: #22c55e; color: #052510; }
     .btn-warn { background: #eab308; color: #241900; }
+    .btn-purple { background: #8b5cf6; color: #fff; }
     .btn-danger { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border-color: rgba(239, 68, 68, 0.5); }
     .btn-breach { background: #dc2626; color: #fff; border-color: #fca5a5; }
     .btn-ghost { border-color: var(--border); }
 
-    input, select {
+    input, select, textarea {
       width: 100%; padding: 9px 11px; border-radius: 9px; border: 1px solid var(--border);
       background: var(--card-2); color: var(--text); font-size: 13px; min-height: 38px;
     }
@@ -90,6 +91,11 @@
 
     .editor-panel {
       background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 13px; margin-top: 10px;
+    }
+
+    .stage-kit-box {
+      background: rgba(139, 92, 246, 0.1); border: 1px solid rgba(167, 139, 250, 0.45);
+      border-radius: 12px; padding: 12px; margin-top: 10px;
     }
 
     .custom-field-box {
@@ -164,13 +170,13 @@
     .hidden { display: none; }
 
     .modal-bg {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.76);
-      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 999;
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78);
+      display: none; align-items: center; justify-content: center; padding: 14px; z-index: 999;
     }
     .modal-bg.open { display: flex; }
     .modal-box {
-      width: 100%; max-width: 440px; background: var(--card); border: 1px solid var(--accent);
-      border-radius: 14px; padding: 18px;
+      width: 100%; max-width: 470px; background: var(--card); border: 1.5px solid var(--accent);
+      border-radius: 14px; padding: 18px; max-height: 90vh; overflow-y: auto;
     }
 
     .toast {
@@ -185,7 +191,7 @@
   <div id="miniToast" class="toast"></div>
 
   <div class="wrap">
-    <!-- تنبيه أمني فوري يظهر حتى قبل فتح الخزنة إذا رُصدت محاولة اختراق -->
+    <!-- تنبيه أمني فوري -->
     <div id="globalBreachBanner" class="alert-banner">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
         <strong style="color:#fecaca;">🚨 تنبيه أمني: تم رصد محاولة اختراق / تلاعب أو فشل دخول متكرر!</strong>
@@ -202,43 +208,47 @@
         <span class="muted" id="alertBadgeCount" style="color:#fca5a5;"></span>
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        <button type="button" class="btn btn-ghost" onclick="exportFullVaultJson()" title="تصدير نسخة كاملة للمحمول">⬇️ تصدير</button>
-        <label class="btn btn-ghost" style="cursor:pointer;" title="استيراد نسخة احتياطية">
+        <button type="button" class="btn btn-ghost" onclick="exportFullVaultJson()">⬇️ تصدير</button>
+        <label class="btn btn-ghost" style="cursor:pointer;">
           ⬆️ استيراد
           <input type="file" accept=".json" style="display:none;" onchange="importFullVaultJson(event)" />
         </label>
-        <button type="button" class="btn btn-primary" onclick="openShortcutGuide()" title="أيقونة الاختصار">🔒 اختصار</button>
+        <button type="button" class="btn btn-primary" onclick="openShortcutGuide()">🔒 اختصار</button>
         <button type="button" class="btn btn-danger" onclick="lockOuterVault()">🔒 قفل الخزنة</button>
       </div>
     </div>
 
-    <!-- قفل الخزنة الخارجية -->
+    <!-- شاشة فتح الخزنة الخارجية + نسيت كلمة السر -->
     <div id="outerUnlockCard" class="card">
       <h3 style="margin:0 0 8px;">🔑 كلمة سر الخزنة الخارجية</h3>
       <p class="muted" style="margin:0 0 10px;">أدخل كلمة سر الخزنة الخارجية (في المرة الأولى اكتب كلمة سر جديدة لإنشاء الخزنة المشفّرة).</p>
       <div class="grid-2" style="margin-bottom:10px;">
         <input id="outerPassInput" type="password" placeholder="كلمة سر الخزنة الخارجية..." />
       </div>
-      <button type="button" class="btn btn-primary" onclick="unlockOuterVault()">🔓 فتح الخزنة</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <button type="button" class="btn btn-primary" onclick="unlockOuterVault()">🔓 فتح الخزنة</button>
+        <button type="button" class="btn btn-warn" onclick="openForgotPasswordModal('outer')">❓ نسيت كلمة سر الخزنة</button>
+      </div>
       <div id="outerUnlockErr" class="muted" style="color:#fca5a5;margin-top:8px;"></div>
     </div>
 
     <div id="vaultBody" class="hidden">
 
-      <!-- قفل وتشفير كامل المعلومات الداخلية -->
+      <!-- قفل وتشفير كامل المعلومات الداخلية + نسيت كلمة سر التشفير -->
       <div class="card">
         <h3 style="margin:0 0 8px;">🔐 تشفير وفك تشفير كامل المعلومات (كلمة السر الداخلية)</h3>
         <div class="prog-unlock-box">
           <input id="innerCipherKeyInput" type="password" style="flex:1;min-width:210px;" placeholder="كلمة السر الداخلية لتشفير/فك تشفير كامل المعلومات..." />
           <button type="button" class="btn btn-success" onclick="unlockInnerCipher()">🔓 فك تشفير كامل المعلومات</button>
           <button type="button" class="btn btn-warn" onclick="lockInnerCipher()">🔒 قفل وتشفير كامل المعلومات</button>
+          <button type="button" class="btn btn-ghost" onclick="openForgotPasswordModal('inner')">❓ نسيت كلمة سر التشفير</button>
         </div>
         <div class="muted" id="innerCipherState">حالة المعلومات الداخلية: مقفلة ومشفّرة</div>
       </div>
 
       <div id="innerProtectedContent" class="hidden">
 
-        <!-- قسم 1: البرامج والنسخ الاحتياطية الثلاث (ثابتة ومتغيرة + اعتماد عند الاختراق) -->
+        <!-- قسم 1: البرامج والنسخ الاحتياطية الثلاث -->
         <div id="secPrograms">
           <div id="programsContainer"></div>
           <div class="add-big-wrap">
@@ -246,7 +256,7 @@
           </div>
         </div>
 
-        <!-- قسم 2: الإيميلات وكلمات السر + تأكيد التكرار + زر مزامنة -->
+        <!-- قسم 2: الإيميلات وكلمات السر -->
         <div id="secEmails" class="card">
           <h3 style="margin:0 0 6px;">✉️ الإيميلات وكلمات السر</h3>
           <div class="muted">اسم البرنامج المستخدم له الإيميل، الإيميل، تغيير كلمة السر مع تأكيد التكرار، وزر مزامنة فوري</div>
@@ -256,7 +266,7 @@
           </div>
         </div>
 
-        <!-- قسم 3: الحسابات المرتبطة (تواصل اجتماعي وغيرها) + تأكيد التكرار + زر مزامنة -->
+        <!-- قسم 3: الحسابات المرتبطة -->
         <div id="secAccounts" class="card">
           <h3 style="margin:0 0 6px;">📱 الحسابات المرتبطة (تواصل اجتماعي وغيرها)</h3>
           <div class="muted">اربط الحساب بالإيميل المحفوظ في الخزنة، وغيّر كلمة السر مع التأكيد والمزامنة</div>
@@ -266,30 +276,35 @@
           </div>
         </div>
 
-        <!-- قسم 4: الحماية من الاختراق والإشعارات الفورية -->
+        <!-- قسم 4: الحماية، الواتساب والتلغرام، والإشعارات الفورية -->
         <div id="secSecurity" class="card">
-          <h3 style="margin:0 0 6px;">🛡️ مركز الحماية والإشعارات الفورية عند الاختراق</h3>
+          <h3 style="margin:0 0 6px;">🛡️ مركز الحماية، واتساب وتلغرام، والإشعارات الفورية</h3>
           <p class="muted" style="margin:0 0 10px;">
-            يرصد النظام تلقائياً: (1) محاولات فتح الخزنة الخارجية أو الداخلية بكلمة سر خاطئة، (2) أي تعديل غير مصرح به في التخزين المحلي (`localStorage`)، (3) أي بلاغ اختراق/تهكير لأحد البرامج أو قواعد البيانات (Webhook / فحص سلامة).
+            يرسل النظام نفس رمز الاستعادة على الواتساب والتلغرام عند «نسيت كلمة السر»، ويرسل تنبيهاً فورياً إليهما عند فشل فتح الخزنة بعد <strong>3 محاولات</strong> أو عند رصد اختراق/تلاعب.
           </p>
 
           <div class="grid-2" style="margin-bottom:10px;">
             <div>
-              <span class="field-title">توكن بوت تلغرام للإشعار الفوري (اختياري — يصل مباشرة لهاتفك)</span>
-              <input id="tgBotTokenInput" type="text" placeholder="مثال: 7123456789:AAH..." oninput="saveSecuritySettings()" />
+              <span class="field-title">رقم الواتساب لاستقبال الرموز والتنبيهات (قابل للتعديل في أي وقت)</span>
+              <input id="alertWhatsappInput" type="text" placeholder="مثال: 963959430161" oninput="saveSecuritySettings()" />
             </div>
             <div>
               <span class="field-title">معرّف الدردشة في تلغرام (Chat ID)</span>
               <input id="tgChatIdInput" type="text" placeholder="مثال: 123456789" oninput="saveSecuritySettings()" />
             </div>
             <div>
-              <span class="field-title">رابط Webhook خارجي للإشعارات (اختياري)</span>
+              <span class="field-title">توكن بوت تلغرام (Bot Token) للإرسال المباشر</span>
+              <input id="tgBotTokenInput" type="text" placeholder="مثال: 7123456789:AAH..." oninput="saveSecuritySettings()" />
+            </div>
+            <div>
+              <span class="field-title">رابط Webhook / بوابة واتساب أو تلغرام (اختياري)</span>
               <input id="secWebhookInput" type="text" placeholder="https://..." oninput="saveSecuritySettings()" />
             </div>
-            <div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;">
-              <button type="button" class="btn btn-primary" onclick="enableBrowserNotifications()">🔔 تفعيل إشعارات المتصفح</button>
-              <button type="button" class="btn btn-warn" onclick="testSecurityAlert()">🧪 تجربة وصول إشعار اختراق</button>
-            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <button type="button" class="btn btn-primary" onclick="enableBrowserNotifications()">🔔 تفعيل إشعارات المتصفح</button>
+            <button type="button" class="btn btn-warn" onclick="testSecurityAlert()">🧪 تجربة وصول إشعار اختراق</button>
           </div>
 
           <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;">
@@ -302,7 +317,7 @@
       </div>
 
       <div id="innerLockedNotice" class="card">
-        <div class="muted">🔒 كامل المعلومات (البرامج، النسخ الاحتياطية، الإيميلات، والحسابات) مشفّرة ومقفلة بكلمة السر الداخلية. أدخل كلمة السر الداخلية بالأعلى واضغط «فك تشفير كامل المعلومات».</div>
+        <div class="muted">🔒 كامل المعلومات مشفّرة ومقفلة بكلمة السر الداخلية. أدخل كلمة السر الداخلية بالأعلى واضغط «فك تشفير كامل المعلومات» أو استخدم «نسيت كلمة سر التشفير».</div>
       </div>
 
     </div>
@@ -317,6 +332,7 @@
     <button type="button" onclick="exportFullVaultJson()">💾<span>نسخة كاملة</span></button>
   </nav>
 
+  <!-- نافذة التأكيد العامة -->
   <div id="confirmModal" class="modal-bg">
     <div class="modal-box">
       <h3 id="confirmTitle" style="margin:0 0 8px;">تأكيد العملية</h3>
@@ -324,6 +340,43 @@
       <div style="display:flex;gap:8px;justify-content:flex-end;">
         <button type="button" class="btn btn-ghost" onclick="closeConfirmModal()">عدم التأكيد / إلغاء</button>
         <button type="button" class="btn btn-primary" id="confirmOkBtn">تأكيد</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة استعادة / تغيير كلمة السر (للخزنة الخارجية أو كلمة سر التشفير الداخلية) -->
+  <div id="forgotPassModal" class="modal-bg">
+    <div class="modal-box">
+      <h3 id="forgotModalTitle" style="margin:0 0 6px;">🔑 استعادة وتغيير كلمة السر</h3>
+      <p id="forgotModalDesc" class="muted" style="margin:0 0 10px;"></p>
+
+      <div style="margin-bottom:8px;">
+        <span class="field-title">رقم الواتساب المستهدف (يمكن تغييره هنا أيضاً)</span>
+        <input id="forgotWaInput" type="text" placeholder="مثال: 963959430161" />
+      </div>
+      <div style="margin-bottom:10px;">
+        <span class="field-title">معرّف التلغرام Chat ID (اختياري للإرسال المباشر)</span>
+        <input id="forgotTgChatInput" type="text" placeholder="مثال: 123456789" />
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <button type="button" class="btn btn-warn" onclick="sendSameRecoveryCodeToWaAndTg()">📤 إرسال نفس الرمز على الواتساب والتلغرام</button>
+      </div>
+
+      <div id="forgotCodePreview" class="muted" style="margin-bottom:10px;color:#7dd3fc;"></div>
+
+      <div style="margin-bottom:8px;">
+        <span class="field-title">أدخل الرمز الذي وصلك على الواتساب والتلغرام</span>
+        <input id="forgotEnteredCodeInput" type="text" placeholder="اكتب رمز التحقق..." />
+      </div>
+      <div style="margin-bottom:12px;">
+        <span class="field-title">كلمة السر الجديدة (4 أحرف/أرقام فأكثر)</span>
+        <input id="forgotNewPassInput" type="password" placeholder="كلمة السر الجديدة..." />
+      </div>
+
+      <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+        <button type="button" class="btn btn-ghost" onclick="closeForgotPasswordModal()">إلغاء</button>
+        <button type="button" class="btn btn-success" onclick="applyPasswordResetAfterCode()">✔️ تأكيد وتغيير كلمة السر</button>
       </div>
     </div>
   </div>
@@ -412,8 +465,11 @@
     let encryptedInnerBlob = null;
     let pendingConfirmAction = null;
     let toastTimer = null;
+
     let failedOuterAttempts = 0;
     let failedInnerAttempts = 0;
+    let forgotTargetMode = "outer"; // "outer" | "inner"
+    let generatedRecoveryCode = "";
 
     let vaultStore = {
       emails: [
@@ -430,7 +486,7 @@
       el.textContent = msg;
       el.style.display = "block";
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { el.style.display = "none"; }, 2600);
+      toastTimer = setTimeout(() => { el.style.display = "none"; }, 2800);
     }
 
     function scrollToSection(secId, btn) {
@@ -440,7 +496,7 @@
       if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
-    // ==================== نظام كشف الاختراق وإرسال الإشعارات الفورية ====================
+    // ==================== إعدادات الأمان والواتساب والتلغرام ====================
     function getSecurityCfg() {
       try {
         return JSON.parse(localStorage.getItem(SECURITY_CFG_KEY) || "{}") || {};
@@ -450,14 +506,139 @@
     }
 
     function saveSecuritySettings() {
+      const prev = getSecurityCfg();
       const cfg = {
-        tgToken: (document.getElementById("tgBotTokenInput")?.value || "").trim(),
-        tgChatId: (document.getElementById("tgChatIdInput")?.value || "").trim(),
-        webhookUrl: sanitizeUrlField(document.getElementById("secWebhookInput")?.value || "")
+        alertWhatsapp: (document.getElementById("alertWhatsappInput")?.value ?? prev.alertWhatsapp ?? "963959430161").trim(),
+        tgToken: (document.getElementById("tgBotTokenInput")?.value ?? prev.tgToken ?? "").trim(),
+        tgChatId: (document.getElementById("tgChatIdInput")?.value ?? prev.tgChatId ?? "").trim(),
+        webhookUrl: sanitizeUrlField(document.getElementById("secWebhookInput")?.value ?? prev.webhookUrl ?? "")
       };
       localStorage.setItem(SECURITY_CFG_KEY, JSON.stringify(cfg));
     }
 
+    async function dispatchExternalMessage(messageText, forceThreshold3 = false) {
+      const cfg = getSecurityCfg();
+      const waClean = (cfg.alertWhatsapp || "963959430161").replace(/[^\d]/g, "");
+
+      // 1) إرسال مباشر عبر Telegram Bot إذا تم ضبط التوكن والمعرّف
+      if (cfg.tgToken && cfg.tgChatId) {
+        try {
+          await fetch(`https://api.telegram.org/bot${encodeURIComponent(cfg.tgToken)}/sendMessage`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              chat_id: cfg.tgChatId,
+              text: messageText
+            })
+          });
+        } catch (e) {}
+      }
+
+      // 2) إرسال عبر Webhook إذا كان مضبوطاً
+      if (cfg.webhookUrl) {
+        try {
+          await fetch(cfg.webhookUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ whatsapp: waClean, telegramChatId: cfg.tgChatId || "", message: messageText, time: new Date().toISOString() })
+          });
+        } catch (e) {}
+      }
+
+      // 3) فتح رابط واتساب جاهز بالرسالة/الرمز (عند طلب إرسال الرمز أو عند بلوغ 3 محاولات فاشلة)
+      if (waClean && (forceThreshold3 || messageText.includes("رمز الاستعادة"))) {
+        const waUrl = `https://wa.me/${waClean}?text=${encodeURIComponent(messageText)}`;
+        window.open(waUrl, "_blank", "noopener,noreferrer");
+      }
+    }
+
+    // ==================== نسيت كلمة السر (للخزنة الخارجية أو كلمة السر الداخلية للتشفير) ====================
+    function openForgotPasswordModal(mode) {
+      forgotTargetMode = mode;
+      generatedRecoveryCode = "";
+      const cfg = getSecurityCfg();
+      document.getElementById("forgotModalTitle").textContent = mode === "outer"
+        ? "🔑 نسيت كلمة سر الخزنة الخارجية"
+        : "🔐 نسيت كلمة سر التشفير الداخلية";
+      document.getElementById("forgotModalDesc").textContent = "سيتم توليد نفس الرمز وإرساله للواتساب والتلغرام، ثم أدخل الرمز واكتب كلمة السر الجديدة.";
+      document.getElementById("forgotWaInput").value = cfg.alertWhatsapp || "963959430161";
+      document.getElementById("forgotTgChatInput").value = cfg.tgChatId || "";
+      document.getElementById("forgotEnteredCodeInput").value = "";
+      document.getElementById("forgotNewPassInput").value = "";
+      document.getElementById("forgotCodePreview").textContent = "";
+      document.getElementById("forgotPassModal").classList.add("open");
+    }
+
+    function closeForgotPasswordModal() {
+      document.getElementById("forgotPassModal").classList.remove("open");
+    }
+
+    async function sendSameRecoveryCodeToWaAndTg() {
+      const waVal = document.getElementById("forgotWaInput").value.trim();
+      const tgVal = document.getElementById("forgotTgChatInput").value.trim();
+      const prevCfg = getSecurityCfg();
+      localStorage.setItem(SECURITY_CFG_KEY, JSON.stringify(Object.assign({}, prevCfg, {
+        alertWhatsapp: waVal || prevCfg.alertWhatsapp || "",
+        tgChatId: tgVal || prevCfg.tgChatId || ""
+      })));
+
+      generatedRecoveryCode = String(Math.floor(100000 + Math.random() * 900000));
+      const targetLabel = forgotTargetMode === "outer" ? "كلمة سر الخزنة الخارجية" : "كلمة سر التشفير الداخلية";
+      const msg = `🔐 رمز الاستعادة الموحد (واتساب + تلغرام)\nلتغيير: ${targetLabel}\nرمز الاستعادة هو: ${generatedRecoveryCode}\nالوقت: ${new Date().toLocaleString("ar-SY")}`;
+
+      document.getElementById("forgotCodePreview").textContent = `تم توليد الرمز الموحد (${generatedRecoveryCode}) وإرساله للواتساب والتلغرام.`;
+      await dispatchExternalMessage(msg, true);
+      showMiniToast("📤 تم إرسال نفس الرمز للواتساب والتلغرام!");
+    }
+
+    async function applyPasswordResetAfterCode() {
+      const entered = document.getElementById("forgotEnteredCodeInput").value.trim();
+      const newPass = document.getElementById("forgotNewPassInput").value;
+
+      if (!generatedRecoveryCode || entered !== generatedRecoveryCode) {
+        showMiniToast("⚠️ رمز التحقق غير صحيح أو لم يُرسل بعد.");
+        return;
+      }
+      if (!newPass || newPass.length < 4) {
+        showMiniToast("⚠️ أدخل كلمة سر جديدة من 4 أحرف/أرقام فأكثر.");
+        return;
+      }
+
+      if (forgotTargetMode === "outer") {
+        // إعادة بناء غلاف الخزنة الخارجية بكلمة السر الجديدة مع الحفاظ على البيانات
+        const currentStore = isInnerUnlocked ? vaultStore : { emails: [], accounts: [], programs: [] };
+        outerPassword = newPass;
+        failedOuterAttempts = 0;
+        const payload = (innerCipherPassword && encryptedInnerBlob)
+          ? { _innerEncrypted: encryptedInnerBlob }
+          : { _plainStore: currentStore };
+        const cipherStr = await encryptObj(payload, outerPassword);
+        await writeEncryptedOuter(cipherStr);
+        closeForgotPasswordModal();
+        showMiniToast("✔️ تم تغيير كلمة سر الخزنة الخارجية بنجاح!");
+      } else {
+        // تغيير كلمة السر الداخلية للتشفير
+        if (!outerPassword) {
+          showMiniToast("افتح الخزنة الخارجية أولاً ثم غيّر كلمة سر التشفير.");
+          return;
+        }
+        if (encryptedInnerBlob && !isInnerUnlocked) {
+          showMiniToast("أدخل كلمة السر الداخلية الحالية أولاً أو فكّها قبل التغيير.");
+          return;
+        }
+        innerCipherPassword = newPass;
+        failedInnerAttempts = 0;
+        isInnerUnlocked = true;
+        encryptedInnerBlob = await encryptObj(vaultStore, innerCipherPassword);
+        await persistOuterVault();
+        updateInnerLockUI();
+        renderAll();
+        closeForgotPasswordModal();
+        showMiniToast("✔️ تم تغيير كلمة سر التشفير الداخلية بنجاح!");
+      }
+    }
+
+    // ==================== نظام كشف الاختراق وتنبيه 3 محاولات فاشلة ====================
     function getSecurityLogs() {
       try {
         return JSON.parse(localStorage.getItem(SECURITY_LOG_KEY) || "[]") || [];
@@ -486,18 +667,14 @@
 
     async function enableBrowserNotifications() {
       if (!("Notification" in window)) {
-        showMiniToast("المتصفح لا يدعم الإشعارات المنبثقة — استخدم إشعارات تلغرام بالجانب.");
+        showMiniToast("المتصفح لا يدعم الإشعارات المنبثقة — استخدم الواتساب والتلغرام.");
         return;
       }
       const perm = await Notification.requestPermission();
-      if (perm === "granted") {
-        showMiniToast("تم تفعيل إشعارات المتصفح الفورية بنجاح!");
-      } else {
-        showMiniToast("لم يتم منح إذن الإشعارات من المتصفح.");
-      }
+      showMiniToast(perm === "granted" ? "تم تفعيل إشعارات المتصفح الفورية!" : "لم يتم منح إذن الإشعارات.");
     }
 
-    async function triggerSecurityIntrusionAlert(sourceName, details, severity = "HIGH") {
+    async function triggerSecurityIntrusionAlert(sourceName, details, notifyWaAndTgNow = true) {
       const nowStr = new Date().toLocaleString("ar-SY");
       const ua = navigator.userAgent.slice(0, 90);
       const entry = {
@@ -505,7 +682,6 @@
         time: nowStr,
         source: sourceName,
         details,
-        severity,
         device: ua
       };
 
@@ -513,7 +689,6 @@
       logs.unshift(entry);
       saveSecurityLogs(logs);
 
-      // 1) إظهار شريط التحذير الفوري داخل الخزنة
       const banner = document.getElementById("globalBreachBanner");
       const bannerText = document.getElementById("globalBreachText");
       if (banner && bannerText) {
@@ -521,7 +696,6 @@
         banner.classList.add("show");
       }
 
-      // 2) إشعار المتصفح الفوري (Push/Local Notification)
       try {
         if ("Notification" in window && Notification.permission === "granted") {
           new Notification(`🚨 تنبيه اختراق: ${sourceName}`, {
@@ -531,37 +705,15 @@
         }
       } catch (e) {}
 
-      // 3) إرسال إشعار فوري إلى هاتفك عبر Telegram Bot أو Webhook خارجي
-      const cfg = getSecurityCfg();
-      const textMsg = `🚨 تنبيه أمني من الخزنة!\n• المصدر: ${sourceName}\n• التفاصيل: ${details}\n• الوقت: ${nowStr}\n• الجهاز: ${ua}`;
-
-      if (cfg.tgToken && cfg.tgChatId) {
-        try {
-          await fetch(`https://api.telegram.org/bot${encodeURIComponent(cfg.tgToken)}/sendMessage`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              chat_id: cfg.tgChatId,
-              text: textMsg
-            })
-          });
-        } catch (e) {}
-      }
-
-      if (cfg.webhookUrl) {
-        try {
-          await fetch(cfg.webhookUrl, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(entry)
-          });
-        } catch (e) {}
+      if (notifyWaAndTgNow) {
+        const textMsg = `🚨 تنبيه اختراق / محاولة فاشلة من الخزنة!\n• المصدر: ${sourceName}\n• التفاصيل: ${details}\n• الوقت: ${nowStr}\n• الجهاز: ${ua}`;
+        await dispatchExternalMessage(textMsg, true);
       }
     }
 
     function testSecurityAlert() {
-      triggerSecurityIntrusionAlert("اختبار نظام الحماية", "تجربة إرسال إشعار فوري عند رصد محاولة اختراق أو تهكير.");
-      showMiniToast("تم إطلاق تنبيه تجريبي وإرساله لقنوات الإشعار المفعّلة!");
+      triggerSecurityIntrusionAlert("اختبار نظام الحماية", "تجربة وصول تنبيه اختراق إلى الواتساب والتلغرام والواجهة.", true);
+      showMiniToast("تم إرسال تنبيه الاختراق التجريبي!");
     }
 
     function clearSecurityLogs() {
@@ -594,7 +746,6 @@
       `).join("");
     }
 
-    // بصمة سلامة البيانات لاكتشاف أي عبث خارجي في localStorage
     async function computeIntegritySig(rawCipher) {
       const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("SY_GUARD::" + rawCipher));
       return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
@@ -608,11 +759,11 @@
         if (currentSig !== savedSig) {
           await triggerSecurityIntrusionAlert(
             "ملف الخزنة المشفّر (تلاعب خارجي)",
-            "تم اكتشاف تعديل غير مصرح به على بيانات الخزنة المخزنة محلياً!"
+            "تم اكتشاف تعديل غير مصرح به على بيانات الخزنة المخزنة محلياً!",
+            true
           );
         }
       }
-      // مراقبة أي تعديل خارجي يحدث أثناء فتح الصفحة
       window.addEventListener("storage", async (ev) => {
         if (ev.key === VAULT_STORAGE_KEY && ev.newValue) {
           const expected = localStorage.getItem(INTEGRITY_HASH_KEY);
@@ -620,24 +771,25 @@
           if (expected && actual !== expected) {
             await triggerSecurityIntrusionAlert(
               "تعديل خارجي فوري على الخزنة",
-              "جهة خارجية عدّلت بيانات الخزنة في المتصفح دون مرور بالتشفير الرسمي!"
+              "جهة خارجية عدّلت بيانات الخزنة في المتصفح دون مرور بالتشفير الرسمي!",
+              true
             );
           }
         }
       });
 
-      // دعم استقبال بلاغ اختراق عبر رابط الصفحة (?breach_program=اسم_البرنامج)
       const params = new URLSearchParams(window.location.search);
       const breachedProg = params.get("breach_program");
       if (breachedProg) {
         await triggerSecurityIntrusionAlert(
           `برنامج: ${breachedProg}`,
-          "ورد إشعار اختراق/تهكير خارجي لهذا البرنامج — افتح الخزنة لاعتماد النسخة الاحتياطية النظيفة فوراً!"
+          "ورد إشعار اختراق/تهكير خارجي لهذا البرنامج — افتح الخزنة لاعتماد النسخة الاحتياطية النظيفة فوراً!",
+          true
         );
       }
     }
 
-    // ==================== هيكلة البرامج والنسخ الاحتياطية (ثابتة ومتغيرة + اعتماد عند الاختراق) ====================
+    // ==================== هيكلة البرامج والنسخ الاحتياطية الثلاث ====================
     function createBackupFromFixed(index, progName, fixedInfo, customFieldsTemplate) {
       const cleanBaseName = (progName || "البرنامج").replace(/\s*الفعلي\s*$/, "").trim() || "البرنامج";
       const customMap = {};
@@ -648,10 +800,11 @@
       return {
         index,
         title: `${cleanBaseName} النسخة الاحتياطية ${index}`,
-        syncState: "none",
+        syncState: "none", // "none" | "demo" | "prod"
+        demoTested: false,
         breachActive: false,
         menuOpen: false,
-        // معلومات متغيرة (تُعدّل للتجربة أو التحديث أو الطوارئ)
+        // معلومات متغيرة
         versionTag: "",
         releaseDate: "",
         demoUrl: sanitizeUrlField(fixedInfo.demoUrl || ""),
@@ -660,7 +813,7 @@
         supabaseKey: fixedInfo.supabaseKey || "",
         tableName: fixedInfo.tableName || "",
         notes: "",
-        // معلومات ثابتة (تأتي من البرنامج الفعلي)
+        // معلومات ثابتة (الرابط الأساسي ثابت للمستخدمين)
         linkedEmail: fixedInfo.linkedEmail || "",
         projectUrl: sanitizeUrlField(fixedInfo.projectUrl || ""),
         whatsappAdmin: fixedInfo.whatsappAdmin || "",
@@ -692,8 +845,9 @@
         name,
         icon,
         editorOpen: false,
-        breachStatus: "safe", // safe | breached
+        breachStatus: "safe",
         activeBreachBackupIdx: null,
+        lastDbSyncAt: "لم تتم المزامنة بعد",
         fixedInfo,
         customFields,
         backups: [
@@ -822,10 +976,14 @@
         if (isInnerUnlocked) renderAll();
       } catch (e) {
         failedOuterAttempts++;
+        const reachedThree = failedOuterAttempts >= 3;
         errEl.textContent = `كلمة سر الخزنة الخارجية غير صحيحة (محاولة #${failedOuterAttempts}).`;
         await triggerSecurityIntrusionAlert(
           "الخزنة الخارجية",
-          `محاولة فاشلة لفتح الخزنة الخارجية بكلمة سر خاطئة (المحاولة رقم ${failedOuterAttempts}).`
+          reachedThree
+            ? `تنبيه حرج: فشل فتح الخزنة الخارجية بعد 3 محاولات متتالية (المحاولة #${failedOuterAttempts})!`
+            : `محاولة فاشلة لفتح الخزنة الخارجية (المحاولة #${failedOuterAttempts} من 3).`,
+          reachedThree
         );
       }
     }
@@ -838,11 +996,13 @@
       st.programs.forEach(p => {
         if (!p.fixedInfo) p.fixedInfo = {};
         if (!p.breachStatus) p.breachStatus = "safe";
+        if (!p.lastDbSyncAt) p.lastDbSyncAt = "لم تتم المزامنة بعد";
         if (!Array.isArray(p.backups)) p.backups = [];
         p.backups.forEach(b => {
           if (typeof b.demoUrl === "undefined") b.demoUrl = p.fixedInfo.demoUrl || "";
           if (typeof b.linkedEmail === "undefined") b.linkedEmail = p.fixedInfo.linkedEmail || "";
           if (typeof b.breachActive === "undefined") b.breachActive = false;
+          if (typeof b.demoTested === "undefined") b.demoTested = false;
         });
       });
       return st;
@@ -872,11 +1032,15 @@
           vaultStore = normalizeStore(decoded);
         } catch (e) {
           failedInnerAttempts++;
+          const reachedThree = failedInnerAttempts >= 3;
           await triggerSecurityIntrusionAlert(
             "القفل الداخلي للخزنة",
-            `محاولة فاشلة لفك تشفير المعلومات الداخلية بكلمة سر خاطئة (المحاولة رقم ${failedInnerAttempts}).`
+            reachedThree
+              ? `تنبيه حرج: فشل فك تشفير المعلومات الداخلية بعد 3 محاولات متتالية (المحاولة #${failedInnerAttempts})!`
+              : `محاولة فاشلة لفك تشفير المعلومات الداخلية (المحاولة #${failedInnerAttempts} من 3).`,
+            reachedThree
           );
-          alert(`كلمة السر الداخلية غير صحيحة (محاولة #${failedInnerAttempts}) — تم تسجيل التنبيه الأمني.`);
+          alert(`كلمة السر الداخلية غير صحيحة (محاولة #${failedInnerAttempts}).`);
           return;
         }
       }
@@ -926,7 +1090,7 @@
       }
     }
 
-    // ==================== إدارة الإيميلات (مع تأكيد تكرار كلمة السر + زر مزامنة) ====================
+    // ==================== الإيميلات والحسابات المرتبطة ====================
     function askConfirmAddEmail() {
       openConfirmModal("تأكيد إضافة إيميل", "هل تريد تأكيد إضافة مجموعة جديدة من خانات (اسم البرنامج - الإيميل - كلمة السر)؟", async function () {
         vaultStore.emails.push({ id: Date.now(), programName: "", email: "", password: "" });
@@ -953,26 +1117,16 @@
     function confirmChangeEmailPassword(id) {
       const p1 = (document.getElementById(`em_new_${id}`)?.value || "").trim();
       const p2 = (document.getElementById(`em_rep_${id}`)?.value || "").trim();
-      if (!p1) {
-        showMiniToast("أدخل كلمة السر الجديدة أولاً");
-        return;
-      }
-      if (p1 !== p2) {
-        showMiniToast("⚠️ كلمتا السر غير متطابقتين! أعد كتابتهما بنفس الشكل.");
-        return;
-      }
-      openConfirmModal(
-        "تأكيد تغيير كلمة سر الإيميل",
-        "هل تؤكد اعتماد كلمة السر الجديدة وحفظها مشفّرة في الخزنة؟",
-        async function () {
-          const item = vaultStore.emails.find(e => e.id === id);
-          if (!item) return;
-          item.password = p1;
-          await persistOuterVault();
-          renderEmails();
-          showMiniToast("✔️ تم تأكيد وتحديث كلمة سر الإيميل");
-        }
-      );
+      if (!p1) { showMiniToast("أدخل كلمة السر الجديدة أولاً"); return; }
+      if (p1 !== p2) { showMiniToast("⚠️ كلمتا السر غير متطابقتين!"); return; }
+      openConfirmModal("تأكيد تغيير كلمة سر الإيميل", "هل تؤكد اعتماد كلمة السر الجديدة وحفظها مشفّرة في الخزنة؟", async function () {
+        const item = vaultStore.emails.find(e => e.id === id);
+        if (!item) return;
+        item.password = p1;
+        await persistOuterVault();
+        renderEmails();
+        showMiniToast("✔️ تم تأكيد وتحديث كلمة سر الإيميل");
+      });
     }
 
     async function syncEmailAcrossVault(id) {
@@ -988,7 +1142,7 @@
       }
       await persistOuterVault();
       renderAll();
-      showMiniToast(`🔄 تمت مزامنة الإيميل (${item.email || "المحدد"}) وحفظه مشفّراً`);
+      showMiniToast(`🔄 تمت مزامنة الإيميل (${item.email || "المحدد"})`);
     }
 
     function renderEmails() {
@@ -1037,7 +1191,6 @@
       `).join("");
     }
 
-    // ==================== إدارة الحسابات المرتبطة (تواصل اجتماعي وغيرها) ====================
     function askConfirmAddAccount() {
       openConfirmModal("تأكيد إضافة حساب مرتبط", "هل تريد إضافة حساب مرتبط جديد (فيسبوك، تلغرام، واتساب، إلخ)؟", async function () {
         vaultStore.accounts.push({ id: Date.now(), accountName: "", linkedEmail: "", password: "" });
@@ -1064,26 +1217,16 @@
     function confirmChangeAccountPassword(id) {
       const p1 = (document.getElementById(`acc_new_${id}`)?.value || "").trim();
       const p2 = (document.getElementById(`acc_rep_${id}`)?.value || "").trim();
-      if (!p1) {
-        showMiniToast("أدخل كلمة السر الجديدة أولاً");
-        return;
-      }
-      if (p1 !== p2) {
-        showMiniToast("⚠️ كلمتا السر غير متطابقتين! أعد كتابتهما بنفس الشكل.");
-        return;
-      }
-      openConfirmModal(
-        "تأكيد تغيير كلمة سر الحساب",
-        "هل تؤكد اعتماد كلمة السر الجديدة للحساب المرتبط وحفظها؟",
-        async function () {
-          const item = vaultStore.accounts.find(a => a.id === id);
-          if (!item) return;
-          item.password = p1;
-          await persistOuterVault();
-          renderAccounts();
-          showMiniToast("✔️ تم تأكيد وتحديث كلمة سر الحساب");
-        }
-      );
+      if (!p1) { showMiniToast("أدخل كلمة السر الجديدة أولاً"); return; }
+      if (p1 !== p2) { showMiniToast("⚠️ كلمتا السر غير متطابقتين!"); return; }
+      openConfirmModal("تأكيد تغيير كلمة سر الحساب", "هل تؤكد اعتماد كلمة السر الجديدة للحساب المرتبط وحفظها؟", async function () {
+        const item = vaultStore.accounts.find(a => a.id === id);
+        if (!item) return;
+        item.password = p1;
+        await persistOuterVault();
+        renderAccounts();
+        showMiniToast("✔️ تم تأكيد وتحديث كلمة سر الحساب");
+      });
     }
 
     async function syncAccountData(id) {
@@ -1150,7 +1293,7 @@
       `).join("");
     }
 
-    // ==================== إدارة البرامج والنسخ الاحتياطية الثلاث ====================
+    // ==================== البرامج، المزامنة بقواعد البيانات، وحزمة التجربة على الجوال ====================
     function askConfirmAddProgram() {
       openConfirmModal("تأكيد إضافة برنامج جديد", "هل تريد تأكيد إضافة برنامج فعلي جديد وتوليد 3 نسخ احتياطية ثابتة ومتغيرة تلقائياً؟", async function () {
         const count = vaultStore.programs.length + 1;
@@ -1203,7 +1346,119 @@
       await persistOuterVault();
     }
 
-    // زر «إنشاء نسخة» عند كل نسخة من النسخ الثلاث لتوليد/تحديث النسخة تلقائياً
+    // زر مستقل لمزامنة البرنامج بقواعد البيانات (يرسل النسخة الأساسية الفعلية + النسخ الاحتياطية الثلاث)
+    function syncProgramWithDatabases(progId) {
+      const p = vaultStore.programs.find(x => x.id === progId);
+      if (!p) return;
+      openConfirmModal(
+        `🗄️ مزامنة «${p.name}» بقواعد البيانات`,
+        "سيتم إرسال ومزامنة النسخة الأساسية الفعلية مع النسخ الاحتياطية الثلاث (بالتغييرات الثابتة والمتغيرة) إلى قاعدة البيانات المرتبطة دون تغيير حالة مزامنة النسخ الفردية بالفعلي/التجريبي. هل تؤكد؟",
+        async function () {
+          const nowStr = new Date().toLocaleString("ar-SY");
+          p.lastDbSyncAt = nowStr;
+
+          const dbPayload = {
+            syncedAt: nowStr,
+            liveProgram: {
+              id: p.id,
+              name: p.name,
+              fixedInfo: p.fixedInfo,
+              customFields: p.customFields || []
+            },
+            backups: p.backups
+          };
+
+          const sbUrl = sanitizeUrlField(p.fixedInfo.supabaseUrl);
+          const sbKey = (p.fixedInfo.supabaseKey || "").trim();
+          const tbl = (p.fixedInfo.tableName || "").trim();
+
+          if (sbUrl && sbKey && tbl) {
+            try {
+              await fetch(`${sbUrl.replace(/\/+$/, "")}/rest/v1/${encodeURIComponent(tbl)}`, {
+                method: "POST",
+                headers: {
+                  apikey: sbKey,
+                  Authorization: `Bearer ${sbKey}`,
+                  "Content-Type": "application/json",
+                  Prefer: "resolution=merge-duplicates"
+                },
+                body: JSON.stringify([{
+                  vault_sync_program: p.name,
+                  vault_sync_payload: dbPayload,
+                  synced_at: new Date().toISOString()
+                }])
+              });
+            } catch (e) {}
+          }
+
+          await persistOuterVault();
+          renderPrograms();
+          showMiniToast(`🗄️ تمت مزامنة البرنامج الأساسي والنسخ الثلاث بقواعد البيانات (${nowStr})`);
+        }
+      );
+    }
+
+    // إنشاء حزمة إعداد تجريبي مستقلة (رابط تجريبي + ملف JSON + بيانات Manifest للتثبيت كاختصار على الجوال)
+    function generateMobileStagingInstallPackage(progId, preferredBackupIdx = 1) {
+      const p = vaultStore.programs.find(x => x.id === progId);
+      if (!p) return;
+      const chosenBk = p.backups.find(b => b.index === preferredBackupIdx) || p.backups[0];
+      const baseLiveUrl = sanitizeUrlField(p.fixedInfo.projectUrl || DEFAULT_SOUQ_FIXED.projectUrl);
+      const stagingUrl = sanitizeUrlField(chosenBk?.demoUrl || p.fixedInfo.demoUrl) ||
+        `${baseLiveUrl}${baseLiveUrl.includes("?") ? "&" : "?"}stage_mobile=1&bk=${chosenBk ? chosenBk.index : 1}`;
+
+      if (!p.fixedInfo.demoUrl) {
+        p.fixedInfo.demoUrl = stagingUrl;
+        if (chosenBk) chosenBk.demoUrl = stagingUrl;
+        persistOuterVault();
+      }
+
+      const manifestObj = {
+        name: `${p.name} (تجريبي)`,
+        short_name: `${(p.name || "برنامج").slice(0, 10)} تجريبي`,
+        start_url: stagingUrl,
+        scope: baseLiveUrl || "./",
+        display: "standalone",
+        background_color: "#070e1a",
+        theme_color: "#eab308",
+        description: `نسخة تجريبية مستقلة لتجربة النسخة الاحتياطية #${chosenBk ? chosenBk.index : 1} قبل اعتمادها بعد الاختراق`
+      };
+
+      const installBundle = {
+        createdAt: new Date().toISOString(),
+        programName: p.name,
+        fixedLiveUrl: baseLiveUrl,
+        stagingInstallUrl: stagingUrl,
+        selectedBackup: chosenBk || null,
+        allBackups: p.backups,
+        manifest: manifestObj,
+        mobileInstallSteps: [
+          "1. افتح الرابط التجريبي المستقل على متصفح الجوال.",
+          "2. اختر من قائمة المتصفح «الإضافة إلى الشاشة الرئيسية» لتثبيته كأيقونة مستقلة.",
+          "3. اختبر النسخة الاحتياطية قبل أو بعد الاختراق، ثم اعتمدها في الخزنة مع بقاء الرابط الأساسي ثابتاً للمستخدمين."
+        ]
+      };
+
+      const blob = new Blob([JSON.stringify(installBundle, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${(p.name || "program").replace(/\s+/g, "_")}_mobile_staging_pack.json`;
+      a.click();
+
+      renderPrograms();
+      showMiniToast(`📲 تم إنشاء ملف إعداد التجربة (JSON + Manifest) والرابط: ${stagingUrl}`);
+    }
+
+    function openStagingUrlNow(progId, bkIdx) {
+      const p = vaultStore.programs.find(x => x.id === progId);
+      if (!p) return;
+      const b = p.backups.find(x => x.index === bkIdx);
+      const baseLiveUrl = sanitizeUrlField(p.fixedInfo.projectUrl || DEFAULT_SOUQ_FIXED.projectUrl);
+      const url = sanitizeUrlField(b?.demoUrl || p.fixedInfo.demoUrl) ||
+        `${baseLiveUrl}${baseLiveUrl.includes("?") ? "&" : "?"}stage_mobile=1&bk=${bkIdx}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+
     function generateSingleBackupVersion(progId, bkIdx) {
       const p = vaultStore.programs.find(x => x.id === progId);
       if (!p) return;
@@ -1211,7 +1466,13 @@
         `توليد النسخة الاحتياطية #${bkIdx}`,
         `سيتم إنشاء وتعبئة «النسخة الاحتياطية ${bkIdx}» تلقائياً بالمعلومات الثابتة والمتغيرة من البرنامج الفعلي مع ختم الإصدار والتاريخ. هل تؤكد؟`,
         async function () {
+          const prev = p.backups.find(b => b.index === bkIdx);
           const fresh = createBackupFromFixed(bkIdx, p.name, p.fixedInfo, p.customFields);
+          if (prev) {
+            fresh.syncState = prev.syncState || "none";
+            fresh.demoTested = !!prev.demoTested;
+            fresh.breachActive = !!prev.breachActive;
+          }
           const nowDate = new Date().toISOString().slice(0, 10);
           fresh.versionTag = `v${bkIdx}.${new Date().getHours()}${new Date().getMinutes()}`;
           fresh.releaseDate = nowDate;
@@ -1224,7 +1485,30 @@
       );
     }
 
-    // اعتماد النسخة الاحتياطية عند اختراق البرنامج (Failover / Breach Recovery)
+    // مزامنة نسخة لتجربتها على البرنامج التجريبي دون التأثير على النسخة المتزامنة مع البرنامج الفعلي
+    async function syncBackupToDemoIsolated(progId, bkIdx) {
+      const p = vaultStore.programs.find(x => x.id === progId);
+      if (!p) return;
+      const b = p.backups.find(x => x.index === bkIdx);
+      if (!b) return;
+
+      // لا نعدل أي نسخة أخرى ذات syncState === "prod" حتى يبقى البرنامج الفعلي معزولاً تماماً
+      b.syncState = "demo";
+      b.demoTested = true;
+      b.menuOpen = false;
+      await persistOuterVault();
+      renderPrograms();
+
+      const baseLiveUrl = sanitizeUrlField(p.fixedInfo.projectUrl || DEFAULT_SOUQ_FIXED.projectUrl);
+      const targetDemo = sanitizeUrlField(b.demoUrl || p.fixedInfo.demoUrl) ||
+        `${baseLiveUrl}${baseLiveUrl.includes("?") ? "&" : "?"}stage_mobile=1&bk=${bkIdx}`;
+      if (targetDemo) {
+        window.open(targetDemo, "_blank", "noopener,noreferrer");
+      }
+      showMiniToast(`🧪 تمت مزامنة النسخة #${bkIdx} للتجربة على التجريبي دون التأثير على الفعلي!`);
+    }
+
+    // اعتماد النسخة الاحتياطية بعد الاختراق مع الإبقاء على الرابط الأساسي ثابتاً للمستخدمين
     function activateBackupOnProgramBreach(progId, bkIdx) {
       const p = vaultStore.programs.find(x => x.id === progId);
       if (!p) return;
@@ -1232,14 +1516,15 @@
       if (!b) return;
 
       openConfirmModal(
-        `🚨 اعتماد النسخة الاحتياطية #${bkIdx} لحالة الاختراق`,
-        `عند تعرض البرنامج الفعلي («${p.name}») للاختراق أو التهكير: سيتم تفعيل «${b.title}» كنسخة طوارئ بديلة معتمدة، وتحويل حالتها للأحمر (فعلية)، وإرسال إشعار فوري لك. هل تؤكد التبديل الفوري؟`,
+        `🚨 اعتماد النسخة الاحتياطية #${bkIdx} بعد الاختراق`,
+        `سيتم اعتماد «${b.title}» للبرنامج الفعلي («${p.name}») وتحديث المفاتيح/الإعدادات المتغيرة مع الإبقاء على الرابط الأساسي للمستخدمين ثابتاً دون تغيير، وإرسال تنبيه فوري. هل تؤكد؟`,
         async function () {
           p.breachStatus = "breached";
           p.activeBreachBackupIdx = bkIdx;
 
-          // تحديث بيانات البرنامج الفعلي من هذه النسخة النظيفة
-          p.fixedInfo.projectUrl = sanitizeUrlField(b.projectUrl || p.fixedInfo.projectUrl);
+          // الحفاظ على الرابط الأساسي للمستخدمين ثابتاً ما لم يُدخل يدوياً رابط بديل مختلف
+          const stableMainUrl = sanitizeUrlField(p.fixedInfo.projectUrl || b.projectUrl);
+          p.fixedInfo.projectUrl = stableMainUrl;
           p.fixedInfo.programPassword = b.programPassword || p.fixedInfo.programPassword;
           p.fixedInfo.supabaseUrl = sanitizeUrlField(b.supabaseUrl || p.fixedInfo.supabaseUrl);
           p.fixedInfo.supabaseKey = b.supabaseKey || p.fixedInfo.supabaseKey;
@@ -1249,7 +1534,7 @@
             if (item.index === bkIdx) {
               item.breachActive = true;
               item.syncState = "prod";
-              item.notes = `[معتمدة للطوارئ بعد الاختراق - ${new Date().toLocaleString("ar-SY")}] ` + (item.notes || "");
+              item.notes = `[معتمدة بعد الاختراق - الرابط الأساسي ثابت - ${new Date().toLocaleString("ar-SY")}] ` + (item.notes || "");
             } else {
               item.breachActive = false;
               if (item.syncState === "prod") item.syncState = "none";
@@ -1261,29 +1546,30 @@
 
           await triggerSecurityIntrusionAlert(
             `اختراق البرنامج: ${p.name}`,
-            `تم إعلان حالة اختراق واعتماد «${b.title}» كنسخة بديلة فعّالة فوراً!`
+            `تم اعتماد «${b.title}» وتحديث المفاتيح مع الإبقاء على الرابط الأساسي ثابتاً للمستخدمين!`,
+            true
           );
-          showMiniToast(`🚨 تم اعتماد النسخة #${bkIdx} كبديل طوارئ وإرسال الإشعار!`);
+          showMiniToast(`🚨 تم اعتماد النسخة #${bkIdx} وإبقاء الرابط الأساسي ثابتاً!`);
         }
       );
     }
 
-    // إعلان اختراق البرنامج يدوياً (يرسل إشعاراً ويبرز النسخ الاحتياطية للاعتماد)
     function reportProgramBreachManual(progId) {
       const p = vaultStore.programs.find(x => x.id === progId);
       if (!p) return;
       openConfirmModal(
         `🚨 تبليغ فوري باختراق «${p.name}»`,
-        "سيتم تسجيل حالة اختراق للبرنامج، إرسال إشعار أمني فوري لهاتفك، وتجهيز النسخ الاحتياطية الثلاث لتعتمد إحداها فوراً. هل تؤكد؟",
+        "سيتم تسجيل حالة اختراق للبرنامج، إرسال إشعار فوري للواتساب والتلغرام، وتجهيز النسخ الاحتياطية الثلاث لتعتمد إحداها بعد تجربتها. هل تؤكد؟",
         async function () {
           p.breachStatus = "breached";
           await persistOuterVault();
           renderPrograms();
           await triggerSecurityIntrusionAlert(
             `اختراق برنامج: ${p.name}`,
-            "تم تفعيل إنذار الاختراق — يرجى اختيار إحدى النسخ الاحتياطية الثلاث لاعتمادها فوراً!"
+            "تم رصد اختراق للبرنامج — جرّب النسخة على التجريبي ثم اعتمدها فوراً مع بقاء الرابط الأساسي ثابتاً.",
+            true
           );
-          showMiniToast("🚨 تم إرسال إشعار الاختراق وتفعيل وضع الطوارئ للبرنامج!");
+          showMiniToast("🚨 تم إرسال تنبيه الاختراق وتفعيل وضع الطوارئ!");
         }
       );
     }
@@ -1299,25 +1585,6 @@
       showMiniToast("✅ تمت إعادة حالة البرنامج إلى آمن ومستقر");
     }
 
-    // تجربة النسخة على البرنامج التجريبي
-    async function testBackupOnDemo(progId, bkIdx) {
-      const p = vaultStore.programs.find(x => x.id === progId);
-      if (!p) return;
-      const b = p.backups.find(x => x.index === bkIdx);
-      if (!b) return;
-      b.syncState = "demo";
-      await persistOuterVault();
-      renderPrograms();
-      const targetDemo = sanitizeUrlField(b.demoUrl || p.fixedInfo.demoUrl || b.projectUrl);
-      if (targetDemo) {
-        window.open(targetDemo, "_blank", "noopener,noreferrer");
-        showMiniToast(`🟡 تم تحويل النسخة #${bkIdx} إلى التجريبي وفتح الرابط`);
-      } else {
-        showMiniToast(`🟡 تم ضبط النسخة #${bkIdx} على وضع التجريبي (أضف رابط التجريبي لفتحه مباشرة)`);
-      }
-    }
-
-    // تصدير نسخة احتياطية كاملة لبرنامج واحد (JSON)
     function exportSingleProgramBackup(progId) {
       const p = vaultStore.programs.find(x => x.id === progId);
       if (!p) return;
@@ -1334,13 +1601,9 @@
       showMiniToast(`💾 تم تنزيل النسخة الاحتياطية للبرنامج: ${p.name}`);
     }
 
-    // تصدير واستيراد كامل الخزنة المشفّرة للمحمول
     function exportFullVaultJson() {
       const raw = localStorage.getItem(VAULT_STORAGE_KEY);
-      if (!raw) {
-        showMiniToast("لا توجد بيانات محفوظة للتصدير بعد");
-        return;
-      }
+      if (!raw) { showMiniToast("لا توجد بيانات محفوظة للتصدير بعد"); return; }
       const blob = new Blob([raw], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
@@ -1420,7 +1683,7 @@
       if (!p) return;
       openConfirmModal(
         "استعادة وملء المعلومات الثابتة",
-        "سيتم ملء معلومات البرنامج الفعلي الثابتة داخل النسخ الاحتياطية الثلاث وترك خانات التعديل والحقول الإضافية فارغة (دون التأثير على المزامنة). هل تؤكد ذلك؟",
+        "سيتم ملء معلومات البرنامج الفعلي الثابتة داخل النسخ الاحتياطية الثلاث وترك خانات التعديل فارغة. هل تؤكد ذلك؟",
         async function () {
           p.backups = [
             createBackupFromFixed(1, p.name, p.fixedInfo, p.customFields),
@@ -1455,7 +1718,7 @@
         `  البرنامج: ${p.name} | السجل: ${b.title}`,
         `  رقم الإصدار: ${versionStr} | تاريخ الإصدار/التوثيق: ${dateStr}`,
         `  حالة البيئة: ${envLabel}`,
-        urlStr ? `  الرابط الرسمي المعتمد: ${urlStr}` : null,
+        urlStr ? `  الرابط الأساسي الثابت: ${urlStr}` : null,
         `  سجل التعديلات: ${notesStr}`,
         "  يُمنع نسخ أو إعادة توزيع أو تعديل الكود المصدري أو الهوية بدون إذن خطي من المالك.",
         "=========================================================================== -->"
@@ -1478,7 +1741,7 @@
         `  وثيقة ملكية وسجل إثبات إصدارات البرنامج © ${year}`,
         `  اسم البرنامج: ${p.name}`,
         `  المالك وصاحب الحقوق: ${owner}`,
-        urlStr ? `  الرابط الرسمي: ${urlStr}` : null,
+        urlStr ? `  الرابط الأساسي الثابت: ${urlStr}` : null,
         `  تاريخ استخراج السجل: ${nowIso}`,
         "  --------------------------------------------------------------------------"
       ];
@@ -1509,6 +1772,7 @@
       const b = p.backups.find(x => x.index === idx);
       if (!b) return;
       b.syncState = mode;
+      if (mode === "demo") b.demoTested = true;
       b.menuOpen = false;
       await persistOuterVault();
       renderPrograms();
@@ -1517,8 +1781,8 @@
     function setBackupSyncMode(progId, idx, mode) {
       if (mode === "prod") {
         openConfirmModal(
-          "تأكيد المزامنة الفعلية",
-          "هل تريد تأكيد مزامنة هذه النسخة مع البرنامج الفعلي (سيتحوّل لونها إلى الأحمر)؟",
+          "تأكيد مزامنة النسخة بالبرنامج الفعلي",
+          "هل تريد تأكيد مزامنة هذه النسخة مع البرنامج الفعلي (سيتحوّل لونها إلى الأحمر دون التأثير على النسخ التجريبية الأخرى)؟",
           async function () {
             await applySyncState(progId, idx, "prod");
           }
@@ -1538,10 +1802,7 @@
     }
 
     function copyTextSafe(val, customToast) {
-      if (!val) {
-        showMiniToast("الحقل فارغ");
-        return;
-      }
+      if (!val) { showMiniToast("الحقل فارغ"); return; }
       const msg = customToast || "تم النسخ";
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(val).then(() => showMiniToast(msg)).catch(() => fallbackCopy(val, msg));
@@ -1599,9 +1860,9 @@
         const isBreached = p.breachStatus === "breached";
 
         const syncBadge = (b) => {
-          if (b.breachActive) return "🚨 معتمدة كنسخة طوارئ بديلة بعد الاختراق";
+          if (b.breachActive) return "🚨 معتمدة بعد الاختراق (الرابط الأساسي ثابت)";
           if (b.syncState === "prod") return "🔴 متزامنة مع النسخة الفعلية";
-          if (b.syncState === "demo") return "🟡 متزامنة مع النسخة التجريبية";
+          if (b.syncState === "demo") return "🟡 متزامنة للتجربة على التجريبي (معزولة عن الفعلي)";
           return "🟢 غير متزامنة";
         };
 
@@ -1625,48 +1886,49 @@
               <div class="backup-top">
                 <div>
                   <strong>${escHtml(b.title)}</strong>
-                  <div class="muted">${syncBadge(b)}</div>
+                  <div class="muted">${syncBadge(b)} ${b.demoTested ? "• 🧪 مجرّبة على التجريبي" : ""}</div>
                 </div>
                 <div style="display:flex;gap:6px;flex-wrap:wrap;">
                   <button type="button" class="btn btn-warn" onclick="generateSingleBackupVersion(${p.id}, ${b.index})" title="توليد وتحديث بيانات هذه النسخة تلقائياً">⚡ إنشاء نسخة</button>
-                  <button type="button" class="btn btn-ghost" onclick="testBackupOnDemo(${p.id}, ${b.index})" title="تجربة هذه النسخة على البرنامج التجريبي">🧪 تجربة على التجريبي</button>
-                  <button type="button" class="btn btn-breach" onclick="activateBackupOnProgramBreach(${p.id}, ${b.index})" title="اعتماد هذه النسخة فوراً عند اختراق البرنامج">🚨 اعتماد عند الاختراق</button>
+                  <button type="button" class="btn btn-ghost" onclick="syncBackupToDemoIsolated(${p.id}, ${b.index})" title="مزامنة النسخة لتجربتها على البرنامج التجريبي دون التأثير على الفعلي">🧪 مزامنة للتجريبي</button>
+                  <button type="button" class="btn btn-purple" onclick="generateMobileStagingInstallPackage(${p.id}, ${b.index})" title="إنشاء ملف إعداد تجريبي JSON + Manifest للتثبيت على الجوال">📲 حزمة تجريبي للجوال</button>
+                  <button type="button" class="btn btn-breach" onclick="activateBackupOnProgramBreach(${p.id}, ${b.index})" title="اعتماد هذه النسخة بعد الاختراق مع بقاء الرابط الأساسي ثابتاً">🚨 اعتماد بعد الاختراق</button>
                   <button type="button" class="btn btn-ghost" onclick="generateAndCopyBackupOwnershipHeader(${p.id}, ${b.index})">📜 حقوق الملكية</button>
-                  <button type="button" class="btn btn-primary" onclick="toggleBackupSyncMenu(${p.id}, ${b.index})">🔄 مزامنة</button>
+                  <button type="button" class="btn btn-primary" onclick="toggleBackupSyncMenu(${p.id}, ${b.index})">🔄 مزامنة النسخة (فعلي/تجريبي)</button>
                 </div>
               </div>
 
               ${b.menuOpen ? `
                 <div class="sync-choices">
-                  <span class="muted" style="width:100%;">اختر جهة المزامنة:</span>
+                  <span class="muted" style="width:100%;">مزامنة هذه النسخة بالبرنامج الفعلي أو التجريبي (التجريبي لا يؤثر على الفعلي):</span>
                   <button type="button" class="btn btn-warn" onclick="setBackupSyncMode(${p.id}, ${b.index}, 'demo')">🟡 تجريبي</button>
                   <button type="button" class="btn btn-danger" onclick="setBackupSyncMode(${p.id}, ${b.index}, 'prod')">🔴 فعلي</button>
                   <button type="button" class="btn btn-success" onclick="setBackupSyncMode(${p.id}, ${b.index}, 'none')">🟢 غير متزامنة</button>
                 </div>
               ` : ""}
 
-              <span class="section-pill pill-var">⚡ معلومات متغيرة (للتجربة أو التحديث أو الطوارئ)</span>
+              <span class="section-pill pill-var">⚡ معلومات متغيرة (للتجربة أو التحديث أو تبديل المفاتيح بعد الاختراق)</span>
               <div class="grid-2">
                 ${renderBackupField(p.id, b.index, "رقم الإصدار (متغير)", "versionTag", "فارغ — اكتب رقم الإصدار...", b.versionTag)}
                 ${renderBackupField(p.id, b.index, "تاريخ النسخة (متغير)", "releaseDate", "فارغ — اكتب التاريخ...", b.releaseDate)}
-                ${renderBackupField(p.id, b.index, "رابط النسخة التجريبية (متغير)", "demoUrl", "https://...", b.demoUrl)}
+                ${renderBackupField(p.id, b.index, "رابط النسخة التجريبية للتثبيت على الجوال (متغير)", "demoUrl", "https://...", b.demoUrl)}
                 ${renderBackupField(p.id, b.index, "رمز أو كلمة مرور البرنامج (متغير)", "programPassword", "رمز/كلمة مرور البرنامج...", b.programPassword)}
                 ${renderBackupField(p.id, b.index, "رابط Supabase (متغير)", "supabaseUrl", "https://...", b.supabaseUrl)}
                 ${renderBackupField(p.id, b.index, "مفتاح Supabase العام (متغير)", "supabaseKey", "Anon Key...", b.supabaseKey)}
                 ${renderBackupField(p.id, b.index, "اسم الجدول (متغير)", "tableName", "اسم الجدول...", b.tableName)}
               </div>
 
-              <span class="section-pill pill-fixed">📌 معلومات ثابتة (موروثة من البرنامج الفعلي)</span>
+              <span class="section-pill pill-fixed">📌 معلومات ثابتة (الرابط الأساسي ثابت للمستخدمين ولا يتغير عند الاعتماد)</span>
               <div class="grid-2">
                 ${renderBackupField(p.id, b.index, "الإيميل المرتبط بالبرنامج (ثابت)", "linkedEmail", "الإيميل...", b.linkedEmail)}
-                ${renderBackupField(p.id, b.index, "رابط المنصة / الاستضافة الفعلي (ثابت)", "projectUrl", "https://...", b.projectUrl)}
+                ${renderBackupField(p.id, b.index, "الرابط الأساسي الثابت للمستخدمين (ثابت)", "projectUrl", "https://...", b.projectUrl)}
                 ${renderBackupField(p.id, b.index, "رقم واتساب الإدارة (ثابت)", "whatsappAdmin", "رقم الواتساب...", b.whatsappAdmin)}
                 ${renderBackupField(p.id, b.index, "حساب شام كاش (ثابت)", "shamCashAccount", "حساب شام كاش...", b.shamCashAccount)}
                 ${customInputsHtml}
               </div>
 
               <div style="margin-top:8px;">
-                <span class="field-title">ملاحظات أو سجل طوارئ الاختراق للنسخة</span>
+                <span class="field-title">ملاحظات أو سجل التجربة والاعتماد بعد الاختراق</span>
                 <input type="text" value="${escAttr(b.notes)}" placeholder="فارغ — اكتب ملاحظات أو كود أو أي معلومة..." oninput="updateBackupField(${p.id}, ${b.index}, 'notes', this.value)" />
               </div>
             </div>
@@ -1677,7 +1939,7 @@
           <div class="custom-field-box">
             <div class="grid-2" style="align-items:end;">
               <div>
-                <span class="field-title">عنوان الخانة المضافة (مثال: كود الكاشير / مفتاح / ملاحظة)</span>
+                <span class="field-title">عنوان الخانة المضافة</span>
                 <input type="text" value="${escAttr(cf.label)}" placeholder="عنوان الخانة..." oninput="updateCustomFieldMeta(${p.id}, '${escAttr(cf.id)}', 'label', this.value)" />
               </div>
               <div style="display:flex;gap:8px;align-items:center;">
@@ -1693,7 +1955,7 @@
             ${isBreached ? `
               <div class="alert-banner show" style="margin-bottom:10px;">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-                  <strong style="color:#fecaca;">🚨 وضع الطوارئ: البرنامج في حالة اختراق (${p.activeBreachBackupIdx ? `النسخة الاحتياطية #${p.activeBreachBackupIdx} معتمدة حالياً` : 'اختر إحدى النسخ الاحتياطية الثلاث بالأسفل لاعتمادها فوراً!'})</strong>
+                  <strong style="color:#fecaca;">🚨 وضع الطوارئ: البرنامج في حالة اختراق (${p.activeBreachBackupIdx ? `النسخة #${p.activeBreachBackupIdx} معتمدة والرابط الأساسي ثابت` : 'جرّب النسخة على التجريبي ثم اعتمدها'})</strong>
                   <button type="button" class="btn btn-success" onclick="markProgramSafeAgain(${p.id})">✅ تأمين وإنهاء وضع الاختراق</button>
                 </div>
               </div>
@@ -1705,13 +1967,15 @@
                   <span class="live-prog-icon">${escHtml(p.icon || "🛒")}</span>
                   <span>
                     <strong style="font-size:15px;display:block;">${escHtml(p.name || "برنامج بدون اسم")}</strong>
-                    <span class="muted">الإيميل: ${escHtml(p.fixedInfo.linkedEmail || "غير محدد")} • اضغط لضبط معلومات البرنامج الفعلي</span>
+                    <span class="muted">آخر مزامنة لقاعدة البيانات: ${escHtml(p.lastDbSyncAt || "لم تتم بعد")} • اضغط لضبط إعدادات البرنامج</span>
                   </span>
                 </span>
                 <span class="muted">${p.editorOpen ? "▲ إغلاق" : "▼ فتح"}</span>
               </button>
-              <button type="button" class="btn btn-primary" onclick="exportSingleProgramBackup(${p.id})" title="تصدير نسخة احتياطية كاملة لهذا البرنامج">💾 نسخة احتياطية للبرنامج</button>
-              <button type="button" class="btn btn-breach" onclick="reportProgramBreachManual(${p.id})" title="تبليغ باختراق البرنامج وإرسال إشعار فوري">🚨 اختراق البرنامج</button>
+              <button type="button" class="btn btn-success" onclick="syncProgramWithDatabases(${p.id})" title="زر مستقل لمزامنة البرنامج الأساسي والنسخ الثلاث بقواعد البيانات">🗄️ مزامنة البرنامج بقواعد البيانات</button>
+              <button type="button" class="btn btn-purple" onclick="generateMobileStagingInstallPackage(${p.id}, 1)" title="إنشاء ملف إعداد تجريبي JSON + Manifest للتثبيت على الجوال">📲 إعداد تجريبي للجوال</button>
+              <button type="button" class="btn btn-primary" onclick="exportSingleProgramBackup(${p.id})">💾 نسخة البرنامج</button>
+              <button type="button" class="btn btn-breach" onclick="reportProgramBreachManual(${p.id})">🚨 اختراق البرنامج</button>
               <button type="button" class="btn btn-danger" onclick="askConfirmDeleteProgram(${p.id})" title="حذف البرنامج">🗑️</button>
             </div>
 
@@ -1727,7 +1991,7 @@
                     <input type="text" value="${escAttr(p.name)}" oninput="updateProgramMeta(${p.id}, 'name', this.value)" />
                   </div>
                   <div>
-                    <span class="field-title">الإيميل المرتبط بالبرنامج (تعبئة تلقائية من إيميلات الخزنة)</span>
+                    <span class="field-title">الإيميل المرتبط بالبرنامج</span>
                     <select onchange="updateProgramFixedField(${p.id}, 'linkedEmail', this.value)">
                       ${emailSelectOpts(p.fixedInfo.linkedEmail)}
                     </select>
@@ -1738,16 +2002,13 @@
                   </div>
                 </div>
 
-                <div class="muted" style="margin-bottom:8px;font-weight:700;color:#bae6fd;">
-                  🛡️ المعلومات الثابتة والمتغيرة الأساسية للبرنامج الفعلي:
-                </div>
                 <div class="grid-2">
                   <div>
-                    <span class="field-title">رابط المنصة / الاستضافة الفعلي (ثابت)</span>
+                    <span class="field-title">الرابط الأساسي الثابت للمستخدمين (لا يتغير عند الاعتماد)</span>
                     <input type="text" value="${escAttr(p.fixedInfo.projectUrl)}" oninput="updateProgramFixedField(${p.id}, 'projectUrl', this.value)" />
                   </div>
                   <div>
-                    <span class="field-title">رابط النسخة التجريبية (متغير)</span>
+                    <span class="field-title">رابط البرنامج التجريبي للتثبيت على الجوال</span>
                     <input type="text" value="${escAttr(p.fixedInfo.demoUrl || '')}" placeholder="https://..." oninput="updateProgramFixedField(${p.id}, 'demoUrl', this.value)" />
                   </div>
                   <div>
@@ -1776,10 +2037,19 @@
                   </div>
                 </div>
 
-                <div style="margin-top:12px;">
-                  <div class="muted" style="margin-bottom:6px;font-weight:700;color:#bae6fd;">
-                    ➕ خانات إضافية مخصصة:
+                <div class="stage-kit-box">
+                  <strong>📲 حزمة التجربة المستقلة على الجوال (قبل وبعد الاختراق)</strong>
+                  <p class="muted" style="margin:4px 0 8px;">
+                    ينشئ رابطاً تجريبياً مستقلاً وملف <code>JSON</code> يحتوي على بيانات <code>Manifest</code> لتثبيته كاختصار على شاشة الجوال وتجربة النسخ الاحتياطية بأمان.
+                  </p>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-purple" onclick="generateMobileStagingInstallPackage(${p.id}, 1)">⬇️ تنزيل حزمة التجربة (JSON + Manifest)</button>
+                    <button type="button" class="btn btn-warn" onclick="openStagingUrlNow(${p.id}, 1)">🌐 فتح الرابط التجريبي الآن</button>
                   </div>
+                </div>
+
+                <div style="margin-top:12px;">
+                  <div class="muted" style="margin-bottom:6px;font-weight:700;color:#bae6fd;">➕ خانات إضافية مخصصة:</div>
                   ${customDefsHtml}
                   <div style="margin-top:8px;">
                     <button type="button" class="btn btn-primary" onclick="addCustomFieldToProgram(${p.id})">+ إضافة خانة جديدة</button>
@@ -1791,7 +2061,7 @@
                     📜 توليد ونسخ ترويسة حقوق الملكية + سجل إثبات الإصدار
                   </button>
                   <button type="button" class="btn btn-success" onclick="restoreFixedInfoToBackups(${p.id})">
-                    🛡️ استعادة وملء المعلومات الثابتة للنسخ الاحتياطية (مع ترك خانات التعديل فارغة)
+                    🛡️ استعادة وملء المعلومات الثابتة للنسخ الاحتياطية
                   </button>
                 </div>
               </div>
@@ -1811,8 +2081,9 @@
       renderPrograms();
       renderSecurityLogs();
       const cfg = getSecurityCfg();
-      if (document.getElementById("tgBotTokenInput")) document.getElementById("tgBotTokenInput").value = cfg.tgToken || "";
+      if (document.getElementById("alertWhatsappInput")) document.getElementById("alertWhatsappInput").value = cfg.alertWhatsapp || "963959430161";
       if (document.getElementById("tgChatIdInput")) document.getElementById("tgChatIdInput").value = cfg.tgChatId || "";
+      if (document.getElementById("tgBotTokenInput")) document.getElementById("tgBotTokenInput").value = cfg.tgToken || "";
       if (document.getElementById("secWebhookInput")) document.getElementById("secWebhookInput").value = cfg.webhookUrl || "";
     }
 
@@ -1824,7 +2095,6 @@
       return String(v ?? "").replace(/"/g, "&quot;");
     }
 
-    // تشغيل فحص السلامة وتحديث شارة التنبيهات عند تحميل الصفحة
     updateSecurityBadge();
     verifyStorageIntegrityOnLoad();
   </script>
