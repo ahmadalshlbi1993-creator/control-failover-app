@@ -30,7 +30,6 @@
     .badge.ok { color: #86efac; border-color: rgba(34,197,94,0.45); }
     .badge.demo { color: #fde047; border-color: rgba(234,179,8,0.45); }
     .badge.cloud { color: #7dd3fc; border-color: rgba(56,189,248,0.45); }
-    .badge.danger { color: #fca5a5; border-color: rgba(239,68,68,0.5); }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
     .section-head {
       display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%;
@@ -135,6 +134,8 @@
         <span class="badge cloud" id="cloudStatusBadge">السحابة: غير متصلة</span>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        <button type="button" class="btn btn-primary" onclick="openSupabaseDashboardOneClick('project')">🌐 فتح Supabase بضغطة واحدة</button>
+        <button type="button" class="btn btn-ghost" onclick="openSupabaseDashboardOneClick('api')">🔑 مفاتيح API</button>
         <button type="button" class="btn btn-success" onclick="syncCloudImmediately()">⚡ مزامنة السحابة فوراً</button>
         <button type="button" class="btn btn-primary" onclick="fetchFromSupabase(true)">☁️ جلب الملفات من السحابة</button>
         <button type="button" class="btn btn-warn" onclick="lockKhaznaNow()">🔐 قفل الآن</button>
@@ -180,6 +181,16 @@
             <div>
               <label class="lbl">مكان حفظ الملف</label>
               <input id="progStorageLocation" type="text" placeholder="مثال: GitHub / مجلد المشروع..." />
+            </div>
+          </div>
+          <div class="grid-2" style="margin-top:8px;">
+            <div>
+              <label class="lbl">رابط مشروع Supabase الخاص بهذا البرنامج (Project URL)</label>
+              <input id="progSbUrl" type="url" placeholder="https://xxxx.supabase.co" />
+            </div>
+            <div>
+              <label class="lbl">مفتاح Supabase الخاص بهذا البرنامج (anon key)</label>
+              <input id="progSbKey" type="text" placeholder="eyJhbGciOi..." />
             </div>
           </div>
           <div class="grid-2" style="margin-top:8px;">
@@ -267,10 +278,21 @@
     <!-- قسم التشفير وربط Supabase وجلب الملفات من السحابة -->
     <div class="card">
       <button type="button" class="section-head" onclick="toggleSection('secSyncBody')">
-        <span>⚙️ التشفير وبيانات Supabase وجلب الملفات من السحابة</span>
+        <span>⚙️ التشفير وبيانات Supabase للخزنة والدخول بضغطة واحدة</span>
         <span class="muted">فتح / إغلاق</span>
       </button>
-      <div id="secSyncBody" class="section-body hidden">
+      <div id="secSyncBody" class="section-body">
+        <div class="sub-panel" style="margin-top:0;margin-bottom:10px;border-color:rgba(56,189,248,0.5);">
+          <strong>⚡ اختصارات الدخول السريع لمشروع الخزنة في Supabase (بضغطة واحدة)</strong>
+          <div class="muted" id="sbProjectHint" style="margin-top:4px;">اضغط لفتح لوحة مشروع الخزنة في Supabase أو صفحة المفاتيح مباشرة:</div>
+          <div class="row-actions">
+            <button type="button" class="btn btn-primary" onclick="openSupabaseDashboardOneClick('project')">🌐 فتح لوحة مشروع Supabase</button>
+            <button type="button" class="btn btn-success" onclick="openSupabaseDashboardOneClick('api')">🔑 نسخ Project URL و anon key</button>
+            <button type="button" class="btn btn-ghost" onclick="openSupabaseDashboardOneClick('sql')">🗄️ فتح SQL Editor</button>
+            <button type="button" class="btn btn-warn" onclick="pasteAndConnectSupabaseOneClick()">📋 لصق من الحافظة وتفعيل فوري</button>
+          </div>
+        </div>
+
         <div class="grid-2">
           <div>
             <label class="lbl">كلمة السر للتشفير والقفل</label>
@@ -283,11 +305,11 @@
         </div>
         <div class="grid-2" style="margin-top:10px;">
           <div>
-            <label class="lbl">رابط مشروع Supabase (Project URL)</label>
+            <label class="lbl">رابط مشروع Supabase للخزنة (Project URL)</label>
             <input id="sbUrlInput" type="url" placeholder="https://xxxx.supabase.co" onchange="saveSyncSettings()" />
           </div>
           <div>
-            <label class="lbl">مفتاح Supabase العام (anon key)</label>
+            <label class="lbl">مفتاح Supabase العام للخزنة (anon key)</label>
             <input id="sbKeyInput" type="password" placeholder="eyJhbGciOi..." onchange="saveSyncSettings()" />
           </div>
         </div>
@@ -308,7 +330,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "khazna_v17_cloud_pull_full_boxes";
+    const STORAGE_KEY = "khazna_v20_collapsible_program_details";
     const CLOUD_ROW_ID = "khazna_main_state";
 
     let state = defaultState();
@@ -329,6 +351,64 @@
       };
     }
 
+    function extractSupabaseProjectRef(urlStr) {
+      const m = String(urlStr || "").trim().match(/^https?:\/\/([a-z0-9-]+)\.supabase\.co/i);
+      return m ? m[1] : "";
+    }
+
+    function openSupabaseUrlDirect(urlStr, target = "project", labelName = "") {
+      const ref = extractSupabaseProjectRef(urlStr);
+      let dest = "https://supabase.com/dashboard/projects";
+      if (ref) {
+        if (target === "api") dest = `https://supabase.com/dashboard/project/${ref}/settings/api`;
+        else if (target === "sql") dest = `https://supabase.com/dashboard/project/${ref}/sql/new`;
+        else dest = `https://supabase.com/dashboard/project/${ref}`;
+      }
+      window.open(dest, "_blank", "noopener");
+      showToast(ref ? `تم فتح Supabase (${ref})${labelName ? " — " + labelName : ""}` : "تم فتح لوحة مشاريع Supabase");
+    }
+
+    function openSupabaseDashboardOneClick(target = "project") {
+      const urlVal = (document.getElementById("sbUrlInput")?.value || state.supabaseUrl || "").trim();
+      openSupabaseUrlDirect(urlVal, target, "الخزنة");
+    }
+
+    function openProgramSupabaseOneClick(progId, target = "project") {
+      const p = state.programs.find(x => x.id === progId);
+      const urlVal = (p && p.supabaseUrl) ? p.supabaseUrl : "";
+      openSupabaseUrlDirect(urlVal, target, p ? p.name : "");
+    }
+
+    async function pasteAndConnectSupabaseOneClick() {
+      try {
+        const clip = (await navigator.clipboard.readText() || "").trim();
+        if (!clip) {
+          showToast("الحافظة فارغة — انسخ رابط المشروع أو المفتاح أولاً");
+          return;
+        }
+        if (/^https?:\/\/[a-z0-9-]+\.supabase\.co/i.test(clip)) {
+          const cleanUrl = clip.replace(/\/+$/, "");
+          document.getElementById("sbUrlInput").value = cleanUrl;
+          state.supabaseUrl = cleanUrl;
+          await saveSyncSettings();
+          showToast("تم لصق رابط مشروع Supabase وحفظه تلقائياً");
+        } else if (clip.startsWith("eyJ") && clip.length > 40) {
+          document.getElementById("sbKeyInput").value = clip;
+          state.supabaseKey = clip;
+          await saveSyncSettings();
+          showToast("تم لصق مفتاح Supabase وحفظه تلقائياً");
+        } else {
+          showToast("النص المنسوخ ليس رابط Supabase أو مفتاح anon صالح");
+          return;
+        }
+        if (state.supabaseUrl && state.supabaseKey) {
+          await syncCloudImmediately();
+        }
+      } catch (e) {
+        showToast("تعذّر قراءة الحافظة تلقائياً — الصق يدوياً في الحقل واضغط حفظ");
+      }
+    }
+
     function buildVersionSlot(p, slotKey, title, isFirstLive = false) {
       return {
         id: `${p.id}_${slotKey}`,
@@ -341,6 +421,8 @@
         recovery: p.recovery || "",
         liveUrl: p.liveUrl || "",
         storageLocation: p.storageLocation || "",
+        supabaseUrl: p.supabaseUrl || "",
+        supabaseKey: p.supabaseKey || "",
         notes: isFirstLive
           ? "النسخة الأولى للبرنامج الفعلي"
           : `${title} جاهزة لحفظ بيانات ومعلومات البرنامج`,
@@ -351,19 +433,39 @@
     }
 
     function ensureProgramBundle(p) {
+      if (p.supabaseUrl === undefined) p.supabaseUrl = "";
+      if (p.supabaseKey === undefined) p.supabaseKey = "";
+      if (typeof p.detailsExpanded !== "boolean") p.detailsExpanded = false;
       if (!p.firstVersion || typeof p.firstVersion !== "object") {
         p.firstVersion = buildVersionSlot(p, "v_first_live", "النسخة الأولى للبرنامج الفعلي", true);
+      } else {
+        if (p.firstVersion.supabaseUrl === undefined) p.firstVersion.supabaseUrl = p.supabaseUrl || "";
+        if (p.firstVersion.supabaseKey === undefined) p.firstVersion.supabaseKey = p.supabaseKey || "";
       }
       if (!Array.isArray(p.threeVersions) || p.threeVersions.length !== 3) {
         p.threeVersions = [1, 2, 3].map(n =>
           buildVersionSlot(p, `v_slot_${n}`, `النسخة ${n}`, false)
         );
+      } else {
+        p.threeVersions.forEach(s => {
+          if (s.supabaseUrl === undefined) s.supabaseUrl = p.supabaseUrl || "";
+          if (s.supabaseKey === undefined) s.supabaseKey = p.supabaseKey || "";
+        });
       }
       if (!p.adoptedVersionId) {
         p.adoptedVersionId = p.firstVersion.id;
         p.adoptedVersionLabel = p.firstVersion.title;
       }
       return p;
+    }
+
+    async function toggleProgramDetails(progId) {
+      const p = state.programs.find(x => x.id === progId);
+      if (!p) return;
+      ensureProgramBundle(p);
+      p.detailsExpanded = !p.detailsExpanded;
+      await persistStateToStorage();
+      renderAll();
     }
 
     function bufToB64(buf) {
@@ -533,6 +635,9 @@
         recovery: seed && seed.recovery ? seed.recovery : "",
         liveUrl: seed && seed.liveUrl ? seed.liveUrl : "",
         storageLocation: seed && seed.storageLocation ? seed.storageLocation : "",
+        supabaseUrl: seed && seed.supabaseUrl ? seed.supabaseUrl : "",
+        supabaseKey: seed && seed.supabaseKey ? seed.supabaseKey : "",
+        detailsExpanded: false,
         mode: "فعلي",
         version: "v1",
         fileName: seed && seed.fileName ? seed.fileName : `program_${idx}.html`,
@@ -549,18 +654,15 @@
       const box = createFullProgramObject(seed);
       state.programs.unshift(box);
       await saveState(true);
-      showToast("تمت إضافة مربع برنامج كامل مع النسخة الأولى الفعلية وثلاث نسخ جاهزة");
+      showToast("تمت إضافة مربع برنامج كامل (اضغط إظهار التفاصيل لعرض النسخ)");
     }
 
     async function addFullProgramBoxBelow(afterProgId) {
       const idx = state.programs.findIndex(p => p.id === afterProgId);
       const seed = idx >= 0 ? state.programs[idx] : (state.programs[0] || null);
       const box = createFullProgramObject(seed);
-      if (idx >= 0) {
-        state.programs.splice(idx + 1, 0, box);
-      } else {
-        state.programs.push(box);
-      }
+      if (idx >= 0) state.programs.splice(idx + 1, 0, box);
+      else state.programs.push(box);
       await saveState(true);
       showToast("تمت إضافة مربع برنامج كامل أسفل المربع الحالي");
     }
@@ -572,6 +674,8 @@
       document.getElementById("progRecovery").value = "";
       document.getElementById("progLiveUrl").value = "";
       document.getElementById("progStorageLocation").value = "";
+      document.getElementById("progSbUrl").value = "";
+      document.getElementById("progSbKey").value = "";
       document.getElementById("progFileContent").value = "";
       document.getElementById("progIsDemo").checked = false;
       draftFile = { name: "", content: "", date: "" };
@@ -602,6 +706,8 @@
       const recovery = document.getElementById("progRecovery").value.trim();
       const liveUrl = document.getElementById("progLiveUrl").value.trim();
       const storageLocation = document.getElementById("progStorageLocation").value.trim();
+      const progSbUrl = document.getElementById("progSbUrl").value.trim().replace(/\/+$/, "");
+      const progSbKey = document.getElementById("progSbKey").value.trim();
       const content = document.getElementById("progFileContent").value;
       const isDemo = document.getElementById("progIsDemo").checked;
 
@@ -623,6 +729,9 @@
         recovery,
         liveUrl,
         storageLocation,
+        supabaseUrl: progSbUrl || (existing ? existing.supabaseUrl : ""),
+        supabaseKey: progSbKey || (existing ? existing.supabaseKey : ""),
+        detailsExpanded: existing ? existing.detailsExpanded : false,
         mode: existing ? (existing.mode || "فعلي") : (isDemo ? "تجريبي" : "فعلي"),
         version: existing ? (existing.version || "v1") : "v1",
         adoptedVersionId: existing ? existing.adoptedVersionId : null,
@@ -642,6 +751,8 @@
       record.firstVersion.recovery = recovery;
       record.firstVersion.liveUrl = liveUrl;
       record.firstVersion.storageLocation = storageLocation;
+      record.firstVersion.supabaseUrl = record.supabaseUrl;
+      record.firstVersion.supabaseKey = record.supabaseKey;
       record.firstVersion.fileName = fileName;
       record.firstVersion.fileDate = fileDate;
       record.firstVersion.fileContent = content;
@@ -656,7 +767,75 @@
       await pushSnapshotToSupabase(record, record.version, record.fileContent, { source_type: "program_saved" });
       resetProgramForm();
       await saveState(true);
-      showToast("تم حفظ البرنامج والملف مع النسخة الأولى الفعلية والثلاث نسخ");
+      showToast("تم حفظ البرنامج وبيانات Supabase الخاصة به");
+    }
+
+    async function updateProgramSupabaseField(progId, field, value) {
+      const p = state.programs.find(x => x.id === progId);
+      if (!p) return;
+      ensureProgramBundle(p);
+      const cleanVal = field === "supabaseUrl" ? value.trim().replace(/\/+$/, "") : value.trim();
+      p[field] = cleanVal;
+      p.firstVersion[field] = cleanVal;
+      p.updatedAt = new Date().toLocaleString("ar");
+      await saveState(true);
+      showToast(`تم حفظ ${field === "supabaseUrl" ? "رابط Supabase" : "مفتاح Supabase"} للبرنامج "${p.name}"`);
+    }
+
+    function copyTextValue(val, label) {
+      if (!val) {
+        showToast(`لا يوجد ${label} لنسخه`);
+        return;
+      }
+      navigator.clipboard?.writeText(val);
+      showToast(`تم نسخ ${label}`);
+    }
+
+    async function syncLatestFileForFormProgram() {
+      const name = document.getElementById("progName").value.trim();
+      const content = document.getElementById("progFileContent").value;
+      if (!name) {
+        showToast("اكتب اسم البرنامج أو اختره أولاً");
+        return;
+      }
+      const existingIdx = state.programs.findIndex(p => p.name.toLowerCase() === name.toLowerCase());
+      const fileDate = todayDateStr();
+      const fileName = draftFile.name || (name.replace(/\s+/g, "_") + "_latest_" + fileDate + ".html");
+      let targetProg;
+
+      if (existingIdx >= 0) {
+        targetProg = ensureProgramBundle(state.programs[existingIdx]);
+        targetProg.fileName = fileName;
+        targetProg.fileDate = fileDate;
+        targetProg.fileContent = content || targetProg.fileContent || "";
+        targetProg.updatedAt = new Date().toLocaleString("ar");
+      } else {
+        targetProg = ensureProgramBundle({
+          id: "prog_" + Date.now(),
+          name,
+          repo: document.getElementById("progRepo").value.trim(),
+          email: document.getElementById("progEmail").value.trim(),
+          recovery: document.getElementById("progRecovery").value.trim(),
+          liveUrl: document.getElementById("progLiveUrl").value.trim(),
+          storageLocation: document.getElementById("progStorageLocation").value.trim(),
+          supabaseUrl: document.getElementById("progSbUrl").value.trim().replace(/\/+$/, ""),
+          supabaseKey: document.getElementById("progSbKey").value.trim(),
+          detailsExpanded: false,
+          mode: "فعلي",
+          version: "latest_" + fileDate,
+          fileName,
+          fileDate,
+          fileContent: content,
+          isDemo: document.getElementById("progIsDemo").checked,
+          updatedAt: new Date().toLocaleString("ar")
+        });
+        state.programs.unshift(targetProg);
+      }
+      await pushSnapshotToSupabase(targetProg, targetProg.version || ("latest_" + fileDate), targetProg.fileContent, {
+        source_type: "latest_file"
+      });
+      await saveState(true);
+      showToast("تمت مزامنة أحدث ملف وحفظه داخل البرنامج والسحابة");
     }
 
     async function updateVersionSlotField(progId, slotId, field, value) {
@@ -667,7 +846,7 @@
         ? p.firstVersion
         : p.threeVersions.find(s => s.id === slotId);
       if (!slot) return;
-      slot[field] = value;
+      slot[field] = field === "supabaseUrl" ? value.trim().replace(/\/+$/, "") : value;
       p.updatedAt = new Date().toLocaleString("ar");
       await persistStateToStorage();
     }
@@ -689,6 +868,8 @@
       if (slot.recovery !== undefined) p.recovery = slot.recovery;
       if (slot.liveUrl !== undefined) p.liveUrl = slot.liveUrl;
       if (slot.storageLocation !== undefined) p.storageLocation = slot.storageLocation;
+      if (slot.supabaseUrl !== undefined) p.supabaseUrl = slot.supabaseUrl;
+      if (slot.supabaseKey !== undefined) p.supabaseKey = slot.supabaseKey;
       if (slot.fileName) p.fileName = slot.fileName;
       if (slot.fileDate) p.fileDate = slot.fileDate;
       if (slot.fileContent) p.fileContent = slot.fileContent;
@@ -803,6 +984,8 @@
             recovery_info: p.recovery || "",
             live_url: p.liveUrl || "",
             storage_location: p.storageLocation || "",
+            program_supabase_url: p.supabaseUrl || "",
+            program_supabase_key: p.supabaseKey || "",
             mode: p.mode || "فعلي",
             adopted_version_id: p.adoptedVersionId || "",
             adopted_version_label: p.adoptedVersionLabel || "",
@@ -856,7 +1039,6 @@
       return true;
     }
 
-    /* جلب الملفات والبيانات لكل ما في الخزنة من قواعد البيانات عبر السحابة مباشرة */
     async function fetchFromSupabase(notify = false) {
       const url = (document.getElementById("sbUrlInput")?.value || state.supabaseUrl || "").trim().replace(/\/+$/, "");
       const key = (document.getElementById("sbKeyInput")?.value || state.supabaseKey || "").trim();
@@ -923,6 +1105,9 @@
                 recovery: sj.recovery_info || (idx >= 0 ? nextPrograms[idx].recovery : ""),
                 liveUrl: sj.live_url || (idx >= 0 ? nextPrograms[idx].liveUrl : ""),
                 storageLocation: sj.storage_location || (idx >= 0 ? nextPrograms[idx].storageLocation : ""),
+                supabaseUrl: sj.program_supabase_url || (idx >= 0 ? nextPrograms[idx].supabaseUrl : ""),
+                supabaseKey: sj.program_supabase_key || (idx >= 0 ? nextPrograms[idx].supabaseKey : ""),
+                detailsExpanded: idx >= 0 ? !!nextPrograms[idx].detailsExpanded : false,
                 mode: sj.mode || (idx >= 0 ? nextPrograms[idx].mode : "فعلي"),
                 version: s.version_tag || "cloud_sync",
                 adoptedVersionId: sj.adopted_version_id || (idx >= 0 ? nextPrograms[idx].adoptedVersionId : null),
@@ -1026,6 +1211,14 @@
               <label class="lbl">مكان حفظ الملف</label>
               <input type="text" value="${esc(slot.storageLocation)}" onchange="updateVersionSlotField('${progId}','${slot.id}','storageLocation',this.value)" />
             </div>
+            <div>
+              <label class="lbl">رابط Supabase (Project URL)</label>
+              <input type="url" value="${esc(slot.supabaseUrl || "")}" placeholder="https://xxxx.supabase.co" onchange="updateVersionSlotField('${progId}','${slot.id}','supabaseUrl',this.value)" />
+            </div>
+            <div>
+              <label class="lbl">مفتاح Supabase (anon key)</label>
+              <input type="text" value="${esc(slot.supabaseKey || "")}" placeholder="eyJhbGciOi..." onchange="updateVersionSlotField('${progId}','${slot.id}','supabaseKey',this.value)" />
+            </div>
           </div>
 
           <div style="margin-top:8px;">
@@ -1049,44 +1242,78 @@
       document.getElementById("sbUrlInput").value = state.supabaseUrl || "";
       document.getElementById("sbKeyInput").value = state.supabaseKey || "";
       document.getElementById("vaultPasswordInput").value = activePassword || "";
+
+      const ref = extractSupabaseProjectRef(state.supabaseUrl);
+      document.getElementById("sbProjectHint").textContent = ref
+        ? `المشروع المرتبط بالخزنة حالياً: ${ref} — اضغط لفتح لوحته أو صفحة مفاتيحه مباشرة:`
+        : "اضغط لفتح لوحة مشاريع Supabase أو الصق رابط مشروع الخزنة بضغطة واحدة:";
       document.getElementById("cloudStatusBadge").textContent =
-        (state.supabaseUrl && state.supabaseKey) ? "السحابة: متصلة" : "السحابة: غير متصلة";
+        (state.supabaseUrl && state.supabaseKey) ? `السحابة: متصلة (${ref || "Supabase"})` : "السحابة: غير متصلة";
 
       document.getElementById("programsList").innerHTML = state.programs.map(rawProg => {
         const p = ensureProgramBundle(rawProg);
         const mode = p.mode || "فعلي";
         const adoptedId = p.adoptedVersionId || p.firstVersion.id;
         const adoptedLabel = p.adoptedVersionLabel || p.firstVersion.title;
+        const progSbRef = extractSupabaseProjectRef(p.supabaseUrl);
+        const isExpanded = !!p.detailsExpanded;
 
         return `
           <div class="item-box ${p.isDemo ? "is-demo" : ""}">
             <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;">
-              <strong>🚀 ${esc(p.name)} <span class="badge">${esc(mode)}</span> <span class="badge ok">معتمد: ${esc(adoptedLabel)}</span></strong>
-              <span class="muted">الملف: ${esc(p.fileName || "")} (${esc(p.fileDate || "")}) • ${esc(p.updatedAt || "")}</span>
-            </div>
-
-            <div class="sub-panel">
-              <strong>📌 بيانات ومعلومات البرنامج</strong>
-              <div class="muted" style="margin-top:4px;">
-                المستودع: <strong>${esc(p.repo || "غير محدد")}</strong> • الإيميل: <strong>${esc(p.email || "غير محدد")}</strong> • مكان الحفظ: <strong>${esc(p.storageLocation || "غير محدد")}</strong>
+              <strong>🚀 ${esc(p.name)} <span class="badge">${esc(mode)}</span> <span class="badge ok">معتمد: ${esc(adoptedLabel)}</span> ${progSbRef ? `<span class="badge cloud">Supabase: ${esc(progSbRef)}</span>` : ""}</strong>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span class="muted">الملف: ${esc(p.fileName || "")} (${esc(p.fileDate || "")})</span>
+                <button type="button" class="btn ${isExpanded ? "btn-warn" : "btn-primary"}" onclick="toggleProgramDetails('${p.id}')">
+                  ${isExpanded ? "🙈 إخفاء التفاصيل والنسخ" : "👁️ إظهار التفاصيل والنسخ"}
+                </button>
               </div>
-              ${p.recovery ? `<div class="muted">معلومات الاستعادة: ${esc(p.recovery)}</div>` : ""}
-              ${p.liveUrl ? `<div class="muted">الرابط: ${esc(p.liveUrl)}</div>` : ""}
             </div>
 
-            <div class="row-actions">
-              <button type="button" class="btn btn-success" onclick="setProgramMode('${p.id}','فعلي')">فعلي</button>
-              <button type="button" class="btn btn-warn" onclick="setProgramMode('${p.id}','تجريبي')">تجريبي</button>
-              <button type="button" class="btn btn-soft-danger" onclick="setProgramMode('${p.id}','إيقاف')">إيقاف</button>
-              <button type="button" class="btn btn-ghost" onclick="downloadProgramFile('${p.id}')">⬇️ تنزيل الملف</button>
-              <button type="button" class="btn btn-soft-danger" onclick="deleteProgram('${p.id}')">🗑️ حذف المربع</button>
-            </div>
+            <div class="${isExpanded ? "" : "hidden"}">
+              <div class="sub-panel">
+                <strong>📌 بيانات ومعلومات البرنامج</strong>
+                <div class="muted" style="margin-top:4px;">
+                  المستودع: <strong>${esc(p.repo || "غير محدد")}</strong> • الإيميل: <strong>${esc(p.email || "غير محدد")}</strong> • مكان الحفظ: <strong>${esc(p.storageLocation || "غير محدد")}</strong>
+                </div>
+                ${p.recovery ? `<div class="muted">معلومات الاستعادة: ${esc(p.recovery)}</div>` : ""}
+                ${p.liveUrl ? `<div class="muted">الرابط: ${esc(p.liveUrl)}</div>` : ""}
+              </div>
 
-            <div class="unified-bundle-box">
-              <strong>📦 النسخة الأولى للبرنامج الفعلي + ثلاث نسخ جاهزة تلقائياً</strong>
-              ${renderSlotFieldsCard(p.id, p.firstVersion, adoptedId)}
-              <div class="three-versions-grid">
-                ${p.threeVersions.map(slot => renderSlotFieldsCard(p.id, slot, adoptedId)).join("")}
+              <div class="sub-panel" style="border-color:rgba(56,189,248,0.45);">
+                <strong>🗄️ قاعدة بيانات Supabase الخاصة ببرنامج «${esc(p.name)}»</strong>
+                <div class="grid-2" style="margin-top:6px;">
+                  <div>
+                    <label class="lbl">رابط مشروع Supabase (Project URL)</label>
+                    <input type="url" value="${esc(p.supabaseUrl || "")}" placeholder="https://xxxx.supabase.co" onchange="updateProgramSupabaseField('${p.id}','supabaseUrl',this.value)" />
+                  </div>
+                  <div>
+                    <label class="lbl">مفتاح Supabase العام (anon key)</label>
+                    <input type="text" value="${esc(p.supabaseKey || "")}" placeholder="eyJhbGciOi..." onchange="updateProgramSupabaseField('${p.id}','supabaseKey',this.value)" />
+                  </div>
+                </div>
+                <div class="row-actions">
+                  <button type="button" class="btn btn-primary" onclick="openProgramSupabaseOneClick('${p.id}','project')">🌐 فتح Supabase البرنامج</button>
+                  <button type="button" class="btn btn-ghost" onclick="openProgramSupabaseOneClick('${p.id}','api')">🔑 مفاتيح API</button>
+                  <button type="button" class="btn btn-ghost" onclick="copyTextValue('${esc(p.supabaseUrl || "")}','رابط Supabase')">📋 نسخ الرابط</button>
+                  <button type="button" class="btn btn-ghost" onclick="copyTextValue('${esc(p.supabaseKey || "")}','مفتاح Supabase')">📋 نسخ المفتاح</button>
+                </div>
+              </div>
+
+              <div class="row-actions">
+                <button type="button" class="btn btn-success" onclick="setProgramMode('${p.id}','فعلي')">فعلي</button>
+                <button type="button" class="btn btn-warn" onclick="setProgramMode('${p.id}','تجريبي')">تجريبي</button>
+                <button type="button" class="btn btn-soft-danger" onclick="setProgramMode('${p.id}','إيقاف')">إيقاف</button>
+                <button type="button" class="btn btn-ghost" onclick="downloadProgramFile('${p.id}')">⬇️ تنزيل الملف</button>
+                <button type="button" class="btn btn-soft-danger" onclick="deleteProgram('${p.id}')">🗑️ حذف المربع</button>
+              </div>
+
+              <div class="unified-bundle-box">
+                <strong>📦 النسخة الأولى للبرنامج الفعلي + ثلاث نسخ جاهزة تلقائياً</strong>
+                ${renderSlotFieldsCard(p.id, p.firstVersion, adoptedId)}
+                <div class="three-versions-grid">
+                  ${p.threeVersions.map(slot => renderSlotFieldsCard(p.id, slot, adoptedId)).join("")}
+                </div>
               </div>
             </div>
 
