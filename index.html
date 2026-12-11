@@ -48,7 +48,6 @@
     .btn-primary { background: var(--accent); color: #041b2b; border-color: transparent; }
     .btn-success { background: var(--ok); color: #052510; border-color: transparent; }
     .btn-warn { background: var(--warn); color: #241900; border-color: transparent; }
-    .btn-danger { background: var(--danger); color: #fff; border-color: transparent; }
     .btn-soft-danger { background: rgba(239,68,68,0.18); color: #fca5a5; border-color: rgba(239,68,68,0.45); }
     .btn-active-green { background: #22c55e !important; color: #052510 !important; border-color: #86efac !important; box-shadow: 0 0 0 2px rgba(34,197,94,0.35); }
     .btn-active-yellow { background: #eab308 !important; color: #241900 !important; border-color: #fde047 !important; box-shadow: 0 0 0 2px rgba(234,179,8,0.35); }
@@ -65,8 +64,13 @@
     .item-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-top: 10px; }
     .item-box.is-demo { border-color: rgba(234,179,8,0.55); }
     .sub-panel { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-top: 10px; }
-    .backup-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px; margin-top: 10px; }
+    .unified-bundle-box {
+      background: #081224; border: 1px solid rgba(56,189,248,0.45);
+      border-radius: 12px; padding: 12px; margin-top: 10px;
+    }
+    .backup-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 10px; }
     .backup-card { background: #070e1a; border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
+    .backup-card.main-prog-slot { border-color: rgba(56,189,248,0.65); }
     .backup-card.active-slot { border-color: var(--ok); }
     .row-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
     .check-inline { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #cbd5e1; cursor: pointer; }
@@ -171,7 +175,7 @@
         <span class="badge danger" id="secEventsBadge">تحذيرات الأمان: 0</span>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:6px;">
-        <button type="button" class="btn btn-success" onclick="syncNow(true)">🔄 مزامنة سحابية الآن</button>
+        <button type="button" class="btn btn-success" onclick="syncCloudImmediately()">⚡ مزامنة السحابة فوراً</button>
         <button type="button" class="btn btn-primary" onclick="fetchFromSupabase(true)">📥 جلب من السحابة</button>
         <button type="button" class="btn btn-soft-danger" onclick="clearSecurityLogs(true)">🗑️ مسح التنبيهات</button>
         <button type="button" class="btn btn-warn" onclick="lockKhaznaNow()">🔐 قفل وتشفير الآن</button>
@@ -203,14 +207,12 @@
         <div class="lbl">رابط البرنامج التجريبي الموحّد لكامل البرامج (يُستخدم لتجربة النسخ الاحتياطية)</div>
         <input id="demoProgramUrl" type="url" placeholder="مثال: https://example.github.io/demo-app/" onchange="saveDemoSectionSettings()" />
         <div class="row-actions">
-          <button type="button" class="btn btn-success" onclick="syncNow(true)">🔄 مزامنة البرنامج التجريبي سحابياً</button>
+          <button type="button" class="btn btn-success" onclick="syncCloudImmediately()">⚡ مزامنة السحابة فوراً</button>
           <button type="button" class="btn btn-soft-danger" onclick="deleteAllDemoData()">🗑️ حذف بيانات التجريبي</button>
           <button type="button" class="btn btn-ghost" onclick="openDemoUrl()">🚀 فتح رابط التجريبي</button>
+          <button type="button" class="btn btn-primary" onclick="duplicateLabeledGroup('demo_fields')">➕ إضافة حقول إضافية للقسم التجريبي</button>
         </div>
         <div id="demoExtraFieldsBox"></div>
-        <div class="row-actions">
-          <button type="button" class="btn btn-ghost" onclick="duplicateLabeledGroup('demo_fields')">➕ إضافة حقول إضافية للقسم التجريبي</button>
-        </div>
       </div>
     </div>
 
@@ -395,7 +397,8 @@
           </div>
         </div>
         <div class="row-actions">
-          <button type="button" class="btn btn-success" onclick="saveSyncSettings()">💾 حفظ إعدادات السحابة</button>
+          <button type="button" class="btn btn-success" onclick="syncCloudImmediately()">⚡ مزامنة السحابة فوراً</button>
+          <button type="button" class="btn btn-ghost" onclick="saveSyncSettings()">💾 حفظ إعدادات السحابة</button>
           <button type="button" class="btn btn-primary" onclick="fetchFromSupabase(true)">📥 جلب التحديثات من Supabase</button>
         </div>
 
@@ -432,8 +435,8 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "khazna_v12_direct_share_options";
-    const PINNED_LATEST_KEY = "khazna_v12_pinned_latest_vault";
+    const STORAGE_KEY = "khazna_v15_supabase_instant_vault";
+    const PINNED_LATEST_KEY = "khazna_v15_pinned_latest_vault";
     const CLOUD_ROW_ID = "khazna_main_state";
 
     let state = defaultState();
@@ -626,7 +629,6 @@
       document.getElementById(targetId).scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
-    /* --- زر + تحت كل مسمّى في كل قسم لتوليد خانات جديدة بنفس عدد الخانات الموجودة لذلك المسمّى --- */
     async function duplicateLabeledGroup(groupKey, parentId = null) {
       if (groupKey === "demo_fields") {
         const currentCount = 1 + (state.demoExtraRows ? state.demoExtraRows.length : 0);
@@ -753,7 +755,6 @@
       await persistStateToStorage();
     }
 
-    /* --- أحدث نسخة معتمدة للخزنة (لا تتبدل عند التحديث إلا بالاستيراد اليدوي) --- */
     function renderPinnedLatestMeta() {
       const metaEl = document.getElementById("latestSnapshotMeta");
       try {
@@ -816,7 +817,6 @@
       }
     }
 
-    /* --- مزامنة ملف الكود للخزنة في الأسفل مع أحدث نسخة بقاعدة البيانات --- */
     function syncVaultCodeFileWithDb(ev) {
       const file = ev.target.files && ev.target.files[0];
       if (!file) return;
@@ -856,6 +856,7 @@
             };
             if (idx >= 0) state.programs[idx] = entry;
             else state.programs.unshift(entry);
+            await pushSnapshotToSupabase(entry, entry.version, entry.fileContent, { source_type: "vault_file_sync" });
           }
           logInfoEvent(`تمت مزامنة ملف الخزنة (${file.name}) مع أحدث نسخة في قاعدة البيانات.`);
           await saveState(true);
@@ -870,7 +871,6 @@
       reader.readAsText(file);
     }
 
-    /* --- القفل والتشفير ونسيت كلمة المرور ورقم واتساب --- */
     function updateLockOverlay() {
       const screen = document.getElementById("lockScreen");
       const env = readRawEnvelope();
@@ -1061,7 +1061,6 @@
       showToast("تم تشغيل تحذير الاختبار وإرساله للواتساب");
     }
 
-    /* --- إدارة البرامج والنسخ الاحتياطية 1/2/3 والتفعيل والملفات ومكان الحفظ والمشاركة --- */
     function saveDemoSectionSettings() {
       state.demoUrl = document.getElementById("demoProgramUrl").value.trim();
       saveState(true);
@@ -1113,8 +1112,8 @@
         id: `${p.id}_b${n}_${stamp}`,
         slot: n,
         title: `النسخة الاحتياطية ${n}`,
-        active: n === 1,
-        info: `النسخة الاحتياطية ${n} | البرنامج: ${p.name} | المستودع: ${p.repo || "غير محدد"} | مكان الحفظ: ${p.storageLocation || "غير محدد"} | الإيميل: ${p.email || "غير محدد"} | الاستعادة: ${p.recovery || "غير محدد"} | الملف: ${p.fileName} (${p.fileDate}) | الحالة: ${n === 1 ? "مفعّلة" : "احتياطية جاهزة للطوارئ"}`,
+        active: false,
+        info: `النسخة الاحتياطية ${n} | البرنامج: ${p.name} | المستودع: ${p.repo || "غير محدد"} | مكان الحفظ: ${p.storageLocation || "غير محدد"} | الإيميل: ${p.email || "غير محدد"} | الاستعادة: ${p.recovery || "غير محدد"} | الملف: ${p.fileName} (${p.fileDate}) | الحالة: جاهزة للطوارئ`,
         fileName: p.fileName || "",
         fileDate: p.fileDate || todayDateStr(),
         fileContent: p.fileContent || ""
@@ -1172,6 +1171,9 @@
         showToast("تمت إضافة البرنامج وحفظ الكود بالخزنة");
       }
 
+      await pushSnapshotToSupabase(record, record.version || ("save_" + fileDate), record.fileContent, {
+        source_type: "program_saved"
+      });
       resetProgramForm();
       await saveState(true);
     }
@@ -1273,7 +1275,7 @@
         "Content-Type": "application/json",
         Prefer: "return=minimal"
       };
-      const slug = (p.repo || p.name || "app").toLowerCase().replace(/[^a-z0-9_-]+/g, "_");
+      const slug = (p.repo || p.name || "app").toLowerCase().replace(/[^a-z0-9_-]+/g, "_") || "app";
       const snapshotPayload = {
         app_slug: slug,
         app_name: p.name,
@@ -1297,7 +1299,12 @@
         headers,
         body: JSON.stringify(snapshotPayload)
       });
-      return res.ok;
+      if (!res.ok) {
+        const errText = await res.text();
+        logInfoEvent(`تعذّر حفظ لقطة "${p.name}" في vault_sync_snapshots: ${errText.slice(0, 90)}`);
+        return false;
+      }
+      return true;
     }
 
     async function syncLatestFileForFormProgram() {
@@ -1398,6 +1405,18 @@
         return;
       }
       showToast("لا يوجد رابط أو كود محفوظ لتشغيل هذا البرنامج");
+    }
+
+    async function activateMainProgramSlot(progId) {
+      const p = state.programs.find(x => x.id === progId);
+      if (!p) return;
+      (p.backups || []).forEach(b => { b.active = false; });
+      (p.extraBackupSets || []).forEach(arr => arr.forEach(b => { b.active = false; }));
+      p.mode = "فعلي";
+      p.updatedAt = new Date().toLocaleString("ar");
+      logInfoEvent(`تم تفعيل نسخة البرنامج الأساسية للبرنامج "${p.name}".`);
+      await saveState(true);
+      showToast(`تم تفعيل نسخة البرنامج الأساسية لـ "${p.name}"`);
     }
 
     async function generateBackupsAndInfo(progId) {
@@ -1562,10 +1581,18 @@
       showToast("تم حفظ إعدادات المزامنة السحابية");
     }
 
+    async function syncCloudImmediately() {
+      state.autoSync = document.getElementById("autoSyncEnabled").value;
+      state.supabaseUrl = document.getElementById("sbUrlInput").value.trim().replace(/\/+$/, "");
+      state.supabaseKey = document.getElementById("sbKeyInput").value.trim();
+      await persistStateToStorage();
+      await syncNow(true);
+    }
+
     async function extractRemoteState(row) {
       if (!row) return null;
       let candidate = null;
-      if (row.settings_json && typeof row.settings_json === "object") {
+      if (row.settings_json && typeof row.settings_json === "object" && Object.keys(row.settings_json).length > 0) {
         candidate = row.settings_json;
       } else if (typeof row.notes === "string" && row.notes.trim().startsWith("{")) {
         try {
@@ -1693,6 +1720,7 @@
           recoveryPhone: state.recoveryPhone || "",
           settings_json: cloudPayloadObj
         }),
+        settings_json: cloudPayloadObj,
         updated_at: new Date().toISOString()
       };
 
@@ -1708,6 +1736,12 @@
         throw new Error(errText || "فشل الرفع إلى Supabase");
       }
 
+      for (const p of state.programs.slice(0, 10)) {
+        await pushSnapshotToSupabase(p, p.version || ("sync_" + todayDateStr()), p.fileContent, {
+          source_type: "immediate_sync"
+        });
+      }
+
       document.getElementById("cloudStatusBadge").textContent = "السحابة: متصل ومشفّر";
       return true;
     }
@@ -1718,13 +1752,13 @@
       await persistStateToStorage();
       document.getElementById("lastSyncText").value = state.lastSync;
       document.getElementById("syncStatusBadge").textContent =
-        manual ? "تمت المزامنة السحابية اليدوية" : "تمت المزامنة السحابية التلقائية";
+        manual ? "تمت المزامنة السحابية الفورية" : "تمت المزامنة السحابية التلقائية";
 
       try {
-        await fetchFromSupabase(false);
         const syncedCloud = await syncWithSupabase();
+        await fetchFromSupabase(false);
         if (manual) {
-          showToast(syncedCloud ? "تمت المزامنة السحابية المشفّرة مع Supabase" : "تمت المزامنة المحلية المشفّرة");
+          showToast(syncedCloud ? "تمت مزامنة السحابة واللقطات فوراً مع Supabase" : "تمت المزامنة الفورية محلياً (أضف بيانات Supabase للربط السحابي)");
         }
       } catch (e) {
         if (manual) showToast("تم الحفظ محلياً وتعذّر الاتصال بالسحابة حالياً");
@@ -1810,26 +1844,47 @@
         const varExtras = p.varCustomFields || [];
         const mainBackups = Array.isArray(p.backups) ? p.backups : [];
         const extraSets = Array.isArray(p.extraBackupSets) ? p.extraBackupSets : [];
+        const anyBackupActive = mainBackups.some(b => b.active) || extraSets.some(arr => arr.some(b => b.active));
 
-        const backupsSectionHtml = (mainBackups.length > 0 || extraSets.length > 0)
-          ? `
-            <div class="sub-panel">
-              <strong>🛡️ النسخ الاحتياطية (النسخة الاحتياطية 1 / 2 / 3)</strong>
-              ${mainBackups.length > 0 ? `<div class="backup-grid">${mainBackups.map(b => renderBackupSlotCard(p.id, b, null)).join("")}</div>` : ""}
-              ${extraSets.map((setArr, sIdx) => `
-                <div class="muted" style="margin-top:10px;"><strong>نسخة مضافة #${sIdx + 2}:</strong></div>
-                <div class="backup-grid">${setArr.map(b => renderBackupSlotCard(p.id, b, sIdx)).join("")}</div>
-              `).join("")}
-              <div class="row-actions">
-                <button type="button" class="btn btn-ghost" onclick="duplicateLabeledGroup('prog_backups_clone','${p.id}')">➕ إضافة نسخة لبرنامج جديد بكامل نسخه</button>
-              </div>
+        const mainProgSlotHtml = `
+          <div class="backup-card main-prog-slot ${!anyBackupActive ? "active-slot" : ""}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+              <strong>🚀 نسخة البرنامج الأساسية</strong>
+              ${!anyBackupActive ? '<span class="badge ok">الأساسية نشطة</span>' : '<span class="badge">احتياطي مفعّل</span>'}
             </div>
-          `
-          : `
+            <div class="muted" style="margin-top:6px;">
+              البرنامج: <strong>${esc(p.name)}</strong> • الملف: <strong>${esc(p.fileName || "")}</strong> (${esc(p.fileDate || "")}) • الإصدار: <strong>${esc(p.version || "v1")}</strong>
+            </div>
+            <div class="row-actions">
+              <button type="button" class="btn btn-primary" onclick="activateMainProgramSlot('${p.id}')">⚡ تفعيل نسخة البرنامج</button>
+            </div>
+          </div>
+        `;
+
+        const unifiedBundleHtml = `
+          <div class="unified-bundle-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <strong>📦 مربع نسخة البرنامج مع النسخ الاحتياطية الثلاث (1 / 2 / 3)</strong>
+              <span class="muted">${mainBackups.length > 0 ? "النسخ 1/2/3 جاهزة" : "اضغط «توليد» لتجهيز النسخ 1/2/3"}</span>
+            </div>
+            <div class="backup-grid">
+              ${mainProgSlotHtml}
+              ${mainBackups.length > 0 ? mainBackups.map(b => renderBackupSlotCard(p.id, b, null)).join("") : [1, 2, 3].map(n => `
+                <div class="backup-card">
+                  <strong>النسخة الاحتياطية ${n}</strong>
+                  <div class="muted" style="margin-top:6px;">بانتظار التوليد من زر «توليد».</div>
+                </div>
+              `).join("")}
+            </div>
+            ${extraSets.map((setArr, sIdx) => `
+              <div class="muted" style="margin-top:10px;"><strong>مجموعة نسخ إضافية #${sIdx + 2}:</strong></div>
+              <div class="backup-grid">${setArr.map(b => renderBackupSlotCard(p.id, b, sIdx)).join("")}</div>
+            `).join("")}
             <div class="row-actions">
               <button type="button" class="btn btn-ghost" onclick="duplicateLabeledGroup('prog_backups_clone','${p.id}')">➕ إضافة نسخة لبرنامج جديد بكامل نسخه</button>
             </div>
-          `;
+          </div>
+        `;
 
         return `
           <div class="item-box ${p.isDemo ? "is-demo" : ""}">
@@ -1838,7 +1893,6 @@
               <span class="muted">تاريخ الملف: ${esc(p.fileDate || "")} • آخر تحديث: ${esc(p.updatedAt || "")}</span>
             </div>
 
-            <!-- مكان حفظ الملف ومشاركته لهذا البرنامج -->
             <div class="sub-panel">
               <strong>📂 مكان حفظ ملف البرنامج وخيارات المشاركة</strong>
               <div class="row-actions" style="margin-top:6px;">
@@ -1851,7 +1905,6 @@
               </div>
             </div>
 
-            <!-- المعلومات المثبتة للبرنامج -->
             <div class="sub-panel">
               <strong>📌 المعلومات المثبتة للبرنامج</strong>
               <div class="muted" style="margin-top:4px;">
@@ -1866,11 +1919,10 @@
                 </div>
               `).join("")}</div>` : ""}
               <div class="row-actions">
-                <button type="button" class="btn btn-ghost" onclick="duplicateLabeledGroup('prog_fixed','${p.id}')">➕ إضافة خانات معلومات مثبتة</button>
+                <button type="button" class="btn btn-primary" onclick="duplicateLabeledGroup('prog_fixed','${p.id}')">➕ إضافة خانات معلومات مثبتة</button>
               </div>
             </div>
 
-            <!-- المعلومات المتغيرة للبرنامج -->
             <div class="sub-panel">
               <strong>🔄 المعلومات المتغيرة للبرنامج</strong>
               <div class="muted" style="margin-top:4px;">
@@ -1883,11 +1935,10 @@
                 </div>
               `).join("")}</div>` : ""}
               <div class="row-actions">
-                <button type="button" class="btn btn-ghost" onclick="duplicateLabeledGroup('prog_var','${p.id}')">➕ إضافة خانات معلومات متغيرة</button>
+                <button type="button" class="btn btn-primary" onclick="duplicateLabeledGroup('prog_var','${p.id}')">➕ إضافة خانات معلومات متغيرة</button>
               </div>
             </div>
 
-            <!-- أزرار التحكم والإدارة والنسخ الاحتياطية 1/2/3 -->
             <div class="row-actions">
               <button type="button" class="btn btn-primary" onclick="launchProgramFromKhazna('${p.id}')">⚡ تفعيل البرنامج</button>
               <button type="button" class="btn ${greenCls}" onclick="setProgramMode('${p.id}','فعلي')">فعلي</button>
@@ -1900,7 +1951,7 @@
               <button type="button" class="btn btn-soft-danger" onclick="deleteProgram('${p.id}')">🗑️ حذف</button>
             </div>
 
-            ${backupsSectionHtml}
+            ${unifiedBundleHtml}
           </div>
         `;
       }).join("") || `<div class="muted" style="margin-top:10px;">لا توجد برامج محفوظة بعد.</div>`;
@@ -1919,7 +1970,7 @@
               </div>
             `).join("")}</div>` : ""}
             <div class="row-actions">
-              <button type="button" class="btn btn-ghost" onclick="duplicateLabeledGroup('email_item','${e.id}')">➕ إضافة خانات تحت هذا الإيميل</button>
+              <button type="button" class="btn btn-primary" onclick="duplicateLabeledGroup('email_item','${e.id}')">➕ إضافة خانات تحت هذا الإيميل</button>
               <button type="button" class="btn btn-soft-danger" onclick="deleteEmail('${e.id}')">🗑️ حذف</button>
             </div>
           </div>
@@ -1941,7 +1992,7 @@
               </div>
             `).join("")}</div>` : ""}
             <div class="row-actions">
-              <button type="button" class="btn btn-ghost" onclick="duplicateLabeledGroup('link_item','${l.id}')">➕ إضافة خانات تحت هذا الرابط</button>
+              <button type="button" class="btn btn-primary" onclick="duplicateLabeledGroup('link_item','${l.id}')">➕ إضافة خانات تحت هذا الرابط</button>
               <button type="button" class="btn btn-soft-danger" onclick="deleteLink('${l.id}')">🗑️ حذف</button>
             </div>
           </div>
