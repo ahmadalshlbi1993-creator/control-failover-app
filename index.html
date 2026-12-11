@@ -68,10 +68,10 @@
       background: #081224; border: 1px solid rgba(56,189,248,0.45);
       border-radius: 12px; padding: 12px; margin-top: 10px;
     }
-    .backup-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 10px; }
+    .three-versions-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin-top: 10px; }
     .backup-card { background: #070e1a; border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
-    .backup-card.main-prog-slot { border-color: rgba(56,189,248,0.65); }
-    .backup-card.active-slot { border-color: var(--ok); }
+    .backup-card.main-prog-slot { border-color: rgba(56,189,248,0.65); margin-top: 10px; }
+    .backup-card.adopted-slot { border-color: var(--ok); box-shadow: 0 0 0 1px rgba(34,197,94,0.35); }
     .row-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
     .check-inline { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #cbd5e1; cursor: pointer; }
     .check-inline input { width: auto; min-height: auto; }
@@ -183,7 +183,7 @@
       </div>
     </div>
 
-    <!-- مكان مخصص بالأعلى لأحدث نسخة للخزنة (لا تتبدل عند التحديث إلا بالاستيراد اليدوي) -->
+    <!-- مكان مخصص بالأعلى لأحدث نسخة للخزنة -->
     <div class="latest-vault-box">
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
         <div>
@@ -197,7 +197,7 @@
       </div>
     </div>
 
-    <!-- قسم 1: البرنامج التجريبي للبرامج ولتجربة النسخ الاحتياطية -->
+    <!-- قسم 1: البرنامج التجريبي -->
     <div class="card" style="border-color: rgba(234,179,8,0.5);">
       <button type="button" class="section-head" onclick="toggleSection('secDemoProgBody')">
         <span>🧪 البرنامج التجريبي للبرامج ولتجربة النسخ الاحتياطية</span>
@@ -216,15 +216,18 @@
       </div>
     </div>
 
-    <!-- قسم 2: إدارة البرامج والمستودعات والملفات والنسخ الاحتياطية (1/2/3) -->
+    <!-- قسم 2: إدارة البرامج والنسخ الثلاث واعتماد النسخة وإضافة مكان برنامج جديد (+) -->
     <div class="card">
       <button type="button" class="section-head" onclick="toggleSection('secProgramsBody')">
-        <span>🚀 إدارة البرامج والمستودعات والملفات والنسخ الاحتياطية 1/2/3 (<span id="programsCount">0</span>)</span>
+        <span>🚀 إدارة البرامج والمستودعات والملفات والنسخ الثلاث (<span id="programsCount">0</span>)</span>
         <span class="muted">فتح / إغلاق مستقل</span>
       </button>
       <div id="secProgramsBody" class="section-body">
         <div class="item-box">
-          <strong style="display:block;margin-bottom:8px;">➕ إضافة برنامج جديد أو تحديث ملف وحفظ الكود بالخزنة</strong>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <strong>➕ إضافة برنامج جديد أو تحديث ملف وحفظ الكود بالخزنة</strong>
+            <button type="button" class="btn btn-primary" onclick="addNewProgramSlotFromPrevious()">➕ مكان برنامج جديد (نفس السابق)</button>
+          </div>
           <div class="grid-3">
             <div>
               <label class="lbl">اسم البرنامج (مُسمّى ثابت)</label>
@@ -279,7 +282,7 @@
       </div>
     </div>
 
-    <!-- قسم 3: الإيميلات ومعلومات الاستعادة -->
+    <!-- قسم 3: الإيميلات -->
     <div class="card">
       <button type="button" class="section-head" onclick="toggleSection('secEmailsBody')">
         <span>✉️ قسم الإيميلات ومعلومات الاستعادة (<span id="emailsCount">0</span>)</span>
@@ -315,7 +318,7 @@
       </div>
     </div>
 
-    <!-- قسم 4: الروابط المسماة تحت الإيميلات -->
+    <!-- قسم 4: الروابط المسماة -->
     <div class="card">
       <button type="button" class="section-head" onclick="toggleSection('secLinksBody')">
         <span>🔗 قسم الروابط المسماة (تحت الإيميلات) (<span id="linksCount">0</span>)</span>
@@ -346,7 +349,7 @@
       </div>
     </div>
 
-    <!-- قسم 5: التشفير والقفل وواتساب والمزامنة السحابية وربط Supabase وسجل التحذيرات -->
+    <!-- قسم 5: التشفير والواتساب والمزامنة السحابية -->
     <div class="card">
       <button type="button" class="section-head" onclick="toggleSection('secSyncBody')">
         <span>⚙️ التشفير والقفل ورقم واتساب والمزامنة السحابية وسجل التحذيرات</span>
@@ -412,7 +415,7 @@
       </div>
     </div>
 
-    <!-- قسم الأسفل فقط: مزامنة ملف الخزنة مع أحدث نسخة بقاعدة البيانات -->
+    <!-- قسم الأسفل: مزامنة ملف الخزنة مع قاعدة البيانات -->
     <div class="card" style="border-color: rgba(56,189,248,0.55);">
       <strong>📁 مزامنة ملف الكود للخزنة مع قاعدة البيانات</strong>
       <div class="muted" style="margin-top:4px;">اختر ملف الكود أو ملف الخزنة (`.html` / `.txt` / `.json`) ثم اضغط «مزامنة ملف الخزنة» ليتم تحديثه ومزامنته مع أحدث نسخة في قاعدة البيانات.</div>
@@ -435,8 +438,8 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "khazna_v15_supabase_instant_vault";
-    const PINNED_LATEST_KEY = "khazna_v15_pinned_latest_vault";
+    const STORAGE_KEY = "khazna_v16_three_versions_adopt_vault";
+    const PINNED_LATEST_KEY = "khazna_v16_pinned_latest_vault";
     const CLOUD_ROW_ID = "khazna_main_state";
 
     let state = defaultState();
@@ -689,7 +692,7 @@
         const clonedSet = baseBackups.map((b, idx) => ({
           ...b,
           id: `${parentId}_set${setNo}_b${idx + 1}_${Date.now()}_${Math.random().toString(36).slice(2, 4)}`,
-          title: `مجموعة #${setNo} — نسخة احتياطية ${idx + 1} (${p.name})`,
+          title: `مجموعة #${setNo} — نسخة ${idx + 1} (${p.name})`,
           active: false
         }));
         p.extraBackupSets.push(clonedSet);
@@ -844,6 +847,8 @@
               storageLocation: idx >= 0 ? (state.programs[idx].storageLocation || "الخزنة / قاعدة البيانات") : "الخزنة / قاعدة البيانات",
               mode: idx >= 0 ? state.programs[idx].mode : "فعلي",
               version: "v_" + todayDateStr(),
+              adoptedVersionId: idx >= 0 ? (state.programs[idx].adoptedVersionId || "main") : "main",
+              adoptedVersionLabel: idx >= 0 ? (state.programs[idx].adoptedVersionLabel || "نسخة البرنامج الأساسية") : "نسخة البرنامج الأساسية",
               fileName: file.name,
               fileDate: todayDateStr(),
               fileContent: text,
@@ -1111,13 +1116,50 @@
       return [1, 2, 3].map(n => ({
         id: `${p.id}_b${n}_${stamp}`,
         slot: n,
-        title: `النسخة الاحتياطية ${n}`,
+        title: `النسخة ${n}`,
         active: false,
-        info: `النسخة الاحتياطية ${n} | البرنامج: ${p.name} | المستودع: ${p.repo || "غير محدد"} | مكان الحفظ: ${p.storageLocation || "غير محدد"} | الإيميل: ${p.email || "غير محدد"} | الاستعادة: ${p.recovery || "غير محدد"} | الملف: ${p.fileName} (${p.fileDate}) | الحالة: جاهزة للطوارئ`,
+        info: `النسخة ${n} | البرنامج: ${p.name} | المستودع: ${p.repo || "غير محدد"} | مكان الحفظ: ${p.storageLocation || "غير محدد"} | الإيميل: ${p.email || "غير محدد"} | الملف: ${p.fileName} (${p.fileDate})`,
         fileName: p.fileName || "",
         fileDate: p.fileDate || todayDateStr(),
         fileContent: p.fileContent || ""
       }));
+    }
+
+    async function addNewProgramSlotFromPrevious() {
+      const source = state.programs[0];
+      const newIndex = state.programs.length + 1;
+      const baseName = source ? `${source.name} (نسخة ${newIndex})` : `برنامج جديد #${newIndex}`;
+      const newProg = {
+        id: "prog_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
+        name: baseName,
+        repo: source ? (source.repo || "") : "",
+        email: source ? (source.email || "") : "",
+        recovery: source ? (source.recovery || "") : "",
+        liveUrl: source ? (source.liveUrl || "") : "",
+        storageLocation: source ? (source.storageLocation || "") : "",
+        mode: source ? (source.mode || "فعلي") : "فعلي",
+        version: source ? (source.version || "v1") : "v1",
+        adoptedVersionId: "main",
+        adoptedVersionLabel: "نسخة البرنامج الأساسية",
+        fileName: source ? (source.fileName || (baseName + ".html")) : (baseName + ".html"),
+        fileDate: todayDateStr(),
+        fileContent: source ? (source.fileContent || "") : "",
+        isDemo: source ? !!source.isDemo : false,
+        backups: [],
+        extraBackupSets: [],
+        fixedCustomFields: source && Array.isArray(source.fixedCustomFields)
+          ? source.fixedCustomFields.map((f, i) => ({ ...f, id: "ff_copy_" + Date.now() + "_" + i }))
+          : [],
+        varCustomFields: source && Array.isArray(source.varCustomFields)
+          ? source.varCustomFields.map((v, i) => ({ ...v, id: "vf_copy_" + Date.now() + "_" + i }))
+          : [],
+        updatedAt: new Date().toLocaleString("ar")
+      };
+      newProg.backups = buildThreeBackupsForProgram(newProg);
+      state.programs.unshift(newProg);
+      logInfoEvent(`تمت إضافة مكان برنامج جديد "${newProg.name}" بنفس خصائص السابق.`);
+      await saveState(true);
+      showToast(`تمت إضافة مكان برنامج جديد (${newProg.name}) مع النسخ الثلاث`);
     }
 
     async function saveProgramEntry() {
@@ -1150,6 +1192,8 @@
         storageLocation: storageLocation || (existing ? (existing.storageLocation || "") : ""),
         mode: existing ? (existing.mode || "فعلي") : (isDemo ? "تجريبي" : "فعلي"),
         version: existing ? (existing.version || "v1") : "v1",
+        adoptedVersionId: existing ? (existing.adoptedVersionId || "main") : "main",
+        adoptedVersionLabel: existing ? (existing.adoptedVersionLabel || "نسخة البرنامج الأساسية") : "نسخة البرنامج الأساسية",
         fileName,
         fileDate,
         fileContent: content,
@@ -1160,6 +1204,10 @@
         varCustomFields: existing ? (existing.varCustomFields || []) : [],
         updatedAt: new Date().toLocaleString("ar")
       };
+
+      if (!record.backups || record.backups.length === 0) {
+        record.backups = buildThreeBackupsForProgram(record);
+      }
 
       if (existingIdx >= 0) {
         state.programs[existingIdx] = record;
@@ -1200,7 +1248,7 @@
 
     function buildShareSummary(p) {
       const safeName = `${p.fileDate || todayDateStr()}_${p.fileName || (p.name + ".html")}`;
-      return `البرنامج: ${p.name}\nالملف: ${safeName}\nمكان الحفظ: ${p.storageLocation || "غير محدد"}${p.liveUrl ? `\nالرابط: ${p.liveUrl}` : ""}`;
+      return `البرنامج: ${p.name}\nالملف: ${safeName}\nالنسخة المعتمدة: ${p.adoptedVersionLabel || "نسخة البرنامج الأساسية"}\nمكان الحفظ: ${p.storageLocation || "غير محدد"}${p.liveUrl ? `\nالرابط: ${p.liveUrl}` : ""}`;
     }
 
     async function shareProgramFile(progId) {
@@ -1288,6 +1336,8 @@
           live_url: p.liveUrl || "",
           storage_location: p.storageLocation || "",
           mode: p.mode || "فعلي",
+          adopted_version_id: p.adoptedVersionId || "main",
+          adopted_version_label: p.adoptedVersionLabel || "نسخة البرنامج الأساسية",
           file_name: p.fileName || "",
           file_date: p.fileDate || todayDateStr(),
           encrypted_vault: !!activePassword
@@ -1338,6 +1388,8 @@
           storageLocation: document.getElementById("progStorageLocation").value.trim(),
           mode: "فعلي",
           version: "latest_" + fileDate,
+          adoptedVersionId: "main",
+          adoptedVersionLabel: "نسخة البرنامج الأساسية",
           fileName,
           fileDate,
           fileContent: content,
@@ -1348,6 +1400,7 @@
           varCustomFields: [],
           updatedAt: new Date().toLocaleString("ar")
         };
+        targetProg.backups = buildThreeBackupsForProgram(targetProg);
         state.programs.unshift(targetProg);
       }
       await pushSnapshotToSupabase(targetProg, targetProg.version || ("latest_" + fileDate), targetProg.fileContent, {
@@ -1407,16 +1460,23 @@
       showToast("لا يوجد رابط أو كود محفوظ لتشغيل هذا البرنامج");
     }
 
-    async function activateMainProgramSlot(progId) {
+    async function adoptMainProgramVersion(progId) {
       const p = state.programs.find(x => x.id === progId);
       if (!p) return;
       (p.backups || []).forEach(b => { b.active = false; });
       (p.extraBackupSets || []).forEach(arr => arr.forEach(b => { b.active = false; }));
+      p.adoptedVersionId = "main";
+      p.adoptedVersionLabel = "نسخة البرنامج الأساسية";
       p.mode = "فعلي";
       p.updatedAt = new Date().toLocaleString("ar");
-      logInfoEvent(`تم تفعيل نسخة البرنامج الأساسية للبرنامج "${p.name}".`);
+      await pushSnapshotToSupabase(p, p.version || ("adopted_main_" + todayDateStr()), p.fileContent, {
+        source_type: "version_adopted",
+        adopted_version_id: "main",
+        adopted_version_label: p.adoptedVersionLabel
+      });
+      logInfoEvent(`تم اعتماد (نسخة البرنامج الأساسية) للبرنامج "${p.name}".`);
       await saveState(true);
-      showToast(`تم تفعيل نسخة البرنامج الأساسية لـ "${p.name}"`);
+      showToast(`تم اعتماد نسخة البرنامج الأساسية لـ "${p.name}"`);
     }
 
     async function generateBackupsAndInfo(progId) {
@@ -1424,12 +1484,12 @@
       if (!p) return;
       p.backups = buildThreeBackupsForProgram(p);
       p.updatedAt = new Date().toLocaleString("ar");
-      logInfoEvent(`تم توليد النسخ الاحتياطية (1 / 2 / 3) ومعلومات كل نسخة للبرنامج "${p.name}".`);
+      logInfoEvent(`تم توليد النسخ الثلاث (النسخة 1 / النسخة 2 / النسخة 3) للبرنامج "${p.name}".`);
       await saveState(true);
-      showToast("تم توليد النسخ الاحتياطية 1/2/3 ومعلومات كل نسخة");
+      showToast("تم توليد النسخ الثلاث ومعلومات كل نسخة");
     }
 
-    async function activateBackupSlot(progId, backupId, setIndex = null) {
+    async function adoptVersionSlot(progId, backupId, setIndex = null) {
       const p = state.programs.find(x => x.id === progId);
       if (!p) return;
       const targetList = setIndex === null ? (p.backups || []) : ((p.extraBackupSets || [])[setIndex] || []);
@@ -1443,26 +1503,21 @@
       p.fileDate = chosen.fileDate || p.fileDate;
       p.fileContent = chosen.fileContent || p.fileContent;
       p.mode = "فعلي";
-      p.version = `backup_${chosen.slot}_${todayDateStr()}_${new Date().toTimeString().slice(0, 5).replace(":", "")}`;
+      p.adoptedVersionId = chosen.id;
+      p.adoptedVersionLabel = chosen.title;
+      p.version = `adopted_${chosen.slot || "v"}_${todayDateStr()}_${new Date().toTimeString().slice(0, 5).replace(":", "")}`;
       p.updatedAt = new Date().toLocaleString("ar");
-      chosen.info = `${chosen.title} | مفعّلة الآن لحماية البرنامج عند التهكير/الاختراق | الملف: ${p.fileName} (${p.fileDate}) | البرنامج: ${p.name}`;
+      chosen.info = `${chosen.title} | معتمدة الآن للبرنامج | الملف: ${p.fileName} (${p.fileDate}) | البرنامج: ${p.name}`;
 
       const pushedSnapshot = await pushSnapshotToSupabase(p, p.version, chosen.fileContent || p.fileContent, {
-        source_type: "emergency_backup_activated",
-        backup_slot: chosen.slot,
-        backup_title: chosen.title
+        source_type: "version_adopted",
+        adopted_version_id: chosen.id,
+        adopted_version_label: chosen.title
       });
 
-      triggerSecurityWarning(
-        `تم تفعيل (${chosen.title}) للبرنامج "${p.name}" وإرسال كودها إلى السحابة (${pushedSnapshot ? "تم الرفع لجدول النسخ السحابية" : "حُفظت محلياً"}) ليبقى البرنامج يعمل عند أي تهكير أو اختراق.`,
-        false
-      );
+      logInfoEvent(`تم اعتماد (${chosen.title}) للبرنامج "${p.name}" (${pushedSnapshot ? "تمت المزامنة السحابية" : "محلي"}).`);
       await saveState(true);
-      showToast(
-        pushedSnapshot
-          ? `تم تفعيل (${chosen.title}) وإرسال كودها إلى جدول النسخ السحابية في Supabase`
-          : `تم تفعيل (${chosen.title}) للبرنامج "${p.name}"`
-      );
+      showToast(`تم اعتماد (${chosen.title}) للبرنامج "${p.name}"`);
     }
 
     function loadProgramToForm(id) {
@@ -1641,6 +1696,8 @@
                 storageLocation: (s.settings_json && s.settings_json.storage_location) || (idx >= 0 ? (state.programs[idx].storageLocation || "") : ""),
                 mode: idx >= 0 ? (state.programs[idx].mode || "فعلي") : "فعلي",
                 version: s.version_tag || "sync",
+                adoptedVersionId: (s.settings_json && s.settings_json.adopted_version_id) || "main",
+                adoptedVersionLabel: (s.settings_json && s.settings_json.adopted_version_label) || "نسخة البرنامج الأساسية",
                 fileName: `${name.replace(/\s+/g, "_")}_${s.version_tag || "sync"}.html`,
                 fileDate: (s.created_at || todayDateStr()).slice(0, 10),
                 fileContent: s.source_code || "",
@@ -1784,18 +1841,18 @@
       }[m]));
     }
 
-    function renderBackupSlotCard(progId, b, setIndex = null) {
-      const activeClass = b.active ? "active-slot" : "";
-      const activeBadge = b.active ? '<span class="badge ok">مفعّلة الآن</span>' : '<span class="badge">جاهزة للطوارئ</span>';
+    function renderVersionSlotCard(progId, b, adoptedId, setIndex = null) {
+      const isAdopted = adoptedId === b.id || (!adoptedId && b.active);
+      const badgeHtml = isAdopted ? '<span class="badge ok">معتمدة</span>' : '<span class="badge">جاهزة للاعتماد</span>';
       return `
-        <div class="backup-card ${activeClass}">
+        <div class="backup-card ${isAdopted ? "adopted-slot" : ""}">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
             <strong>${esc(b.title)}</strong>
-            ${activeBadge}
+            ${badgeHtml}
           </div>
-          <div class="muted" style="margin-top:6px;white-space:pre-line;">${esc(b.info || "اضغط «توليد» لتوليد معلومات هذه النسخة.")}</div>
+          <div class="muted" style="margin-top:6px;white-space:pre-line;">${esc(b.info || "اضغط «توليد» لتجهيز معلومات هذه النسخة.")}</div>
           <div class="row-actions">
-            <button type="button" class="btn btn-success" onclick="activateBackupSlot('${progId}','${b.id}',${setIndex})">⚡ تفعيل هذه النسخة</button>
+            <button type="button" class="btn ${isAdopted ? "btn-success" : "btn-primary"}" onclick="adoptVersionSlot('${progId}','${b.id}',${setIndex})">✅ اعتماد النسخة</button>
           </div>
         </div>
       `;
@@ -1840,23 +1897,26 @@
         const yellowCls = mode === "تجريبي" ? "btn-active-yellow" : "";
         const redCls = mode === "إيقاف" ? "btn-active-red" : "";
 
+        const adoptedId = p.adoptedVersionId || "main";
+        const adoptedLabel = p.adoptedVersionLabel || "نسخة البرنامج الأساسية";
+        const isMainAdopted = adoptedId === "main";
+
         const fixedExtras = p.fixedCustomFields || [];
         const varExtras = p.varCustomFields || [];
-        const mainBackups = Array.isArray(p.backups) ? p.backups : [];
+        const threeVersions = Array.isArray(p.backups) && p.backups.length > 0 ? p.backups : buildThreeBackupsForProgram(p);
         const extraSets = Array.isArray(p.extraBackupSets) ? p.extraBackupSets : [];
-        const anyBackupActive = mainBackups.some(b => b.active) || extraSets.some(arr => arr.some(b => b.active));
 
         const mainProgSlotHtml = `
-          <div class="backup-card main-prog-slot ${!anyBackupActive ? "active-slot" : ""}">
+          <div class="backup-card main-prog-slot ${isMainAdopted ? "adopted-slot" : ""}">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
               <strong>🚀 نسخة البرنامج الأساسية</strong>
-              ${!anyBackupActive ? '<span class="badge ok">الأساسية نشطة</span>' : '<span class="badge">احتياطي مفعّل</span>'}
+              ${isMainAdopted ? '<span class="badge ok">معتمدة</span>' : '<span class="badge">جاهزة للاعتماد</span>'}
             </div>
             <div class="muted" style="margin-top:6px;">
               البرنامج: <strong>${esc(p.name)}</strong> • الملف: <strong>${esc(p.fileName || "")}</strong> (${esc(p.fileDate || "")}) • الإصدار: <strong>${esc(p.version || "v1")}</strong>
             </div>
             <div class="row-actions">
-              <button type="button" class="btn btn-primary" onclick="activateMainProgramSlot('${p.id}')">⚡ تفعيل نسخة البرنامج</button>
+              <button type="button" class="btn ${isMainAdopted ? "btn-success" : "btn-primary"}" onclick="adoptMainProgramVersion('${p.id}')">✅ اعتماد النسخة</button>
             </div>
           </div>
         `;
@@ -1864,24 +1924,20 @@
         const unifiedBundleHtml = `
           <div class="unified-bundle-box">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-              <strong>📦 مربع نسخة البرنامج مع النسخ الاحتياطية الثلاث (1 / 2 / 3)</strong>
-              <span class="muted">${mainBackups.length > 0 ? "النسخ 1/2/3 جاهزة" : "اضغط «توليد» لتجهيز النسخ 1/2/3"}</span>
+              <strong>📦 مربع نسخة البرنامج مع مكان الثلاث نسخ (1 / 2 / 3)</strong>
+              <span class="badge ok">النسخة المعتمدة: ${esc(adoptedLabel)}</span>
             </div>
-            <div class="backup-grid">
-              ${mainProgSlotHtml}
-              ${mainBackups.length > 0 ? mainBackups.map(b => renderBackupSlotCard(p.id, b, null)).join("") : [1, 2, 3].map(n => `
-                <div class="backup-card">
-                  <strong>النسخة الاحتياطية ${n}</strong>
-                  <div class="muted" style="margin-top:6px;">بانتظار التوليد من زر «توليد».</div>
-                </div>
-              `).join("")}
+            ${mainProgSlotHtml}
+            <div class="three-versions-grid">
+              ${threeVersions.slice(0, 3).map(b => renderVersionSlotCard(p.id, b, adoptedId, null)).join("")}
             </div>
             ${extraSets.map((setArr, sIdx) => `
               <div class="muted" style="margin-top:10px;"><strong>مجموعة نسخ إضافية #${sIdx + 2}:</strong></div>
-              <div class="backup-grid">${setArr.map(b => renderBackupSlotCard(p.id, b, sIdx)).join("")}</div>
+              <div class="three-versions-grid">${setArr.map(b => renderVersionSlotCard(p.id, b, adoptedId, sIdx)).join("")}</div>
             `).join("")}
             <div class="row-actions">
-              <button type="button" class="btn btn-ghost" onclick="duplicateLabeledGroup('prog_backups_clone','${p.id}')">➕ إضافة نسخة لبرنامج جديد بكامل نسخه</button>
+              <button type="button" class="btn btn-primary" onclick="addNewProgramSlotFromPrevious()">➕ مكان برنامج جديد (نفس السابق)</button>
+              <button type="button" class="btn btn-ghost" onclick="duplicateLabeledGroup('prog_backups_clone','${p.id}')">➕ إضافة مجموعة نسخ إضافية</button>
             </div>
           </div>
         `;
@@ -1889,7 +1945,7 @@
         return `
           <div class="item-box ${p.isDemo ? "is-demo" : ""}">
             <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;">
-              <strong>🚀 ${esc(p.name)} ${p.isDemo ? '<span class="badge demo">تجريبي</span>' : ""} <span class="badge">${esc(mode)}</span></strong>
+              <strong>🚀 ${esc(p.name)} ${p.isDemo ? '<span class="badge demo">تجريبي</span>' : ""} <span class="badge">${esc(mode)}</span> <span class="badge ok">معتمد: ${esc(adoptedLabel)}</span></strong>
               <span class="muted">تاريخ الملف: ${esc(p.fileDate || "")} • آخر تحديث: ${esc(p.updatedAt || "")}</span>
             </div>
 
@@ -1919,14 +1975,14 @@
                 </div>
               `).join("")}</div>` : ""}
               <div class="row-actions">
-                <button type="button" class="btn btn-primary" onclick="duplicateLabeledGroup('prog_fixed','${p.id}')">➕ إضافة خانات معلومات مثبتة</button>
+                <button type="button" class="btn btn-ghost" onclick="duplicateLabeledGroup('prog_fixed','${p.id}')">➕ إضافة خانات معلومات مثبتة</button>
               </div>
             </div>
 
             <div class="sub-panel">
               <strong>🔄 المعلومات المتغيرة للبرنامج</strong>
               <div class="muted" style="margin-top:4px;">
-                الوضع الحالي: <strong>${esc(mode)}</strong> • الإصدار: <strong>${esc(p.version || "v1")}</strong> • الملف المحفوظ: <strong>${esc(p.fileName || "")}</strong>
+                الوضع الحالي: <strong>${esc(mode)}</strong> • النسخة المعتمدة: <strong>${esc(adoptedLabel)}</strong> • الإصدار: <strong>${esc(p.version || "v1")}</strong> • الملف المحفوظ: <strong>${esc(p.fileName || "")}</strong>
               </div>
               ${varExtras.length ? `<div class="grid-2" style="margin-top:8px;">${varExtras.map(v => `
                 <div>
@@ -1935,7 +1991,7 @@
                 </div>
               `).join("")}</div>` : ""}
               <div class="row-actions">
-                <button type="button" class="btn btn-primary" onclick="duplicateLabeledGroup('prog_var','${p.id}')">➕ إضافة خانات معلومات متغيرة</button>
+                <button type="button" class="btn btn-ghost" onclick="duplicateLabeledGroup('prog_var','${p.id}')">➕ إضافة خانات معلومات متغيرة</button>
               </div>
             </div>
 
