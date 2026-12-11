@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#070e1a" />
-  <title>الخزنة — إدارة البرامج والنسخ والمزامنة السحابية</title>
+  <title>الخزنة — الإدارة والتحكم والمزامنة السحابية</title>
   <style>
     :root {
       --bg: #070e1a;
@@ -107,8 +107,8 @@
 
   <div id="lockScreen" class="lock-screen hidden">
     <div class="lock-card">
-      <strong style="font-size:16px;display:block;margin-bottom:6px;">🔐 الخزنة مقفلة ومشفّرة (AES-256)</strong>
-      <div class="muted" style="margin-bottom:12px;">أدخل كلمة السر لفتح الخزنة وفك تشفير البيانات.</div>
+      <strong style="font-size:16px;display:block;margin-bottom:6px;">🔐 الخزنة — الإدارة والتحكم مقفلة ومشفّرة (AES-256)</strong>
+      <div class="muted" style="margin-bottom:12px;">أدخل كلمة السر لفتح الإدارة والتحكم وفك تشفير البيانات.</div>
       <label class="lbl">كلمة السر</label>
       <input id="unlockPassInput" type="password" placeholder="أدخل كلمة السر..." onkeydown="if(event.key==='Enter') unlockKhazna()" />
       <div class="row-actions">
@@ -128,7 +128,7 @@
 
     <div class="topbar">
       <div class="brand">
-        <span>🔒 الخزنة</span>
+        <span>🔒 الخزنة — الإدارة والتحكم</span>
         <span class="badge ok" id="encStatusBadge">التشفير: غير مفعّل</span>
         <span class="badge ok" id="syncStatusBadge">المزامنة: جاهز</span>
         <span class="badge cloud" id="cloudStatusBadge">السحابة: غير متصلة</span>
@@ -143,7 +143,6 @@
       </div>
     </div>
 
-    <!-- قسم البرامج -->
     <div class="card">
       <button type="button" class="section-head" onclick="toggleSection('secProgramsBody')">
         <span>🚀 إدارة البرامج والنسخة الأولى الفعلية والثلاث نسخ (<span id="programsCount">0</span>)</span>
@@ -152,7 +151,7 @@
       <div id="secProgramsBody" class="section-body">
         <div class="item-box">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-            <strong>➕ إضافة برنامج جديد أو حفظ كود في الخزنة</strong>
+            <strong>➕ إضافة برنامج جديد أو حفظ كود في الإدارة والتحكم</strong>
             <button type="button" class="btn btn-primary" onclick="addFullProgramBoxAtTop()">+ إضافة مربع برنامج كامل</button>
           </div>
           <div class="grid-3">
@@ -219,7 +218,6 @@
       </div>
     </div>
 
-    <!-- قسم الإيميلات -->
     <div class="card">
       <button type="button" class="section-head" onclick="toggleSection('secEmailsBody')">
         <span>✉️ الإيميلات ومعلومات الاستعادة (<span id="emailsCount">0</span>)</span>
@@ -249,7 +247,6 @@
       </div>
     </div>
 
-    <!-- قسم الروابط -->
     <div class="card">
       <button type="button" class="section-head" onclick="toggleSection('secLinksBody')">
         <span>🔗 الروابط المسماة (<span id="linksCount">0</span>)</span>
@@ -275,16 +272,15 @@
       </div>
     </div>
 
-    <!-- قسم التشفير وربط Supabase وجلب الملفات من السحابة -->
     <div class="card">
       <button type="button" class="section-head" onclick="toggleSection('secSyncBody')">
-        <span>⚙️ التشفير وبيانات Supabase للخزنة والدخول بضغطة واحدة</span>
+        <span>⚙️ التشفير وبيانات Supabase للإدارة والتحكم والدخول بضغطة واحدة</span>
         <span class="muted">فتح / إغلاق</span>
       </button>
       <div id="secSyncBody" class="section-body">
         <div class="sub-panel" style="margin-top:0;margin-bottom:10px;border-color:rgba(56,189,248,0.5);">
-          <strong>⚡ اختصارات الدخول السريع لمشروع الخزنة في Supabase (بضغطة واحدة)</strong>
-          <div class="muted" id="sbProjectHint" style="margin-top:4px;">اضغط لفتح لوحة مشروع الخزنة في Supabase أو صفحة المفاتيح مباشرة:</div>
+          <strong>⚡ اختصارات الدخول السريع لمشروع Supabase (بضغطة واحدة)</strong>
+          <div class="muted" id="sbProjectHint" style="margin-top:4px;">اضغط لفتح لوحة مشروع Supabase أو صفحة المفاتيح مباشرة:</div>
           <div class="row-actions">
             <button type="button" class="btn btn-primary" onclick="openSupabaseDashboardOneClick('project')">🌐 فتح لوحة مشروع Supabase</button>
             <button type="button" class="btn btn-success" onclick="openSupabaseDashboardOneClick('api')">🔑 نسخ Project URL و anon key</button>
@@ -305,11 +301,11 @@
         </div>
         <div class="grid-2" style="margin-top:10px;">
           <div>
-            <label class="lbl">رابط مشروع Supabase للخزنة (Project URL)</label>
+            <label class="lbl">رابط مشروع Supabase (Project URL)</label>
             <input id="sbUrlInput" type="url" placeholder="https://xxxx.supabase.co" onchange="saveSyncSettings()" />
           </div>
           <div>
-            <label class="lbl">مفتاح Supabase العام للخزنة (anon key)</label>
+            <label class="lbl">مفتاح Supabase العام (anon key)</label>
             <input id="sbKeyInput" type="password" placeholder="eyJhbGciOi..." onchange="saveSyncSettings()" />
           </div>
         </div>
@@ -330,7 +326,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "khazna_v20_collapsible_program_details";
+    const STORAGE_KEY = "khazna_v21_admin_control_final";
     const CLOUD_ROW_ID = "khazna_main_state";
 
     let state = defaultState();
@@ -370,7 +366,7 @@
 
     function openSupabaseDashboardOneClick(target = "project") {
       const urlVal = (document.getElementById("sbUrlInput")?.value || state.supabaseUrl || "").trim();
-      openSupabaseUrlDirect(urlVal, target, "الخزنة");
+      openSupabaseUrlDirect(urlVal, target, "الإدارة والتحكم");
     }
 
     function openProgramSupabaseOneClick(progId, target = "project") {
@@ -591,7 +587,7 @@
       isLockedSession = true;
       document.getElementById("unlockPassInput").value = "";
       updateLockOverlay();
-      showToast("تم قفل وتشفير الخزنة");
+      showToast("تم قفل وتشفير الإدارة والتحكم");
     }
 
     async function unlockKhazna() {
@@ -613,7 +609,7 @@
         document.getElementById("unlockPassInput").value = "";
         await saveState(false);
         updateLockOverlay();
-        showToast("تم فتح الخزنة");
+        showToast("تم فتح الإدارة والتحكم");
       } catch (e) {
         showToast("كلمة السر خاطئة");
       }
@@ -970,33 +966,37 @@
         Prefer: "return=minimal"
       };
       const slug = (p.repo || p.name || "app").toLowerCase().replace(/[^a-z0-9_-]+/g, "_") || "app";
-      const res = await fetch(`${state.supabaseUrl}/rest/v1/vault_sync_snapshots`, {
-        method: "POST",
-        headers,
-        body: JSON.stringify({
-          app_slug: slug,
-          app_name: p.name,
-          version_tag: versionTag,
-          source_code: sourceCode || "",
-          settings_json: Object.assign({
-            repo_name: p.repo || "",
-            primary_email: p.email || "",
-            recovery_info: p.recovery || "",
-            live_url: p.liveUrl || "",
-            storage_location: p.storageLocation || "",
-            program_supabase_url: p.supabaseUrl || "",
-            program_supabase_key: p.supabaseKey || "",
-            mode: p.mode || "فعلي",
-            adopted_version_id: p.adoptedVersionId || "",
-            adopted_version_label: p.adoptedVersionLabel || "",
-            file_name: p.fileName || "",
-            file_date: p.fileDate || todayDateStr(),
-            firstVersion: p.firstVersion || null,
-            threeVersions: p.threeVersions || null
-          }, extraMeta)
-        })
-      });
-      return res.ok;
+      try {
+        const res = await fetch(`${state.supabaseUrl}/rest/v1/vault_sync_snapshots`, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({
+            app_slug: slug,
+            app_name: p.name,
+            version_tag: versionTag,
+            source_code: sourceCode || "",
+            settings_json: Object.assign({
+              repo_name: p.repo || "",
+              primary_email: p.email || "",
+              recovery_info: p.recovery || "",
+              live_url: p.liveUrl || "",
+              storage_location: p.storageLocation || "",
+              program_supabase_url: p.supabaseUrl || "",
+              program_supabase_key: p.supabaseKey || "",
+              mode: p.mode || "فعلي",
+              adopted_version_id: p.adoptedVersionId || "",
+              adopted_version_label: p.adoptedVersionLabel || "",
+              file_name: p.fileName || "",
+              file_date: p.fileDate || todayDateStr(),
+              firstVersion: p.firstVersion || null,
+              threeVersions: p.threeVersions || null
+            }, extraMeta)
+          })
+        });
+        return res.ok;
+      } catch (e) {
+        return false;
+      }
     }
 
     async function syncWithSupabase() {
@@ -1014,29 +1014,42 @@
         ? await encryptStateObject(state, activePassword)
         : Object.assign({ encrypted: false }, state);
 
-      const res = await fetch(`${state.supabaseUrl}/rest/v1/khazna_programs?on_conflict=id`, {
-        method: "POST",
-        headers,
-        body: JSON.stringify({
-          id: CLOUD_ROW_ID,
-          app_name: "الخزنة",
-          repo_name: (state.programs[0] && state.programs[0].repo) || "",
-          primary_email: (state.programs[0] && state.programs[0].email) || "",
-          notes: JSON.stringify({ encrypted: !!activePassword, settings_json: cloudPayloadObj }),
-          settings_json: cloudPayloadObj,
-          updated_at: new Date().toISOString()
-        })
-      });
-      if (!res.ok) {
-        const txt = await res.text();
-        showAlert("تعذّر الرفع إلى قاعدة البيانات السحابية (Supabase): " + txt.slice(0, 120));
+      try {
+        const res = await fetch(`${state.supabaseUrl}/rest/v1/khazna_programs?on_conflict=id`, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({
+            id: CLOUD_ROW_ID,
+            app_name: "الخزنة",
+            repo_name: (state.programs[0] && state.programs[0].repo) || "",
+            primary_email: (state.programs[0] && state.programs[0].email) || "",
+            notes: JSON.stringify({ encrypted: !!activePassword, settings_json: cloudPayloadObj }),
+            settings_json: cloudPayloadObj,
+            updated_at: new Date().toISOString()
+          })
+        });
+        if (!res.ok) {
+          const txt = await res.text();
+          showAlert("تعذّر الرفع إلى قاعدة البيانات السحابية (Supabase): " + txt.slice(0, 140));
+          return false;
+        }
+        for (const p of state.programs.slice(0, 10)) {
+          await pushSnapshotToSupabase(p, p.version || ("sync_" + todayDateStr()), p.fileContent, { source_type: "cloud_sync" });
+        }
+        document.getElementById("cloudStatusBadge").textContent = "السحابة: متصلة";
+        return true;
+      } catch (err) {
+        showAlert("تعذّر الوصول إلى Supabase أثناء المزامنة (تحقق من VPN أو الرابط): " + (err && err.message ? err.message : "Failed to fetch"));
         return false;
       }
-      for (const p of state.programs.slice(0, 10)) {
-        await pushSnapshotToSupabase(p, p.version || ("sync_" + todayDateStr()), p.fileContent, { source_type: "cloud_sync" });
-      }
-      document.getElementById("cloudStatusBadge").textContent = "السحابة: متصلة";
-      return true;
+    }
+
+    async function safeGetRows(endpointUrl, headers) {
+      const res = await fetch(endpointUrl, { method: "GET", headers });
+      const text = await res.text();
+      let json = null;
+      try { json = text ? JSON.parse(text) : null; } catch (_) {}
+      return { ok: res.ok, status: res.status, json, rawText: text };
     }
 
     async function fetchFromSupabase(notify = false) {
@@ -1058,22 +1071,22 @@
       };
 
       try {
-        const [resMain, resSnap] = await Promise.all([
-          fetch(`${url}/rest/v1/khazna_programs?id=eq.${encodeURIComponent(CLOUD_ROW_ID)}&select=*`, { method: "GET", headers }),
-          fetch(`${url}/rest/v1/vault_sync_snapshots?order=created_at.desc&limit=30`, { method: "GET", headers })
-        ]);
+        const mainRes = await safeGetRows(`${url}/rest/v1/khazna_programs?id=eq.${encodeURIComponent(CLOUD_ROW_ID)}&select=*`, headers);
+        let snapRes = await safeGetRows(`${url}/rest/v1/vault_sync_snapshots?select=*&limit=30`, headers);
+        if (!snapRes.ok) {
+          snapRes = await safeGetRows(`${url}/rest/v1/vault_sync_snapshots?limit=30`, headers);
+        }
 
-        if (!resMain.ok && !resSnap.ok) {
-          const errMsg = await resMain.text();
-          showAlert("فشل جلب البيانات من قاعدة البيانات السحابية: " + errMsg.slice(0, 120));
+        if (!mainRes.ok && !snapRes.ok) {
+          const detail = mainRes.rawText || snapRes.rawText || `HTTP ${mainRes.status}`;
+          showAlert("فشل جلب البيانات من قاعدة البيانات السحابية (تحقق من الجداول و Data API): " + detail.slice(0, 160));
           return false;
         }
 
         let cloudState = null;
-        if (resMain.ok) {
-          const rows = await resMain.json();
-          const row = Array.isArray(rows) ? rows[0] : null;
-          if (row && row.settings_json && typeof row.settings_json === "object") {
+        if (mainRes.ok && Array.isArray(mainRes.json) && mainRes.json[0]) {
+          const row = mainRes.json[0];
+          if (row.settings_json && typeof row.settings_json === "object") {
             if (row.settings_json.encrypted) {
               if (!activePassword) {
                 showAlert("البيانات السحابية مشفّرة؛ أدخل كلمة السر لفك تشفيرها بعد الجلب.");
@@ -1086,56 +1099,56 @@
           }
         }
 
-        const nextPrograms = cloudState && Array.isArray(cloudState.programs) ? cloudState.programs.map(ensureProgramBundle) : [];
-        const nextEmails = cloudState && Array.isArray(cloudState.emails) ? cloudState.emails : [];
-        const nextLinks = cloudState && Array.isArray(cloudState.links) ? cloudState.links : [];
+        const nextPrograms = cloudState && Array.isArray(cloudState.programs)
+          ? cloudState.programs.map(ensureProgramBundle)
+          : state.programs.map(ensureProgramBundle);
+        const nextEmails = cloudState && Array.isArray(cloudState.emails) ? cloudState.emails : state.emails;
+        const nextLinks = cloudState && Array.isArray(cloudState.links) ? cloudState.links : state.links;
 
-        if (resSnap.ok) {
-          const snaps = await resSnap.json();
-          if (Array.isArray(snaps)) {
-            snaps.forEach((s, i) => {
-              const name = s.app_name || s.app_slug || `ملف سحابي #${i + 1}`;
-              const sj = (s.settings_json && typeof s.settings_json === "object") ? s.settings_json : {};
-              const idx = nextPrograms.findIndex(p => p.name.toLowerCase() === String(name).toLowerCase());
-              const entry = ensureProgramBundle({
-                id: idx >= 0 ? nextPrograms[idx].id : ("cloud_prog_" + (s.id || (Date.now() + "_" + i))),
-                name,
-                repo: sj.repo_name || (idx >= 0 ? nextPrograms[idx].repo : ""),
-                email: sj.primary_email || (idx >= 0 ? nextPrograms[idx].email : ""),
-                recovery: sj.recovery_info || (idx >= 0 ? nextPrograms[idx].recovery : ""),
-                liveUrl: sj.live_url || (idx >= 0 ? nextPrograms[idx].liveUrl : ""),
-                storageLocation: sj.storage_location || (idx >= 0 ? nextPrograms[idx].storageLocation : ""),
-                supabaseUrl: sj.program_supabase_url || (idx >= 0 ? nextPrograms[idx].supabaseUrl : ""),
-                supabaseKey: sj.program_supabase_key || (idx >= 0 ? nextPrograms[idx].supabaseKey : ""),
-                detailsExpanded: idx >= 0 ? !!nextPrograms[idx].detailsExpanded : false,
-                mode: sj.mode || (idx >= 0 ? nextPrograms[idx].mode : "فعلي"),
-                version: s.version_tag || "cloud_sync",
-                adoptedVersionId: sj.adopted_version_id || (idx >= 0 ? nextPrograms[idx].adoptedVersionId : null),
-                adoptedVersionLabel: sj.adopted_version_label || (idx >= 0 ? nextPrograms[idx].adoptedVersionLabel : ""),
-                fileName: sj.file_name || `${name.replace(/\s+/g, "_")}_${s.version_tag || "cloud"}.html`,
-                fileDate: sj.file_date || (s.created_at || todayDateStr()).slice(0, 10),
-                fileContent: s.source_code || (idx >= 0 ? nextPrograms[idx].fileContent : ""),
-                firstVersion: sj.firstVersion || (idx >= 0 ? nextPrograms[idx].firstVersion : null),
-                threeVersions: sj.threeVersions || (idx >= 0 ? nextPrograms[idx].threeVersions : null),
-                updatedAt: new Date().toLocaleString("ar")
-              });
-              if (idx >= 0) nextPrograms[idx] = entry;
-              else nextPrograms.unshift(entry);
+        if (snapRes.ok && Array.isArray(snapRes.json)) {
+          snapRes.json.forEach((s, i) => {
+            const name = s.app_name || s.app_slug || `ملف سحابي #${i + 1}`;
+            const sj = (s.settings_json && typeof s.settings_json === "object") ? s.settings_json : {};
+            const idx = nextPrograms.findIndex(p => p.name.toLowerCase() === String(name).toLowerCase());
+            const entry = ensureProgramBundle({
+              id: idx >= 0 ? nextPrograms[idx].id : ("cloud_prog_" + (s.id || (Date.now() + "_" + i))),
+              name,
+              repo: sj.repo_name || (idx >= 0 ? nextPrograms[idx].repo : ""),
+              email: sj.primary_email || (idx >= 0 ? nextPrograms[idx].email : ""),
+              recovery: sj.recovery_info || (idx >= 0 ? nextPrograms[idx].recovery : ""),
+              liveUrl: sj.live_url || (idx >= 0 ? nextPrograms[idx].liveUrl : ""),
+              storageLocation: sj.storage_location || (idx >= 0 ? nextPrograms[idx].storageLocation : ""),
+              supabaseUrl: sj.program_supabase_url || (idx >= 0 ? nextPrograms[idx].supabaseUrl : ""),
+              supabaseKey: sj.program_supabase_key || (idx >= 0 ? nextPrograms[idx].supabaseKey : ""),
+              detailsExpanded: idx >= 0 ? !!nextPrograms[idx].detailsExpanded : false,
+              mode: sj.mode || (idx >= 0 ? nextPrograms[idx].mode : "فعلي"),
+              version: s.version_tag || "cloud_sync",
+              adoptedVersionId: sj.adopted_version_id || (idx >= 0 ? nextPrograms[idx].adoptedVersionId : null),
+              adoptedVersionLabel: sj.adopted_version_label || (idx >= 0 ? nextPrograms[idx].adoptedVersionLabel : ""),
+              fileName: sj.file_name || `${name.replace(/\s+/g, "_")}_${s.version_tag || "cloud"}.html`,
+              fileDate: sj.file_date || (s.created_at || todayDateStr()).slice(0, 10),
+              fileContent: s.source_code || (idx >= 0 ? nextPrograms[idx].fileContent : ""),
+              firstVersion: sj.firstVersion || (idx >= 0 ? nextPrograms[idx].firstVersion : null),
+              threeVersions: sj.threeVersions || (idx >= 0 ? nextPrograms[idx].threeVersions : null),
+              updatedAt: new Date().toLocaleString("ar")
             });
-          }
+            if (idx >= 0) nextPrograms[idx] = entry;
+            else nextPrograms.unshift(entry);
+          });
         }
 
         state.programs = nextPrograms;
         state.emails = nextEmails;
         state.links = nextLinks;
         state.lastSync = new Date().toLocaleString("ar");
+        dismissAlertBanner();
         document.getElementById("cloudStatusBadge").textContent = "السحابة: متصلة";
         await persistStateToStorage();
         renderAll();
-        if (notify) showToast("تم جلب الملفات وكامل بيانات الخزنة من قاعدة البيانات عبر السحابة");
+        if (notify) showToast("تم جلب الملفات وكامل بيانات الإدارة والتحكم من قاعدة البيانات عبر السحابة");
         return true;
       } catch (err) {
-        showAlert("خطأ أثناء الاتصال بقاعدة البيانات عبر السحابة: " + (err && err.message ? err.message : "تحقق من الرابط والمفتاح"));
+        showAlert("خطأ في الشبكة أثناء الجلب من السحابة (تأكد من تفعيل VPN والاتصال بالإنترنت): " + (err && err.message ? err.message : "Failed to fetch"));
         return false;
       }
     }
@@ -1245,8 +1258,8 @@
 
       const ref = extractSupabaseProjectRef(state.supabaseUrl);
       document.getElementById("sbProjectHint").textContent = ref
-        ? `المشروع المرتبط بالخزنة حالياً: ${ref} — اضغط لفتح لوحته أو صفحة مفاتيحه مباشرة:`
-        : "اضغط لفتح لوحة مشاريع Supabase أو الصق رابط مشروع الخزنة بضغطة واحدة:";
+        ? `المشروع المرتبط بالإدارة والتحكم حالياً: ${ref} — اضغط لفتح لوحته أو صفحة مفاتيحه مباشرة:`
+        : "اضغط لفتح لوحة مشاريع Supabase أو الصق رابط مشروع الإدارة والتحكم بضغطة واحدة:";
       document.getElementById("cloudStatusBadge").textContent =
         (state.supabaseUrl && state.supabaseKey) ? `السحابة: متصلة (${ref || "Supabase"})` : "السحابة: غير متصلة";
 
