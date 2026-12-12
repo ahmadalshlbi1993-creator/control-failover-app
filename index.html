@@ -122,7 +122,7 @@
       position: absolute;
       top: 112%;
       left: 0;
-      min-width: 245px;
+      min-width: 265px;
       background: #0d1729;
       border: 1px solid var(--primary);
       border-radius: 14px;
@@ -326,6 +326,19 @@
       direction: ltr;
       unicode-bidi: isolate;
     }
+    .records-dump {
+      display: none;
+      margin-top: 8px;
+      padding: 10px;
+      border-radius: 10px;
+      background: #0d1729;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      font-size: 0.78rem;
+      color: var(--text);
+      white-space: pre-line;
+      word-break: break-word;
+    }
+    .records-dump.open { display: block; }
     .lock-screen {
       position: fixed;
       inset: 0;
@@ -486,6 +499,25 @@
   </div>
 </div>
 
+<!-- نافذة استعراض جميع المعلومات السرية وغير السرية لكامل الخزنة -->
+<div id="allVaultRecordsModal" class="modal-backdrop" onclick="if(event.target===this) closeAllVaultRecordsModal()">
+  <div class="modal-card">
+    <div class="header-top">
+      <h2 class="title" style="font-size:1.05rem;">🔐 جميع المعلومات السرية وغير السرية في الخزنة</h2>
+      <button type="button" class="btn-sm btn-danger" onclick="closeAllVaultRecordsModal()">إغلاق ✕</button>
+    </div>
+    <p style="color:var(--muted);font-size:0.8rem;margin:0 0 8px;">
+      يجمع تلقائياً كل كلمات السر والمفاتيح والروابط والإيميلات العامة وتفاصيل النسخ لكل البرامج المحفوظة في الجلسة والتخزين المحلي.
+    </p>
+    <div class="ver-actions" style="margin-bottom:8px;">
+      <button type="button" class="btn-sm" onclick="copyFieldVal('allVaultRecordsText')">نسخ الكل</button>
+      <button type="button" class="btn-sm btn-sky" onclick="downloadAllVaultRecordsTxt()">تنزيل كملف</button>
+      <button type="button" class="btn-sm btn-green" onclick="shareAllVaultRecordsTxt()">مشاركة</button>
+    </div>
+    <textarea id="allVaultRecordsText" style="min-height:300px;" readonly></textarea>
+  </div>
+</div>
+
 <div class="container">
   <div id="alertBox" class="alert">
     <div class="alert-head">
@@ -502,6 +534,7 @@
       <div class="menu-wrap" onclick="event.stopPropagation()">
         <button type="button" class="burger-btn" aria-label="القائمة" onclick="toggleBurgerMenu()">☰</button>
         <div id="burgerMenu" class="burger-menu">
+          <button type="button" class="burger-item" onclick="closeBurgerMenu(); openAllVaultRecordsModal()">🔐 جلب كل المعلومات السرية وغير السرية</button>
           <button type="button" class="burger-item" onclick="closeBurgerMenu(); openSupabaseDashboard()">🌐 فتح Supabase بضغطة واحدة</button>
           <button type="button" class="burger-item" onclick="closeBurgerMenu(); openSupabaseKeys()">🔑 مفاتيح API</button>
           <button type="button" class="burger-item" onclick="closeBurgerMenu(); syncAllToCloud()">⚡ مزامنة السحابة فوراً</button>
@@ -530,10 +563,13 @@
   <div class="card">
     <div class="header-top" style="margin-bottom:4px;">
       <strong>🚀 البرامج المتزامنة والنسخ الأربع (<span id="progCount">0</span>)</strong>
-      <button type="button" class="btn-sm" onclick="toggleSavedList()">فتح / إغلاق القائمة</button>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" class="btn-sm btn-green" onclick="syncAllToCloud()">⚡ مزامنة الكل الآن</button>
+        <button type="button" class="btn-sm" onclick="toggleSavedList()">فتح / إغلاق القائمة</button>
+      </div>
     </div>
     <p style="color:var(--muted);font-size:0.8rem;margin:0 0 8px;">
-      كل برنامج يحتوي داخله على: النسخ الأربع (مع زر «فتح»)، الإيميل الأساسي والإيميلات الفرعية وكلمات السر، خانات السحابة والمفاتيح والاختصارات، معلومات البرنامج الكاملة، وتصدير نسخة JSON مستقلة للبرنامج.
+      كل برنامج (بما فيها <strong>سوق سوريا</strong> و<strong>الخزنة</strong>) يحفظ ويجلب ويدمج تلقائياً: النسخ الأربع، الإيميلات وكلمات السر، الروابط الإضافية، خانات السحابة والمفاتيح، ومعلومات البرنامج الكاملة السرية وغير السرية.
     </p>
     <div id="programsList"></div>
   </div>
@@ -574,7 +610,7 @@
       <label for="progRepo">مكان حفظ الملف (المستودع / المجلد)</label>
       <button type="button" class="btn-sm" onclick="copyFieldVal('progRepo')">نسخ</button>
     </div>
-    <input type="text" id="progRepo" placeholder="مثال: GitHub / مجلد المشروع...">
+    <input type="text" id="progRepo" placeholder="مثال: GitHub / Neocities / مجلد المشروع...">
 
     <!-- الإيميل الأساسي + الإيميلات الفرعية مع كلمات السر -->
     <div class="sub-box">
@@ -599,6 +635,15 @@
         </div>
       </div>
       <div id="formSubEmailsList" style="margin-top:8px;"></div>
+    </div>
+
+    <!-- الروابط الإضافية المرتبطة بالبرنامج -->
+    <div class="sub-box">
+      <div class="sub-title">
+        <span>🔗 روابط إضافية مرتبطة بالبرنامج (تُحفظ وتُجلب مع البرنامج)</span>
+        <button type="button" class="btn-sm btn-sky" onclick="addFormExtraLink()">+ إضافة رابط</button>
+      </div>
+      <div id="formExtraLinksList"></div>
     </div>
 
     <div class="label-row">
@@ -709,11 +754,47 @@ SQL Schema &amp; RLS: "></textarea>
     </div>
   </div>
 
+  <!-- قسم الإيميلات المستقلة التي لا تخص البرامج الموجودة في الخزنة -->
+  <div id="standaloneEmailsCard" class="card">
+    <div class="header-top" style="margin-bottom:4px;">
+      <strong>📧 قسم الإيميلات العامة (غير المرتبطة بالبرامج) (<span id="standaloneEmailCount">0</span>)</strong>
+      <button type="button" class="btn-sm btn-green" onclick="syncAllToCloud()">⚡ مزامنة الإيميلات</button>
+    </div>
+    <p style="color:var(--muted);font-size:0.8rem;margin:0 0 8px;">
+      مخصص لحفظ وإدارة أي إيميلات وكلمات سر عامة أو شخصية لا تتبع برنامجاً معيناً من برامج الخزنة.
+    </p>
+
+    <div class="grid-3">
+      <div>
+        <label for="newStandaloneLabel">الاسم / الوصف</label>
+        <input type="text" id="newStandaloneLabel" placeholder="مثال: إيميل شخصي / بنك / اشتراك">
+      </div>
+      <div>
+        <label for="newStandaloneEmail">البريد الإلكتروني *</label>
+        <input type="email" id="newStandaloneEmail" class="ltr" placeholder="name@example.com">
+      </div>
+      <div>
+        <label for="newStandalonePass">كلمة السر</label>
+        <input type="text" id="newStandalonePass" class="ltr" placeholder="كلمة السر...">
+      </div>
+    </div>
+
+    <label for="newStandaloneNote">ملاحظة اختيارية</label>
+    <input type="text" id="newStandaloneNote" placeholder="أي ملاحظة أو رقم استعادة...">
+
+    <div class="ver-actions" style="margin-top:10px;">
+      <button type="button" class="btn-sky" style="flex:1;" onclick="addStandaloneEmail()">➕ إضافة إيميل مستقل</button>
+      <button type="button" class="btn-sm" onclick="clearStandaloneEmailForm()">🧹 تفريغ</button>
+    </div>
+
+    <div id="standaloneEmailsList" style="margin-top:10px;"></div>
+  </div>
+
   <!-- بطاقة السحابة والقفل الموحدة -->
   <div id="cloudSettingsCard" class="card">
     <strong>⚙️ إعدادات السحابة والقفل الموحد</strong>
     <p style="color:var(--muted);font-size:0.83rem;margin-top:4px;">
-      يربط جميع البرامج (الحالية وأي برنامج قادم) والنسخ الاحتياطية والملفين بقاعدة بيانات Supabase الخاصة بالخزنة مع دعم رمز القفل المحلي.
+      يربط جميع البرامج (الحالية وأي برنامج قادم مثل سوق سوريا) والإيميلات العامة والروابط وكلمات السر بقاعدة بيانات Supabase الخاصة بالخزنة مع دعم رمز القفل المحلي.
     </p>
 
     <label for="sbUrl">رابط مشروع Supabase الخاص بالخزنة (Project URL)</label>
@@ -739,6 +820,7 @@ SQL Schema &amp; RLS: "></textarea>
     sbKey: "",
     pin: "",
     programs: [],
+    standaloneEmails: [],
     accounts: [],
     links: []
   };
@@ -746,8 +828,10 @@ SQL Schema &amp; RLS: "></textarea>
   let openDrawers = {};
   let openBackupInfos = {};
   let openInlineEdits = {};
+  let openProgramRecords = {};
   let formCustomFields = [];
   let formSubEmails = [];
+  let formExtraLinks = [];
   let decoyTaps = [];
 
   function toggleBurgerMenu() {
@@ -908,6 +992,367 @@ SQL Schema &amp; RLS: "></textarea>
     copyTextNow(el ? el.value : "", "تم نسخ المحتوى");
   }
 
+  /**
+   * دالة موحّدة لجلب وتجميع كل المعلومات (السرية وغير السرية) لبرنامج محدد
+   * دون تضمين أي مفاتيح صريحة في الكود.
+   */
+  function getProgramAllRecords(programOrId) {
+    const prog = typeof programOrId === "string"
+      ? (state.programs || []).find(p => p.id === programOrId || p.app_name === programOrId)
+      : programOrId;
+
+    if (!prog) {
+      return { secret: [], nonSecret: [], allText: "" };
+    }
+
+    const secret = [];
+    const nonSecret = [];
+    const info = prog.info || {};
+    const sc = prog.infoShortcuts || {};
+    const subEmails = Array.isArray(prog.subEmails) ? prog.subEmails : [];
+    const extraLinks = Array.isArray(prog.extraLinks) ? prog.extraLinks : [];
+    const customFields = Array.isArray(prog.customFields) ? prog.customFields : [];
+    const backups = Array.isArray(prog.backups) ? prog.backups : [];
+
+    nonSecret.push(
+      { group: "البرنامج", label: "اسم البرنامج", value: prog.app_name || "" },
+      { group: "البرنامج", label: "الرابط الأساسي", shortcut: prog.urlShortcut || "", value: prog.url || "" },
+      { group: "البرنامج", label: "مكان الحفظ / المستودع", value: prog.repo_name || "" },
+      { group: "الحسابات", label: "الإيميل الأساسي", value: prog.primary_email || "" },
+      { group: "الملاحظات", label: "ملاحظات / استعادة", value: prog.notes || "" },
+      { group: "المعلومات", label: "1) بطاقة تعريف البرنامج", shortcut: sc.appSpec || "", value: info.appSpec || "" },
+      { group: "المعلومات", label: "2) الروابط الحية والاستضافة", shortcut: sc.hosting || "", value: info.hosting || "" },
+      { group: "المعلومات", label: "3) قاعدة البيانات والسحابة", shortcut: sc.db || "", value: info.db || "" },
+      { group: "المعلومات", label: "4) الحسابات والتكاملات", shortcut: sc.integrations || "", value: info.integrations || "" },
+      { group: "المعلومات", label: "5) الكود وسجل التحديثات", shortcut: sc.changelog || "", value: info.changelog || "" }
+    );
+
+    subEmails.forEach((se, idx) => {
+      nonSecret.push({
+        group: "الإيميلات الفرعية",
+        label: se.label || `إيميل فرعي ${idx + 1}`,
+        value: se.email || ""
+      });
+    });
+
+    extraLinks.forEach((lk, idx) => {
+      nonSecret.push({
+        group: "الروابط الإضافية",
+        label: lk.label || `رابط ${idx + 1}`,
+        value: lk.url || ""
+      });
+    });
+
+    nonSecret.push({
+      group: "النسخ",
+      label: prog.mainLabel || "النسخة الأساسية",
+      value: `الحالة: ${prog.mainStatus || "active"} | الرابط: ${prog.url || ""} | حجم الكود: ${(prog.code || "").length} حرف`
+    });
+
+    backups.forEach((b, idx) => {
+      if (b) {
+        nonSecret.push({
+          group: "النسخ",
+          label: b.label || `النسخة الاحتياطية ${idx + 1}`,
+          value: b.manualInfo || b.autoInfo || `الرابط: ${b.url || ""} | الحالة: ${b.status || "active"}`
+        });
+      }
+    });
+
+    if (prog.email_password) {
+      secret.push({
+        group: "كلمات السر",
+        label: `كلمة سر الإيميل الأساسي (${prog.primary_email || prog.app_name})`,
+        value: prog.email_password
+      });
+    }
+
+    subEmails.forEach((se, idx) => {
+      if (se.pass) {
+        secret.push({
+          group: "كلمات السر",
+          label: `كلمة سر إيميل فرعي (${se.label || idx + 1} - ${se.email || ""})`,
+          value: se.pass
+        });
+      }
+    });
+
+    const secretKeywords = /(سر|كلمة|password|pass|مفتاح|key|token|secret|pin|رمز|anon|auth|api)/i;
+    customFields.forEach((cf, idx) => {
+      const entry = {
+        group: secretKeywords.test(`${cf.label} ${cf.shortcut}`) ? "أسرار ومفاتيح مخصصة" : "خانات مخصصة",
+        label: cf.label || `خانة ${idx + 1}`,
+        shortcut: cf.shortcut || "",
+        value: cf.value || ""
+      };
+      if (secretKeywords.test(`${cf.label} ${cf.shortcut}`)) {
+        secret.push(entry);
+      } else {
+        nonSecret.push(entry);
+      }
+    });
+
+    [info.db, info.integrations, prog.notes].forEach((block, idx) => {
+      if (!block) return;
+      String(block).split(/\r?\n/).forEach(line => {
+        const trimmed = line.trim();
+        if (trimmed && secretKeywords.test(trimmed)) {
+          secret.push({
+            group: "أسرار مستخرجة من التفاصيل",
+            label: `بند سري ${idx + 1}`,
+            value: trimmed
+          });
+        }
+      });
+    });
+
+    const formatRows = arr => arr
+      .filter(x => String(x.value || "").trim() !== "")
+      .map(x => `• [${x.group}] ${x.label}${x.shortcut ? ` (${x.shortcut})` : ""}: ${x.value}`)
+      .join("\n");
+
+    const allText = [
+      `=== جميع معلومات البرنامج: ${prog.app_name} ===`,
+      `--- 1) معلومات سرية (كلمات سر ومفاتيح وأسرار) ---`,
+      formatRows(secret) || "لا توجد بيانات سرية مسجلة حالياً",
+      ``,
+      `--- 2) معلومات غير سرية (بيانات، روابط، إيميلات، نسخ، تفاصيل) ---`,
+      formatRows(nonSecret) || "لا توجد بيانات غير سرية مسجلة حالياً"
+    ].join("\n");
+
+    return { secret, nonSecret, allText };
+  }
+
+  /**
+   * يجلب ويجمّع كل المعلومات السرية وغير السرية من كامل الخزنة
+   * (الجلسة الحالية + التخزين المحلي + جميع البرامج + الإيميلات العامة + الحسابات والروابط).
+   */
+  function fetchAllVaultSecretAndPublicData() {
+    let localSnapshot = null;
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) localSnapshot = JSON.parse(raw);
+    } catch (e) {}
+
+    const vaultSecrets = [];
+    const vaultPublic = [];
+
+    if (state.pin) {
+      vaultSecrets.push({ group: "الخزنة", label: "رمز القفل المحلي", value: state.pin });
+    }
+    if (state.sbKey) {
+      vaultSecrets.push({ group: "الخزنة", label: "مفتاح السحابة في الجلسة", value: state.sbKey });
+    }
+    if (state.sbUrl) {
+      vaultPublic.push({ group: "الخزنة", label: "رابط مشروع السحابة", value: state.sbUrl });
+    }
+
+    const standaloneList = Array.isArray(state.standaloneEmails) && state.standaloneEmails.length
+      ? state.standaloneEmails
+      : (localSnapshot && Array.isArray(localSnapshot.standaloneEmails) ? localSnapshot.standaloneEmails : []);
+
+    const standaloneSecretLines = [];
+    const standalonePublicLines = [];
+    standaloneList.forEach((se, idx) => {
+      const title = se.label || `إيميل عام ${idx + 1}`;
+      if (se.email) {
+        standalonePublicLines.push(`• [إيميل عام] ${title}${se.note ? ` (${se.note})` : ""}: ${se.email}`);
+      }
+      if (se.pass) {
+        standaloneSecretLines.push(`• [كلمة سر إيميل عام] ${title} (${se.email || ""}): ${se.pass}`);
+      }
+    });
+
+    const programsList = Array.isArray(state.programs) && state.programs.length
+      ? state.programs
+      : (localSnapshot && Array.isArray(localSnapshot.programs) ? localSnapshot.programs : []);
+
+    const perProgram = programsList.map(p => {
+      const res = getProgramAllRecords(p);
+      return {
+        id: p.id,
+        app_name: p.app_name,
+        secret: res.secret,
+        nonSecret: res.nonSecret,
+        allText: res.allText
+      };
+    });
+
+    const vaultHeaderText = [
+      `=== التقرير الشامل للخزنة (المعلومات السرية وغير السرية) ===`,
+      `تاريخ الجلب: ${new Date().toISOString()}`,
+      `عدد البرامج: ${perProgram.length} | عدد الإيميلات العامة: ${standaloneList.length} | إجمالي الحسابات: ${(state.accounts || []).length} | إجمالي الروابط: ${(state.links || []).length}`,
+      ``,
+      `--- أسرار إعدادات الخزنة والإيميلات العامة ---`,
+      [
+        ...vaultSecrets.map(x => `• [${x.group}] ${x.label}: ${x.value}`),
+        ...standaloneSecretLines
+      ].join("\n") || "لا توجد أسرار إعدادات أو كلمات سر عامة محفوظة",
+      ``,
+      `--- بيانات عامة لإعدادات الخزنة والإيميلات العامة ---`,
+      [
+        ...vaultPublic.map(x => `• [${x.group}] ${x.label}: ${x.value}`),
+        ...standalonePublicLines
+      ].join("\n") || "لا توجد بيانات عامة"
+    ].join("\n");
+
+    const fullVaultText = [
+      vaultHeaderText,
+      ...perProgram.map(item => "\n" + item.allText)
+    ].join("\n\n");
+
+    return {
+      vaultSecrets,
+      vaultPublic,
+      standaloneEmails: standaloneList,
+      programs: perProgram,
+      accounts: state.accounts || [],
+      links: state.links || [],
+      fullVaultText
+    };
+  }
+
+  function toggleProgramRecordsView(progId) {
+    openProgramRecords[progId] = !openProgramRecords[progId];
+    renderAll();
+  }
+
+  function copyProgramAllRecords(progId) {
+    const res = getProgramAllRecords(progId);
+    copyTextNow(res.allText, "تم نسخ كل المعلومات السرية وغير السرية للبرنامج");
+  }
+
+  function openAllVaultRecordsModal() {
+    const data = fetchAllVaultSecretAndPublicData();
+    document.getElementById("allVaultRecordsText").value = data.fullVaultText;
+    document.getElementById("allVaultRecordsModal").classList.add("show");
+  }
+
+  function closeAllVaultRecordsModal() {
+    document.getElementById("allVaultRecordsModal").classList.remove("show");
+  }
+
+  function downloadAllVaultRecordsTxt() {
+    const txt = document.getElementById("allVaultRecordsText").value || "";
+    saveTextAsFile(`alkazna_all_secrets_and_info_${new Date().toISOString().slice(0, 10)}.txt`, txt);
+  }
+
+  function shareAllVaultRecordsTxt() {
+    const txt = document.getElementById("allVaultRecordsText").value || "";
+    shareTextAsFile(`alkazna_all_secrets_and_info_${new Date().toISOString().slice(0, 10)}.txt`, txt);
+  }
+
+  /* إدارة قسم الإيميلات العامة المستقلة عن البرامج */
+  function addStandaloneEmail() {
+    const label = (document.getElementById("newStandaloneLabel").value || "").trim() || "إيميل عام";
+    const email = (document.getElementById("newStandaloneEmail").value || "").trim();
+    const pass = (document.getElementById("newStandalonePass").value || "").trim();
+    const note = (document.getElementById("newStandaloneNote").value || "").trim();
+
+    if (!email) {
+      showAlert("يرجى كتابة البريد الإلكتروني أولاً.");
+      return;
+    }
+
+    if (!Array.isArray(state.standaloneEmails)) state.standaloneEmails = [];
+    state.standaloneEmails.unshift({
+      id: "se_free_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+      label,
+      email,
+      pass,
+      note,
+      updatedAt: new Date().toISOString()
+    });
+
+    clearStandaloneEmailForm();
+    saveState();
+    showAlert(`تمت إضافة الإيميل العام (${email}) بنجاح.`, true);
+  }
+
+  function clearStandaloneEmailForm() {
+    document.getElementById("newStandaloneLabel").value = "";
+    document.getElementById("newStandaloneEmail").value = "";
+    document.getElementById("newStandalonePass").value = "";
+    document.getElementById("newStandaloneNote").value = "";
+  }
+
+  function saveStandaloneEmailInline(idx) {
+    const item = state.standaloneEmails && state.standaloneEmails[idx];
+    if (!item) return;
+    const lbl = ((document.getElementById(`st_lbl_${idx}`) || {}).value || "").trim() || "إيميل عام";
+    const em = ((document.getElementById(`st_em_${idx}`) || {}).value || "").trim();
+    const pw = ((document.getElementById(`st_pw_${idx}`) || {}).value || "").trim();
+    const nt = ((document.getElementById(`st_nt_${idx}`) || {}).value || "").trim();
+
+    if (!em) {
+      showAlert("البريد الإلكتروني لا يمكن أن يكون فارغاً.");
+      return;
+    }
+
+    item.label = lbl;
+    item.email = em;
+    item.pass = pw;
+    item.note = nt;
+    item.updatedAt = new Date().toISOString();
+    openInlineEdits[`standalone_${item.id}`] = false;
+    saveState();
+    showAlert("تم حفظ تعديل الإيميل العام بنجاح.", true);
+  }
+
+  function deleteStandaloneEmail(idx) {
+    if (!Array.isArray(state.standaloneEmails) || !state.standaloneEmails[idx]) return;
+    state.standaloneEmails.splice(idx, 1);
+    saveState();
+    showAlert("تم حذف الإيميل العام.", true);
+  }
+
+  function renderStandaloneEmails() {
+    const listEl = document.getElementById("standaloneEmailsList");
+    const countEl = document.getElementById("standaloneEmailCount");
+    const items = Array.isArray(state.standaloneEmails) ? state.standaloneEmails : [];
+    if (countEl) countEl.textContent = items.length;
+    if (!listEl) return;
+
+    if (items.length === 0) {
+      listEl.innerHTML = `<div style="font-size:0.78rem;color:var(--muted);">لا توجد إيميلات عامة مضافة بعد.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = items.map((se, idx) => {
+      const editKey = `standalone_${se.id}`;
+      const isEditOpen = !!openInlineEdits[editKey];
+      return `
+        <div class="quick-item">
+          <div class="quick-item-top">
+            <div>
+              <strong style="font-size:0.84rem;">${escHtml(se.label || ("إيميل عام " + (idx + 1)))}</strong>
+              <div class="quick-val ltr">${linkifyText(se.email || "")}</div>
+              <div class="quick-val ltr">كلمة السر: ${escHtml(se.pass || "غير محددة")}</div>
+              ${se.note ? `<div class="quick-val">ملاحظة: ${escHtml(se.note)}</div>` : ""}
+            </div>
+            <div style="display:flex;gap:4px;flex-wrap:wrap;">
+              <button type="button" class="btn-sm" onclick="copyTextNow('${escapeJsSingle(se.email || "")}', 'تم نسخ الإيميل')">نسخ الإيميل</button>
+              <button type="button" class="btn-sm" onclick="copyTextNow('${escapeJsSingle(se.pass || "")}', 'تم نسخ كلمة السر')">نسخ السر</button>
+              <button type="button" class="btn-sm btn-sky" onclick="toggleInlineEdit('${escapeJsSingle(editKey)}')">تعديل</button>
+              <button type="button" class="btn-sm btn-danger" onclick="deleteStandaloneEmail(${idx})">حذف</button>
+            </div>
+          </div>
+          <div id="iedit_${escHtml(editKey)}" class="inline-edit-box ${isEditOpen ? "open" : ""}">
+            <label>الاسم / الوصف</label>
+            <input type="text" id="st_lbl_${idx}" value="${escHtml(se.label || "")}">
+            <label>البريد الإلكتروني</label>
+            <input type="email" id="st_em_${idx}" class="ltr" value="${escHtml(se.email || "")}">
+            <label>كلمة السر</label>
+            <input type="text" id="st_pw_${idx}" class="ltr" value="${escHtml(se.pass || "")}">
+            <label>ملاحظة</label>
+            <input type="text" id="st_nt_${idx}" value="${escHtml(se.note || "")}">
+            <button type="button" class="btn-sm btn-green" style="margin-top:6px;" onclick="saveStandaloneEmailInline(${idx})">💾 حفظ التعديل</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
   function generateBackupAutoInfo(progName, slotNum, slot, baseUrl, repoName, info) {
     if (!slot) return "";
     const codeLen = (slot.code || "").length;
@@ -955,11 +1400,16 @@ SQL Schema &amp; RLS: "></textarea>
     const info = p.info || {};
     const sc = p.infoShortcuts || {};
     const subEmails = Array.isArray(p.subEmails) ? p.subEmails : [];
+    const extraLinks = Array.isArray(p.extraLinks) ? p.extraLinks : [];
     const customList = Array.isArray(p.customFields) ? p.customFields : [];
 
     const subEmailLines = subEmails.length
       ? subEmails.map((se, i) => `- إيميل فرعي ${i + 1} (${se.label || "فرعي"}): ${se.email || ""} | كلمة السر: ${se.pass || ""}`).join("\n")
       : "لا توجد إيميلات فرعية";
+
+    const extraLinkLines = extraLinks.length
+      ? extraLinks.map((lk, i) => `- رابط ${i + 1} (${lk.label || "رابط"}): ${lk.url || ""}`).join("\n")
+      : "لا توجد روابط إضافية";
 
     const customLines = customList.length
       ? customList.map(cf => `- ${cf.label || "حقل"} ${cf.shortcut ? `[اختصار: ${cf.shortcut}]` : ""}: ${cf.value || ""}`).join("\n")
@@ -980,6 +1430,9 @@ SQL Schema &amp; RLS: "></textarea>
       ``,
       `--- الإيميلات الفرعية وكلمات السر ---`,
       subEmailLines,
+      ``,
+      `--- الروابط الإضافية للبرنامج ---`,
+      extraLinkLines,
       ``,
       `--- الخانات المخصصة للسحابة والإعدادات ---`,
       customLines,
@@ -1054,6 +1507,48 @@ SQL Schema &amp; RLS: "></textarea>
     renderFormSubEmails();
   }
 
+  function renderFormExtraLinks() {
+    const container = document.getElementById("formExtraLinksList");
+    if (!container) return;
+    if (formExtraLinks.length === 0) {
+      container.innerHTML = `<div style="font-size:0.78rem;color:var(--muted);">لا توجد روابط إضافية — اضغط «+ إضافة رابط» لحفظ روابط الاستضافة أو لوحة الإدارة أو المستودع.</div>`;
+      return;
+    }
+    container.innerHTML = formExtraLinks.map((lk, idx) => `
+      <div class="custom-field-row">
+        <div class="grid-2">
+          <div>
+            <label style="margin-top:0;">اسم / وصف الرابط</label>
+            <input type="text" value="${escHtml(lk.label)}" oninput="formExtraLinks[${idx}].label=this.value" placeholder="مثال: Neocities / GitHub / Netlify">
+          </div>
+          <div>
+            <label style="margin-top:0;">الرابط (URL)</label>
+            <input type="url" class="ltr" value="${escHtml(lk.url)}" oninput="formExtraLinks[${idx}].url=this.value" placeholder="https://...">
+          </div>
+        </div>
+        <div class="ver-actions" style="margin-top:6px;">
+          <button type="button" class="btn-sm btn-sky" onclick="openUrlDirect(formExtraLinks[${idx}].url)">دخول</button>
+          <button type="button" class="btn-sm" onclick="copyTextNow(formExtraLinks[${idx}].url, 'تم نسخ الرابط')">نسخ الرابط</button>
+          <button type="button" class="btn-sm btn-danger" onclick="removeFormExtraLink(${idx})">حذف</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function addFormExtraLink(label = "", url = "") {
+    formExtraLinks.push({
+      id: "lk_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+      label,
+      url
+    });
+    renderFormExtraLinks();
+  }
+
+  function removeFormExtraLink(idx) {
+    formExtraLinks.splice(idx, 1);
+    renderFormExtraLinks();
+  }
+
   function renderFormCustomFields() {
     const container = document.getElementById("formCustomFieldsList");
     if (!container) return;
@@ -1116,6 +1611,13 @@ SQL Schema &amp; RLS: "></textarea>
           label: (se.label || "إيميل فرعي").trim(),
           email: (se.email || "").trim(),
           pass: (se.pass || "").trim()
+        })),
+      extraLinks: formExtraLinks
+        .filter(lk => (lk.url || "").trim() || (lk.label || "").trim())
+        .map(lk => ({
+          id: lk.id || ("lk_" + Date.now()),
+          label: (lk.label || "رابط").trim(),
+          url: cleanUrl(lk.url || "")
         })),
       notes: document.getElementById("progNotes").value.trim(),
       customFields: formCustomFields
@@ -1264,6 +1766,13 @@ SQL Schema &amp; RLS: "></textarea>
       pass: se.pass || ""
     }));
 
+    const rawExtraLinks = Array.isArray(raw.extraLinks) ? raw.extraLinks : (Array.isArray(sj.extraLinks) ? sj.extraLinks : []);
+    const extraLinks = rawExtraLinks.map((lk, i) => ({
+      id: lk.id || ("lk_" + i + "_" + Math.random().toString(36).slice(2, 6)),
+      label: lk.label || "رابط إضافي",
+      url: cleanUrl(lk.url || "")
+    }));
+
     const rawCustom = Array.isArray(raw.customFields) ? raw.customFields : (Array.isArray(sj.customFields) ? sj.customFields : []);
     const customFields = rawCustom.map((cf, i) => ({
       id: cf.id || ("cf_" + i + "_" + Math.random().toString(36).slice(2, 6)),
@@ -1281,6 +1790,7 @@ SQL Schema &amp; RLS: "></textarea>
       primary_email: raw.primary_email || "",
       email_password: raw.email_password !== undefined ? raw.email_password : (sj.email_password || ""),
       subEmails,
+      extraLinks,
       notes: raw.notes || "",
       customFields,
       sandbox: !!(raw.sandbox !== undefined ? raw.sandbox : sj.sandbox),
@@ -1307,15 +1817,101 @@ SQL Schema &amp; RLS: "></textarea>
     return prog;
   }
 
+  function mergeProgramsSmart(localProg, remoteProg) {
+    const l = normalizeProgram(localProg);
+    const r = normalizeProgram(remoteProg);
+    const lTime = Date.parse(l.updatedAt || 0) || 0;
+    const rTime = Date.parse(r.updatedAt || 0) || 0;
+    const primary = rTime > lTime ? r : l;
+    const secondary = rTime > lTime ? l : r;
+
+    const mergedSubEmails = [...(primary.subEmails || [])];
+    (secondary.subEmails || []).forEach(se => {
+      if (!mergedSubEmails.some(x => x.email && se.email && x.email.toLowerCase() === se.email.toLowerCase())) {
+        mergedSubEmails.push(se);
+      }
+    });
+
+    const mergedExtraLinks = [...(primary.extraLinks || [])];
+    (secondary.extraLinks || []).forEach(lk => {
+      if (!mergedExtraLinks.some(x => x.url && lk.url && x.url === lk.url)) {
+        mergedExtraLinks.push(lk);
+      }
+    });
+
+    const mergedCustomFields = [...(primary.customFields || [])];
+    (secondary.customFields || []).forEach(cf => {
+      const idx = mergedCustomFields.findIndex(x => x.label && cf.label && x.label === cf.label);
+      if (idx === -1) {
+        mergedCustomFields.push(cf);
+      } else if (!mergedCustomFields[idx].value && cf.value) {
+        mergedCustomFields[idx].value = cf.value;
+      }
+    });
+
+    const mergedBackups = [0, 1, 2].map(i => primary.backups[i] || secondary.backups[i] || null);
+
+    return normalizeProgram({
+      ...secondary,
+      ...primary,
+      url: primary.url || secondary.url,
+      urlShortcut: primary.urlShortcut || secondary.urlShortcut,
+      repo_name: primary.repo_name || secondary.repo_name,
+      primary_email: primary.primary_email || secondary.primary_email,
+      email_password: primary.email_password || secondary.email_password,
+      subEmails: mergedSubEmails,
+      extraLinks: mergedExtraLinks,
+      notes: primary.notes || secondary.notes,
+      customFields: mergedCustomFields,
+      code: primary.code || secondary.code,
+      backups: mergedBackups,
+      info: {
+        appSpec: (primary.info && primary.info.appSpec) || (secondary.info && secondary.info.appSpec) || "",
+        hosting: (primary.info && primary.info.hosting) || (secondary.info && secondary.info.hosting) || "",
+        db: (primary.info && primary.info.db) || (secondary.info && secondary.info.db) || "",
+        integrations: (primary.info && primary.info.integrations) || (secondary.info && secondary.info.integrations) || "",
+        changelog: (primary.info && primary.info.changelog) || (secondary.info && secondary.info.changelog) || ""
+      },
+      infoShortcuts: {
+        appSpec: (primary.infoShortcuts && primary.infoShortcuts.appSpec) || (secondary.infoShortcuts && secondary.infoShortcuts.appSpec) || "",
+        hosting: (primary.infoShortcuts && primary.infoShortcuts.hosting) || (secondary.infoShortcuts && secondary.infoShortcuts.hosting) || "",
+        db: (primary.infoShortcuts && primary.infoShortcuts.db) || (secondary.infoShortcuts && secondary.infoShortcuts.db) || "",
+        integrations: (primary.infoShortcuts && primary.infoShortcuts.integrations) || (secondary.infoShortcuts && secondary.infoShortcuts.integrations) || "",
+        changelog: (primary.infoShortcuts && primary.infoShortcuts.changelog) || (secondary.infoShortcuts && secondary.infoShortcuts.changelog) || ""
+      },
+      manualFullDoc: primary.manualFullDoc || secondary.manualFullDoc || "",
+      updatedAt: new Date(Math.max(lTime, rTime, Date.now())).toISOString()
+    });
+  }
+
+  function mergeStandaloneEmailsSmart(localList, remoteList) {
+    const map = new Map();
+    const put = item => {
+      if (!item || !item.email) return;
+      const key = String(item.email).trim().toLowerCase() + "::" + String(item.id || "");
+      const prev = map.get(key);
+      if (!prev) {
+        map.set(key, { ...item });
+      } else {
+        const pTime = Date.parse(prev.updatedAt || 0) || 0;
+        const nTime = Date.parse(item.updatedAt || 0) || 0;
+        map.set(key, nTime >= pTime ? { ...prev, ...item } : { ...item, ...prev });
+      }
+    };
+    (localList || []).forEach(put);
+    (remoteList || []).forEach(put);
+    return Array.from(map.values());
+  }
+
   function ensureBuiltInPrograms() {
     const cleanSelfCode = getCleanSelfHtml();
     const existingKhazna = state.programs.find(p => p.id === "prog_alkazna_self" || p.app_name === "الخزنة");
     const selfInfo = {
-      appSpec: "الاسم والهدف: برنامج «الخزنة — الإدارة والتحكم» لإدارة البرامج والنسخ والمعلومات والملفات مع حفظ محلي ومزامنة سحابية وتوافق كامل مع أي برنامج قادم.\nالتقنيات: HTML/CSS/JS + GitHub Pages + Supabase.\nالأقسام والأزرار: البرامج والنسخ الأربع، نافذة فتح النسخة، الإيميل الأساسي والفرعي، الخانات المخصصة، تصدير الخزنة أو كل برنامج وحده.\nقواعد ممنوع كسرها: الحفاظ على مفتاح التخزين alkazna_unified_v3 ورابط ومفتاح الخزنة دون فقدان.",
+      appSpec: "الاسم والهدف: برنامج «الخزنة — الإدارة والتحكم» لإدارة البرامج والنسخ والمعلومات والملفات مع حفظ محلي ومزامنة سحابية وتوافق كامل مع أي برنامج قادم.\nالتقنيات: HTML/CSS/JS + GitHub Pages + Supabase.\nالأقسام والأزرار: البرامج والنسخ الأربع، نافذة فتح النسخة، الإيميل الأساسي والفرعي، الروابط الإضافية، الخانات المخصصة، قسم الإيميلات العامة، تصدير الخزنة أو كل برنامج وحده.\nقواعد ممنوع كسرها: الحفاظ على مفتاح التخزين alkazna_unified_v3 ورابط ومفتاح الخزنة دون فقدان.",
       hosting: `الخزنة الحالية: ${window.location.href}\nSupabase URL: ${state.sbUrl}`,
       db: `Supabase URL: ${state.sbUrl}\nTables: khazna_programs, vault_sync_snapshots`,
       integrations: `القفل المحلي: ${state.pin ? "مفعّل" : "غير مفعّل"}`,
-      changelog: `تحديث شامل: إصلاح فتح ملف برنامج الخزنة، قائمة ثلاث خطوط في الزاوية، شريط حالة موحد بصف واحد، وحذف الاختصارات الزائدة.`
+      changelog: `تحديث شامل: إضافة قسم الإيميلات العامة المستقلة عن البرامج مع الحفاظ على المزامنة والدمج الذكي.`
     };
 
     if (!existingKhazna) {
@@ -1328,6 +1924,7 @@ SQL Schema &amp; RLS: "></textarea>
         primary_email: "",
         email_password: "",
         subEmails: [],
+        extraLinks: window.location.href.startsWith("http") ? [{ id: "lk_khazna_live", label: "رابط الخزنة المباشر", url: window.location.href }] : [],
         notes: "تتزامن الخزنة كأي برنامج لحفظ معلوماتها ونسخها مستقبلاً",
         customFields: [
           { id: "cf_khazna_url", label: "Supabase URL (الخزنة)", shortcut: "رابط سحابة الخزنة", value: state.sbUrl },
@@ -1354,6 +1951,7 @@ SQL Schema &amp; RLS: "></textarea>
       selfProg.fullInfoDoc = buildFullInfoWithCodeDocument(selfProg);
       state.programs.unshift(selfProg);
     } else {
+      existingKhazna.id = "prog_alkazna_self";
       existingKhazna.code = cleanSelfCode;
       existingKhazna.codeFileTitle = `${existingKhazna.app_name} - الكود`;
       existingKhazna.infoFileTitle = `${existingKhazna.app_name} - المعلومات مع الكود`;
@@ -1364,7 +1962,15 @@ SQL Schema &amp; RLS: "></textarea>
       existingKhazna.fullInfoDoc = buildFullInfoWithCodeDocument(existingKhazna);
     }
 
-    const existingSouq = state.programs.find(p => p.id === "prog_souq_syria" || p.app_name === "سوق سوريا");
+    const existingSouq = state.programs.find(p => p.id === "prog_souq_syria" || (p.app_name && p.app_name.includes("سوق سوريا")));
+    const souqDefaultInfo = {
+      appSpec: "الاسم والهدف: سوق سوريا — منصة إعلانات مبوبة وتجارية مع دعم الصور والفيديو والخرائط وواتساب.\nالتقنيات: Single-file HTML/JS + Neocities / GitHub Pages / Netlify + Supabase.\nقواعد ممنوع كسرها: بقاء الإعلانات في طابور الموافقة اليدوية قبل النشر العام.",
+      hosting: "Neocities: https://ahmadalshlabi.neocities.org",
+      db: "Supabase Project URL: https://upmlsnxwbaqojpjpluor.supabase.co\nanon public key: ",
+      integrations: "واتساب + شام كاش + عملة USD / SYP",
+      changelog: "حفظ ومزامنة بيانات وروابط وإيميلات سوق سوريا داخل الخزنة."
+    };
+
     if (!existingSouq) {
       const souqProg = normalizeProgram({
         id: "prog_souq_syria",
@@ -1375,6 +1981,10 @@ SQL Schema &amp; RLS: "></textarea>
         primary_email: "",
         email_password: "",
         subEmails: [],
+        extraLinks: [
+          { id: "lk_souq_neo", label: "موقع سوق سوريا (Neocities)", url: "https://ahmadalshlabi.neocities.org" },
+          { id: "lk_souq_sb", label: "قاعدة بيانات سوق سوريا (Supabase)", url: "https://upmlsnxwbaqojpjpluor.supabase.co" }
+        ],
         notes: "موافقة يدوية للإعلانات، دعم الليرة والدولار وشام كاش، فلترة المحافظات",
         customFields: [
           { id: "cf_souq_sb_url", label: "Supabase Project URL (سوق سوريا)", shortcut: "رابط سحابة سوق سوريا", value: "https://upmlsnxwbaqojpjpluor.supabase.co" },
@@ -1384,13 +1994,7 @@ SQL Schema &amp; RLS: "></textarea>
         mainStatus: "active",
         code: "",
         backups: [null, null, null],
-        info: {
-          appSpec: "الاسم والهدف: سوق سوريا — منصة إعلانات مبوبة وتجارية مع دعم الصور والفيديو والخرائط وواتساب.\nالتقنيات: Single-file HTML/JS + Neocities / GitHub Pages / Netlify + Supabase.\nقواعد ممنوع كسرها: بقاء الإعلانات في طابور الموافقة اليدوية قبل النشر العام.",
-          hosting: "Neocities: https://ahmadalshlabi.neocities.org",
-          db: "Supabase Project URL: https://upmlsnxwbaqojpjpluor.supabase.co\nanon public key: (أدخل المفتاح هنا أو في الخانات المخصصة)",
-          integrations: "واتساب + شام كاش + عملة USD / SYP",
-          changelog: "حفظ بيانات سوق سوريا وربطه مع الخزنة."
-        },
+        info: souqDefaultInfo,
         infoShortcuts: {
           appSpec: "تعريف وقواعد سوق سوريا",
           hosting: "روابط استضافة سوق سوريا",
@@ -1402,56 +2006,117 @@ SQL Schema &amp; RLS: "></textarea>
       });
       souqProg.fullInfoDoc = buildFullInfoWithCodeDocument(souqProg);
       state.programs.push(souqProg);
+    } else {
+      existingSouq.id = "prog_souq_syria";
+      if (!existingSouq.url) existingSouq.url = "https://ahmadalshlabi.neocities.org";
+      if (!existingSouq.repo_name) existingSouq.repo_name = "سوق سوريا (Neocities / GitHub / Netlify)";
+      existingSouq.info = {
+        appSpec: (existingSouq.info && existingSouq.info.appSpec) || souqDefaultInfo.appSpec,
+        hosting: (existingSouq.info && existingSouq.info.hosting) || souqDefaultInfo.hosting,
+        db: (existingSouq.info && existingSouq.info.db) || souqDefaultInfo.db,
+        integrations: (existingSouq.info && existingSouq.info.integrations) || souqDefaultInfo.integrations,
+        changelog: (existingSouq.info && existingSouq.info.changelog) || souqDefaultInfo.changelog
+      };
+      if (!Array.isArray(existingSouq.extraLinks) || existingSouq.extraLinks.length === 0) {
+        existingSouq.extraLinks = [
+          { id: "lk_souq_neo", label: "موقع سوق سوريا (Neocities)", url: "https://ahmadalshlabi.neocities.org" },
+          { id: "lk_souq_sb", label: "قاعدة بيانات سوق سوريا (Supabase)", url: "https://upmlsnxwbaqojpjpluor.supabase.co" }
+        ];
+      }
+      if (!Array.isArray(existingSouq.customFields) || existingSouq.customFields.length === 0) {
+        existingSouq.customFields = [
+          { id: "cf_souq_sb_url", label: "Supabase Project URL (سوق سوريا)", shortcut: "رابط سحابة سوق سوريا", value: "https://upmlsnxwbaqojpjpluor.supabase.co" },
+          { id: "cf_souq_sb_anon", label: "Supabase anon public key (سوق سوريا)", shortcut: "مفتاح سحابة سوق سوريا", value: "" }
+        ];
+      }
+      refreshProgramAutoInfos(existingSouq);
+      existingSouq.fullInfoDoc = buildFullInfoWithCodeDocument(existingSouq);
     }
   }
 
-  function syncProjectEmailsIntoAccounts() {
+  function syncProjectEmailsAndLinks() {
+    const rebuiltAccounts = [];
+    const rebuiltLinks = [];
+
     state.programs.forEach(p => {
       const email = (p.primary_email || "").trim();
       const pass = (p.email_password || "").trim();
       if (email) {
-        const syncKey = `prog_email_main_${p.id}`;
-        const label = `${p.app_name} — إيميل أساسي`;
-        const existingIdx = state.accounts.findIndex(a => a.syncKey === syncKey || a.syncKey === `prog_email_${p.id}`);
-        if (existingIdx !== -1) {
-          state.accounts[existingIdx].email = email;
-          if (pass) state.accounts[existingIdx].pass = pass;
-          state.accounts[existingIdx].service = label;
-          state.accounts[existingIdx].syncKey = syncKey;
-        } else {
-          state.accounts.unshift({
-            id: "acc_main_" + p.id,
-            syncKey,
-            email,
-            pass,
-            service: label
-          });
-        }
+        rebuiltAccounts.push({
+          id: "acc_main_" + p.id,
+          progId: p.id,
+          progName: p.app_name,
+          type: "primary",
+          email,
+          pass,
+          service: `${p.app_name} — إيميل أساسي`
+        });
       }
 
-      const subs = Array.isArray(p.subEmails) ? p.subEmails : [];
-      subs.forEach((se, idx) => {
+      (p.subEmails || []).forEach((se, idx) => {
         const sEmail = (se.email || "").trim();
-        const sPass = (se.pass || "").trim();
         if (!sEmail) return;
-        const subSyncKey = `prog_email_sub_${p.id}_${se.id || idx}`;
-        const subService = `${p.app_name} — فرعي (${se.label || (idx + 1)})`;
-        const existingSubIdx = state.accounts.findIndex(a => a.syncKey === subSyncKey);
-        if (existingSubIdx !== -1) {
-          state.accounts[existingSubIdx].email = sEmail;
-          if (sPass) state.accounts[existingSubIdx].pass = sPass;
-          state.accounts[existingSubIdx].service = subService;
-        } else {
-          state.accounts.unshift({
-            id: "acc_sub_" + p.id + "_" + (se.id || idx),
-            syncKey: subSyncKey,
-            email: sEmail,
-            pass: sPass,
-            service: subService
+        rebuiltAccounts.push({
+          id: "acc_sub_" + p.id + "_" + (se.id || idx),
+          progId: p.id,
+          progName: p.app_name,
+          type: "sub",
+          email: sEmail,
+          pass: (se.pass || "").trim(),
+          service: `${p.app_name} — فرعي (${se.label || (idx + 1)})`
+        });
+      });
+
+      if (p.url) {
+        rebuiltLinks.push({
+          id: "lnk_main_" + p.id,
+          progId: p.id,
+          progName: p.app_name,
+          title: p.urlShortcut || `${p.app_name} — الرابط الأساسي`,
+          url: p.url
+        });
+      }
+
+      (p.extraLinks || []).forEach((lk, idx) => {
+        if (!lk.url) return;
+        rebuiltLinks.push({
+          id: "lnk_extra_" + p.id + "_" + (lk.id || idx),
+          progId: p.id,
+          progName: p.app_name,
+          title: `${p.app_name} — ${lk.label || ("رابط " + (idx + 1))}`,
+          url: lk.url
+        });
+      });
+
+      (p.customFields || []).forEach((cf, idx) => {
+        const val = (cf.value || "").trim();
+        if (val.startsWith("http://") || val.startsWith("https://")) {
+          rebuiltLinks.push({
+            id: "lnk_cf_" + p.id + "_" + (cf.id || idx),
+            progId: p.id,
+            progName: p.app_name,
+            title: `${p.app_name} — ${cf.label || "رابط مخصص"}`,
+            url: cleanUrl(val)
           });
         }
       });
     });
+
+    (state.standaloneEmails || []).forEach((se, idx) => {
+      if (!se.email) return;
+      rebuiltAccounts.push({
+        id: "acc_standalone_" + (se.id || idx),
+        progId: null,
+        progName: "إيميلات عامة",
+        type: "standalone",
+        email: se.email,
+        pass: se.pass || "",
+        service: `إيميل عام — ${se.label || ("إيميل " + (idx + 1))}`
+      });
+    });
+
+    state.accounts = rebuiltAccounts;
+    state.links = rebuiltLinks;
   }
 
   function loadState() {
@@ -1465,15 +2130,17 @@ SQL Schema &amp; RLS: "></textarea>
     state.sbUrl = cleanUrl(state.sbUrl) || "https://bdoollwkmrodooolgptr.supabase.co";
     state.sbKey = cleanKey(state.sbKey);
     state.programs = Array.isArray(state.programs) ? state.programs.map(normalizeProgram) : [];
+    state.standaloneEmails = Array.isArray(state.standaloneEmails) ? state.standaloneEmails : [];
     state.accounts = Array.isArray(state.accounts) ? state.accounts : [];
     state.links = Array.isArray(state.links) ? state.links : [];
     ensureBuiltInPrograms();
-    syncProjectEmailsIntoAccounts();
+    syncProjectEmailsAndLinks();
 
     document.getElementById("sbUrl").value = state.sbUrl;
     document.getElementById("sbKey").value = state.sbKey;
     document.getElementById("vaultPin").value = state.pin || "";
     renderFormSubEmails();
+    renderFormExtraLinks();
     renderFormCustomFields();
     updateBadges();
     renderAll();
@@ -1481,7 +2148,7 @@ SQL Schema &amp; RLS: "></textarea>
 
   function saveState() {
     ensureBuiltInPrograms();
-    syncProjectEmailsIntoAccounts();
+    syncProjectEmailsAndLinks();
     state.programs.forEach(p => {
       refreshProgramAutoInfos(p);
       p.fullInfoDoc = buildFullInfoWithCodeDocument(p);
@@ -1612,7 +2279,7 @@ SQL Schema &amp; RLS: "></textarea>
     p.updatedAt = new Date().toISOString();
     openInlineEdits[`${progId}_se_${se.id}`] = false;
     saveState();
-    showAlert("تم حفظ الإيميل الفرعي بنجاح.", true);
+    showAlert("تم حفظ الإيميل الفرعي وكلمة سره بنجاح.", true);
   }
 
   function deleteProgramSubEmailInline(progId, seIdx) {
@@ -1622,6 +2289,39 @@ SQL Schema &amp; RLS: "></textarea>
     p.updatedAt = new Date().toISOString();
     saveState();
     showAlert("تم حذف الإيميل الفرعي.", true);
+  }
+
+  function addProgramExtraLinkInline(progId) {
+    const p = state.programs.find(x => x.id === progId);
+    if (!p) return;
+    p.extraLinks = Array.isArray(p.extraLinks) ? p.extraLinks : [];
+    const newId = "lk_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+    p.extraLinks.push({ id: newId, label: "رابط جديد", url: "" });
+    p.updatedAt = new Date().toISOString();
+    openInlineEdits[`${progId}_lk_${newId}`] = true;
+    saveState();
+    showAlert("تمت إضافة خانة رابط جديدة — أدخل اسم الرابط وعنوانه واضغط حفظ.", true);
+  }
+
+  function saveProgramExtraLinkInline(progId, lkIdx) {
+    const p = state.programs.find(x => x.id === progId);
+    if (!p || !p.extraLinks || !p.extraLinks[lkIdx]) return;
+    const lk = p.extraLinks[lkIdx];
+    lk.label = ((document.getElementById(`lklbl_${progId}_${lkIdx}`) || {}).value || "").trim() || "رابط";
+    lk.url = cleanUrl(((document.getElementById(`lkurl_${progId}_${lkIdx}`) || {}).value || ""));
+    p.updatedAt = new Date().toISOString();
+    openInlineEdits[`${progId}_lk_${lk.id}`] = false;
+    saveState();
+    showAlert("تم حفظ الرابط الإضافي بنجاح.", true);
+  }
+
+  function deleteProgramExtraLinkInline(progId, lkIdx) {
+    const p = state.programs.find(x => x.id === progId);
+    if (!p || !p.extraLinks) return;
+    p.extraLinks.splice(lkIdx, 1);
+    p.updatedAt = new Date().toISOString();
+    saveState();
+    showAlert("تم حذف الرابط الإضافي.", true);
   }
 
   function addProgramCustomFieldInline(progId) {
@@ -1969,7 +2669,9 @@ SQL Schema &amp; RLS: "></textarea>
     document.getElementById("progIsSandbox").checked = false;
     formCustomFields = [];
     formSubEmails = [];
+    formExtraLinks = [];
     renderFormSubEmails();
+    renderFormExtraLinks();
     renderFormCustomFields();
   }
 
@@ -2038,7 +2740,7 @@ SQL Schema &amp; RLS: "></textarea>
     if (autoSync && cleanUrl(state.sbUrl) && cleanKey(state.sbKey)) {
       await syncAllToCloud();
     } else {
-      showAlert(`تم حفظ ومزامنة البرنامج (${name}) محلياً وإدراج إيميلاته واختصاراته.`, true);
+      showAlert(`تم حفظ البرنامج (${name}) وإدراج إيميلاته وروابطه وكلمات سره محلياً.`, true);
     }
     openDrawers[savedProgId] = true;
     renderAll();
@@ -2056,6 +2758,9 @@ SQL Schema &amp; RLS: "></textarea>
     document.getElementById("progEmailPass").value = p.email_password || "";
     formSubEmails = Array.isArray(p.subEmails) ? p.subEmails.map(se => ({ ...se })) : [];
     renderFormSubEmails();
+
+    formExtraLinks = Array.isArray(p.extraLinks) ? p.extraLinks.map(lk => ({ ...lk })) : [];
+    renderFormExtraLinks();
 
     document.getElementById("progNotes").value = p.notes || "";
     formCustomFields = Array.isArray(p.customFields) ? p.customFields.map(cf => ({ ...cf })) : [];
@@ -2297,7 +3002,7 @@ SQL Schema &amp; RLS: "></textarea>
         const norm = normalizeProgram(rawProg);
         const existingIdx = state.programs.findIndex(x => x.id === norm.id);
         if (existingIdx !== -1) {
-          state.programs[existingIdx] = norm;
+          state.programs[existingIdx] = mergeProgramsSmart(state.programs[existingIdx], norm);
         } else {
           state.programs.unshift(norm);
         }
@@ -2340,14 +3045,23 @@ SQL Schema &amp; RLS: "></textarea>
           showAlert("ملف النسخة الاحتياطية غير صالح.");
           return;
         }
-        state.programs = parsed.programs.map(normalizeProgram);
-        if (Array.isArray(parsed.accounts)) state.accounts = parsed.accounts;
-        if (Array.isArray(parsed.links)) state.links = parsed.links;
+        parsed.programs.forEach(rp => {
+          const norm = normalizeProgram(rp);
+          const idx = state.programs.findIndex(x => x.id === norm.id || x.app_name === norm.app_name);
+          if (idx !== -1) {
+            state.programs[idx] = mergeProgramsSmart(state.programs[idx], norm);
+          } else {
+            state.programs.push(norm);
+          }
+        });
+        if (Array.isArray(parsed.standaloneEmails)) {
+          state.standaloneEmails = mergeStandaloneEmailsSmart(state.standaloneEmails, parsed.standaloneEmails);
+        }
         if (parsed.sbUrl) state.sbUrl = cleanUrl(parsed.sbUrl);
         if (parsed.sbKey) state.sbKey = cleanKey(parsed.sbKey);
         if (parsed.pin !== undefined) state.pin = parsed.pin;
         saveState();
-        showAlert(`تمت استعادة نسخة الخزنة الكاملة (${state.programs.length} برامج) بنجاح!`, true);
+        showAlert(`تمت استعادة ودمج نسخة الخزنة الكاملة (${state.programs.length} برامج) بنجاح!`, true);
       } catch (err) {
         showAlert(`تعذر استيراد ملف JSON: ${err.message}`);
       }
@@ -2365,7 +3079,7 @@ SQL Schema &amp; RLS: "></textarea>
     }
 
     ensureBuiltInPrograms();
-    syncProjectEmailsIntoAccounts();
+    syncProjectEmailsAndLinks();
     state.programs.forEach(p => {
       refreshProgramAutoInfos(p);
       p.fullInfoDoc = buildFullInfoWithCodeDocument(p);
@@ -2388,6 +3102,7 @@ SQL Schema &amp; RLS: "></textarea>
           urlShortcut: p.urlShortcut || "",
           email_password: p.email_password || "",
           subEmails: p.subEmails || [],
+          extraLinks: p.extraLinks || [],
           customFields: p.customFields || [],
           sandbox: !!p.sandbox,
           mainStatus: p.mainStatus || "active",
@@ -2410,9 +3125,10 @@ SQL Schema &amp; RLS: "></textarea>
         app_name: "Alkazna Master Backup",
         repo_name: "unified",
         primary_email: "",
-        notes: "Full state snapshot",
+        notes: "Full state snapshot with programs, standalone emails, accounts, and links",
         settings_json: {
           programs: state.programs,
+          standaloneEmails: state.standaloneEmails || [],
           accounts: state.accounts,
           links: state.links
         },
@@ -2438,6 +3154,7 @@ SQL Schema &amp; RLS: "></textarea>
           primary_email: p.primary_email || "",
           email_password: p.email_password || "",
           subEmails: p.subEmails || [],
+          extraLinks: p.extraLinks || [],
           customFields: p.customFields || [],
           mainStatus: p.mainStatus || "active",
           backups: p.backups || [null, null, null],
@@ -2460,7 +3177,7 @@ SQL Schema &amp; RLS: "></textarea>
 
       badge.textContent = "تمت المزامنة ✓";
       badge.className = "chip-item green";
-      showAlert("تمت مزامنة جميع البرامج (الحالية وأي برنامج قادم) والإيميلات والاختصارات مع Supabase بنجاح!", true);
+      showAlert(`تمت مزامنة جميع البرامج (${state.programs.length}) والإيميلات العامة (${(state.standaloneEmails || []).length}) في Supabase بنجاح!`, true);
     } catch (err) {
       badge.textContent = "فشلت المزامنة";
       badge.className = "chip-item amber";
@@ -2493,43 +3210,64 @@ SQL Schema &amp; RLS: "></textarea>
         return;
       }
 
+      const incomingPrograms = [];
       const master = data.find(r => r.id === "alkazna_master_vault");
       if (master && master.settings_json) {
-        if (Array.isArray(master.settings_json.programs)) state.programs = master.settings_json.programs.map(normalizeProgram);
-        if (Array.isArray(master.settings_json.accounts)) state.accounts = master.settings_json.accounts;
-        if (Array.isArray(master.settings_json.links)) state.links = master.settings_json.links;
-      } else {
-        state.programs = data
-          .filter(r => r.id !== "alkazna_master_vault")
-          .map(r => normalizeProgram({
-            id: r.id,
-            app_name: r.app_name || "برنامج بدون اسم",
-            url: (r.settings_json && r.settings_json.url) || "",
-            urlShortcut: (r.settings_json && r.settings_json.urlShortcut) || "",
-            repo_name: r.repo_name || "",
-            primary_email: r.primary_email || "",
-            email_password: (r.settings_json && r.settings_json.email_password) || "",
-            subEmails: (r.settings_json && r.settings_json.subEmails) || [],
-            notes: r.notes || "",
-            customFields: (r.settings_json && r.settings_json.customFields) || [],
-            sandbox: !!(r.settings_json && r.settings_json.sandbox),
-            mainStatus: (r.settings_json && r.settings_json.mainStatus) || "active",
-            mainLabel: (r.settings_json && r.settings_json.mainLabel) || "النسخة الأساسية",
-            mainInfo: (r.settings_json && r.settings_json.mainInfo) || "",
-            code: (r.settings_json && r.settings_json.code) || "",
-            backups: (r.settings_json && r.settings_json.backups) || [null, null, null],
-            info: (r.settings_json && r.settings_json.info) || {},
-            infoShortcuts: (r.settings_json && r.settings_json.infoShortcuts) || {},
-            manualFullDoc: (r.settings_json && r.settings_json.manualFullDoc) || "",
-            fullInfoDoc: (r.settings_json && r.settings_json.fullInfoDoc) || "",
-            updatedAt: r.updated_at || new Date().toISOString()
-          }));
+        if (Array.isArray(master.settings_json.programs)) {
+          master.settings_json.programs.forEach(mp => incomingPrograms.push(normalizeProgram(mp)));
+        }
+        if (Array.isArray(master.settings_json.standaloneEmails)) {
+          state.standaloneEmails = mergeStandaloneEmailsSmart(state.standaloneEmails, master.settings_json.standaloneEmails);
+        }
       }
 
+      data.filter(r => r.id !== "alkazna_master_vault").forEach(r => {
+        const sj = r.settings_json || {};
+        const rowProg = normalizeProgram({
+          id: r.id,
+          app_name: r.app_name || "برنامج بدون اسم",
+          url: sj.url || "",
+          urlShortcut: sj.urlShortcut || "",
+          repo_name: r.repo_name || "",
+          primary_email: r.primary_email || "",
+          email_password: sj.email_password || "",
+          subEmails: sj.subEmails || [],
+          extraLinks: sj.extraLinks || [],
+          notes: r.notes || "",
+          customFields: sj.customFields || [],
+          sandbox: !!sj.sandbox,
+          mainStatus: sj.mainStatus || "active",
+          mainLabel: sj.mainLabel || "النسخة الأساسية",
+          mainInfo: sj.mainInfo || "",
+          code: sj.code || "",
+          backups: sj.backups || [null, null, null],
+          info: sj.info || {},
+          infoShortcuts: sj.infoShortcuts || {},
+          manualFullDoc: sj.manualFullDoc || "",
+          fullInfoDoc: sj.fullInfoDoc || "",
+          updatedAt: r.updated_at || new Date().toISOString()
+        });
+        const existingIdx = incomingPrograms.findIndex(x => x.id === rowProg.id || x.app_name === rowProg.app_name);
+        if (existingIdx !== -1) {
+          incomingPrograms[existingIdx] = mergeProgramsSmart(incomingPrograms[existingIdx], rowProg);
+        } else {
+          incomingPrograms.push(rowProg);
+        }
+      });
+
+      incomingPrograms.forEach(remProg => {
+        const localIdx = state.programs.findIndex(lp => lp.id === remProg.id || lp.app_name === remProg.app_name);
+        if (localIdx !== -1) {
+          state.programs[localIdx] = mergeProgramsSmart(state.programs[localIdx], remProg);
+        } else {
+          state.programs.push(remProg);
+        }
+      });
+
       saveState();
-      badge.textContent = "تم الجلب ✓";
+      badge.textContent = "تم الجلب والدمج ✓";
       badge.className = "chip-item green";
-      showAlert(`تم جلب (${state.programs.length}) برنامج/ملف من قاعدة بيانات Supabase بنجاح!`, true);
+      showAlert(`تم جلب ودمج (${state.programs.length}) برنامج والإيميلات العامة (${(state.standaloneEmails || []).length}) من السحابة بنجاح!`, true);
     } catch (err) {
       badge.textContent = "تعذر الجلب";
       badge.className = "chip-item amber";
@@ -2555,9 +3293,12 @@ SQL Schema &amp; RLS: "></textarea>
         const info = p.info || {};
         const sc = p.infoShortcuts || {};
         const subEmails = Array.isArray(p.subEmails) ? p.subEmails : [];
+        const extraLinks = Array.isArray(p.extraLinks) ? p.extraLinks : [];
         const customList = Array.isArray(p.customFields) ? p.customFields : [];
         const fullDoc = sanitizeDisplayText(p.manualFullDoc || p.fullInfoDoc || buildFullInfoWithCodeDocument(p));
         const displayCode = p.id === "prog_alkazna_self" ? getCleanSelfHtml(p.code || "") : sanitizeDisplayText(p.code || "");
+        const recordsInfo = getProgramAllRecords(p);
+        const isRecordsOpen = !!openProgramRecords[p.id];
 
         const quickItems = [
           { key: "url", label: "الرابط الأساسي", shortcut: p.urlShortcut || "", hasShortcut: true, val: p.url || "", multiline: false, ltr: true },
@@ -2642,6 +3383,18 @@ SQL Schema &amp; RLS: "></textarea>
                 }).join("")}
               </div>
 
+              <!-- بطاقة جلب كل المعلومات السرية وغير السرية لهذا البرنامج -->
+              <div class="sub-box">
+                <div class="sub-title">
+                  <span>🔐 كل المعلومات السرية وغير السرية (${recordsInfo.secret.length} سري / ${recordsInfo.nonSecret.length} عام)</span>
+                  <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                    <button type="button" class="btn-sm btn-sky" onclick="toggleProgramRecordsView('${escapeJsSingle(p.id)}')">${isRecordsOpen ? "إخفاء التقرير ▲" : "عرض الكل ▼"}</button>
+                    <button type="button" class="btn-sm btn-green" onclick="copyProgramAllRecords('${escapeJsSingle(p.id)}')">نسخ الكل</button>
+                  </div>
+                </div>
+                <div class="records-dump ${isRecordsOpen ? "open" : ""}">${linkifyText(recordsInfo.allText)}</div>
+              </div>
+
               <div class="sub-box">
                 <div class="sub-title">
                   <span>📧 الإيميل الأساسي والإيميلات الفرعية وكلمات السر (${escHtml(p.app_name)})</span>
@@ -2695,6 +3448,39 @@ SQL Schema &amp; RLS: "></textarea>
                         <label>كلمة السر</label>
                         <input type="text" id="sepass_${escHtml(p.id)}_${seIdx}" class="ltr" value="${escHtml(se.pass || "")}">
                         <button type="button" class="btn-sm btn-green" style="margin-top:6px;" onclick="saveProgramSubEmailInline('${escapeJsSingle(p.id)}', ${seIdx})">💾 حفظ الإيميل الفرعي</button>
+                      </div>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+
+              <div class="sub-box">
+                <div class="sub-title">
+                  <span>🔗 روابط البرنامج الإضافية (${extraLinks.length})</span>
+                  <button type="button" class="btn-sm btn-sky" onclick="addProgramExtraLinkInline('${escapeJsSingle(p.id)}')">+ إضافة رابط</button>
+                </div>
+                ${extraLinks.length === 0 ? `<div style="font-size:0.78rem;color:var(--muted);">لا توجد روابط إضافية مضافة لهذا البرنامج.</div>` : extraLinks.map((lk, lkIdx) => {
+                  const lkEditKey = `${p.id}_lk_${lk.id}`;
+                  return `
+                    <div class="quick-item">
+                      <div class="quick-item-top">
+                        <div>
+                          <strong style="font-size:0.8rem;">${escHtml(lk.label || ("رابط " + (lkIdx + 1)))}:</strong>
+                          <div class="quick-val ltr">${linkifyText(lk.url || "")}</div>
+                        </div>
+                        <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                          ${lk.url && isSafeHttpUrl(lk.url) ? `<a class="btn btn-sm btn-sky" href="${escHtml(lk.url)}" target="_blank" rel="noopener noreferrer">دخول</a>` : ""}
+                          <button type="button" class="btn-sm" onclick="copyTextNow('${escapeJsSingle(lk.url || "")}', 'تم نسخ الرابط')">نسخ</button>
+                          <button type="button" class="btn-sm btn-sky" onclick="toggleInlineEdit('${escapeJsSingle(lkEditKey)}')">تعديل</button>
+                          <button type="button" class="btn-sm btn-danger" onclick="deleteProgramExtraLinkInline('${escapeJsSingle(p.id)}', ${lkIdx})">حذف</button>
+                        </div>
+                      </div>
+                      <div id="iedit_${escHtml(lkEditKey)}" class="inline-edit-box ${openInlineEdits[lkEditKey] ? "open" : ""}">
+                        <label>اسم / وصف الرابط</label>
+                        <input type="text" id="lklbl_${escHtml(p.id)}_${lkIdx}" value="${escHtml(lk.label || "")}">
+                        <label>الرابط (URL)</label>
+                        <input type="url" id="lkurl_${escHtml(p.id)}_${lkIdx}" class="ltr" value="${escHtml(lk.url || "")}">
+                        <button type="button" class="btn-sm btn-green" style="margin-top:6px;" onclick="saveProgramExtraLinkInline('${escapeJsSingle(p.id)}', ${lkIdx})">💾 حفظ الرابط</button>
                       </div>
                     </div>
                   `;
@@ -2820,6 +3606,8 @@ SQL Schema &amp; RLS: "></textarea>
         `;
       }).join("");
     }
+
+    renderStandaloneEmails();
   }
 
   function openSupabaseDashboard() {
