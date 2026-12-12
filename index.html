@@ -2,1379 +2,889 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#070e1a" />
-  <title>الخزنة — الإدارة والتحكم والمزامنة السحابية</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>الخزنة — الإدارة والتحكم</title>
   <style>
     :root {
-      --bg: #070e1a;
-      --card: #111c30;
-      --card-2: #0a1220;
-      --text: #f8fafc;
+      --bg: #0b1220;
+      --card: #121c2e;
+      --card-2: #18253c;
+      --border: #263654;
+      --text: #f1f5f9;
       --muted: #94a3b8;
-      --accent: #38bdf8;
-      --border: #253654;
-      --ok: #22c55e;
-      --warn: #eab308;
+      --primary: #38bdf8;
+      --success: #22c55e;
+      --warning: #f59e0b;
       --danger: #ef4444;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px 12px 104px; line-height: 1.55; }
-    .wrap { max-width: 1140px; margin: 0 auto; }
-    .topbar {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px 15px; margin-bottom: 12px;
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding: 12px 12px 92px;
+      line-height: 1.5;
     }
-    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 15px; flex-wrap: wrap; }
-    .badge { font-size: 11px; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); background: var(--card-2); }
-    .badge.ok { color: #86efac; border-color: rgba(34,197,94,0.45); }
-    .badge.demo { color: #fde047; border-color: rgba(234,179,8,0.45); }
-    .badge.cloud { color: #7dd3fc; border-color: rgba(56,189,248,0.45); }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
-    .section-head {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%;
-      background: var(--card-2); border: 1px solid var(--border); border-radius: 11px;
-      padding: 12px 14px; color: var(--text); cursor: pointer; text-align: right; font-weight: 800; font-size: 14px;
+    .container { max-width: 780px; margin: 0 auto; }
+    .alert {
+      display: none;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid var(--danger);
+      color: #fecaca;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
     }
-    .section-body { margin-top: 12px; }
-    .hidden { display: none !important; }
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border);
-      font-weight: 700; font-size: 12px; cursor: pointer; background: var(--card-2); color: var(--text); min-height: 36px; text-decoration: none;
+    .alert.ok {
+      background: rgba(34, 197, 94, 0.14);
+      border-color: var(--success);
+      color: #bbf7d0;
     }
-    .btn:hover { opacity: 0.92; }
-    .btn-primary { background: var(--accent); color: #041b2b; border-color: transparent; }
-    .btn-success { background: var(--ok); color: #052510; border-color: transparent; }
-    .btn-warn { background: var(--warn); color: #241900; border-color: transparent; }
-    .btn-soft-danger { background: rgba(239,68,68,0.18); color: #fca5a5; border-color: rgba(239,68,68,0.45); }
-    .btn-big-plus {
-      width: 100%; margin-top: 10px; min-height: 48px; font-size: 18px; font-weight: 900;
-      border-radius: 12px; border: 1px dashed rgba(56,189,248,0.7);
-      background: rgba(56,189,248,0.12); color: #7dd3fc; cursor: pointer;
+    .alert-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-weight: 700;
     }
-    .btn-big-plus:hover { background: rgba(56,189,248,0.2); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .title { font-size: 1.15rem; font-weight: 800; margin: 0; }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .badge {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--muted);
+    }
+    .badge.green { border-color: rgba(34,197,94,.5); color: #86efac; background: rgba(34,197,94,.12); }
+    .badge.amber { border-color: rgba(245,158,11,.5); color: #fde68a; background: rgba(245,158,11,.12); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    @media (max-width: 480px) { .grid-2 { grid-template-columns: 1fr; } }
+    button, .btn {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text);
+      background: var(--card-2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+    button:active { transform: scale(0.99); }
+    .btn-sky { background: #0ea5e9; border-color: #38bdf8; color: #04131f; }
+    .btn-green { background: #16a34a; border-color: #22c55e; color: #04180b; }
+    .btn-amber { background: #f59e0b; border-color: #fbbf24; color: #1f1300; }
+    .btn-danger { background: rgba(239,68,68,.18); border-color: var(--danger); color: #fecaca; }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; border-radius: 10px; }
+    label { display: block; font-size: 0.84rem; color: var(--muted); margin: 10px 0 4px; font-weight: 600; }
     input, textarea, select {
-      width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
-      background: var(--card-2); color: var(--text); font-size: 12.5px;
+      width: 100%;
+      background: #09101d;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      outline: none;
     }
-    textarea { min-height: 68px; resize: vertical; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 10px; }
-    .lbl { display: block; font-size: 11.5px; font-weight: 700; color: #cbd5e1; margin-bottom: 3px; }
-    .muted { color: var(--muted); font-size: 12px; }
-    .item-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-top: 12px; }
-    .item-box.is-demo { border-color: rgba(234,179,8,0.55); }
-    .sub-panel { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-top: 10px; }
-    .unified-bundle-box {
-      background: #081224; border: 1px solid rgba(56,189,248,0.45);
-      border-radius: 12px; padding: 12px; margin-top: 10px;
+    input:focus, textarea:focus { border-color: var(--primary); }
+    textarea { min-height: 110px; resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.82rem; }
+    .ltr { direction: ltr; text-align: left; }
+    .section { display: none; }
+    .section.active { display: block; }
+    .prog-item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-top: 10px;
     }
-    .three-versions-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin-top: 10px; }
-    .version-card { background: #070e1a; border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
-    .version-card.first-live { border-color: rgba(56,189,248,0.65); margin-top: 10px; }
-    .version-card.adopted-slot { border-color: var(--ok); box-shadow: 0 0 0 1px rgba(34,197,94,0.35); }
-    .row-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
-    .check-inline { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #cbd5e1; cursor: pointer; }
-    .check-inline input { width: auto; min-height: auto; }
-    .alert-box {
-      background: rgba(239,68,68,0.18); border: 1px solid rgba(239,68,68,0.65);
-      border-radius: 12px; padding: 10px 12px; margin-bottom: 12px;
+    .prog-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
+    .slots {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .slot-box {
+      background: #0b1322;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      font-size: 0.78rem;
+    }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(11, 18, 32, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      padding: 8px 10px;
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      z-index: 50;
+    }
+    .nav-btn.active { border-color: var(--primary); background: rgba(56, 189, 248, 0.16); color: #bae6fd; }
     .lock-screen {
-      position: fixed; inset: 0; background: rgba(7, 14, 26, 0.98);
-      z-index: 1200; display: flex; align-items: center; justify-content: center; padding: 16px;
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
     }
-    .lock-card {
-      width: 100%; max-width: 470px; background: var(--card); border: 1px solid var(--border);
-      border-radius: 16px; padding: 18px;
-    }
-    .toast {
-      position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
-      background: #0f2942; color: #e0f2fe; border: 1px solid var(--accent);
-      padding: 9px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
-      display: none; z-index: 1500; max-width: 92vw; text-align: center;
-    }
-    .bottom-bar {
-      position: fixed; bottom: 0; left: 0; right: 0; background: rgba(10,18,32,0.96);
-      border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
-      padding: 8px; z-index: 800;
-    }
+    .lock-screen.show { display: flex; }
   </style>
 </head>
 <body>
-  <div id="toast" class="toast"></div>
 
-  <div id="lockScreen" class="lock-screen hidden">
-    <div class="lock-card">
-      <strong style="font-size:16px;display:block;margin-bottom:6px;">🔐 الخزنة — الإدارة والتحكم مقفلة ومشفّرة (AES-256)</strong>
-      <div class="muted" style="margin-bottom:12px;">أدخل كلمة السر لفتح الإدارة والتحكم وفك تشفير البيانات.</div>
-      <label class="lbl">كلمة السر</label>
-      <input id="unlockPassInput" type="password" placeholder="أدخل كلمة السر..." onkeydown="if(event.key==='Enter') unlockKhazna()" />
-      <div class="row-actions">
-        <button type="button" class="btn btn-primary" onclick="unlockKhazna()">🔓 فتح وفك التشفير</button>
+<div id="lockScreen" class="lock-screen">
+  <div class="card" style="width:100%;max-width:400px;text-align:center;">
+    <h2 style="margin-top:0;">🔒 الخزنة مقفلة</h2>
+    <p style="color:var(--muted);font-size:0.9rem;">أدخل رمز القفل لفتح بيانات الخزنة المحفوظة محلياً</p>
+    <input type="password" id="unlockPinInput" placeholder="رمز القفل..." class="ltr" />
+    <button class="btn-sky" style="width:100%;margin-top:10px;" onclick="unlockVault()">فتح الخزنة</button>
+  </div>
+</div>
+
+<div class="container">
+  <div id="alertBox" class="alert">
+    <div class="alert-head">
+      <span id="alertTitle">🚨 تنبيه</span>
+      <button class="btn-sm" onclick="hideAlert()">إخفاء</button>
+    </div>
+    <div id="alertMsg" style="font-size:0.88rem;"></div>
+  </div>
+
+  <div class="card">
+    <div class="header-top">
+      <h1 class="title">🔐 الخزنة — الإدارة والتحكم</h1>
+      <span id="encBadge" class="badge">القفل: غير مفعّل</span>
+    </div>
+    <div class="badges">
+      <span id="syncStatusBadge" class="badge">جاهز للمزامنة</span>
+      <span id="cloudBadge" class="badge amber">السحابة: بانتظار الإعداد</span>
+    </div>
+    <div class="grid-2">
+      <button class="btn-sky" onclick="openSupabaseDashboard()">🌐 فتح Supabase بضغطة واحدة</button>
+      <button onclick="openSupabaseKeys()">🔑 مفاتيح API</button>
+      <button class="btn-green" onclick="syncAllToCloud()">⚡ مزامنة السحابة فوراً</button>
+      <button class="btn-sky" onclick="pullAllFromCloud()">☁️ جلب الملفات من السحابة</button>
+      <button class="btn-amber" onclick="lockVault()">🔒 قفل الآن</button>
+      <button onclick="exportJsonBackup()">⬇️ تصدير JSON</button>
+    </div>
+  </div>
+
+  <!-- قسم البرامج -->
+  <div id="sec-programs" class="section active">
+    <div class="card">
+      <div class="prog-head">
+        <strong>🚀 إدارة البرامج والنسخة الأولى الفعلية والثلاث نسخ (<span id="progCount">0</span>)</strong>
+        <button class="btn-sm" onclick="toggleSavedList()">فتح / إغلاق</button>
+      </div>
+      <div id="programsList"></div>
+    </div>
+
+    <div class="card">
+      <div class="prog-head">
+        <strong>➕ إضافة برنامج جديد أو حفظ كود في الإدارة والتحكم</strong>
+        <button class="btn-sky btn-sm" onclick="resetProgramForm()">+ إضافة مربع برنامج كامل</button>
+      </div>
+
+      <input type="hidden" id="editProgId" />
+
+      <label>اسم البرنامج *</label>
+      <input type="text" id="progName" placeholder="مثال: سوق سوريا" />
+
+      <label>رابط البرنامج</label>
+      <input type="url" id="progUrl" class="ltr" placeholder="https://..." />
+
+      <label>مكان حفظ الملف (المستودع / المجلد)</label>
+      <input type="text" id="progRepo" placeholder="مثال: GitHub / مجلد المشروع..." />
+
+      <label>الإيميل الأساسي المرتبط</label>
+      <input type="email" id="progEmail" class="ltr" placeholder="example@gmail.com" />
+
+      <label>رقم الاستعادة / سؤال الأمان / ملاحظات</label>
+      <input type="text" id="progNotes" placeholder="ملاحظات الاستعادة أو الإصدار..." />
+
+      <label>رفع ملف الكود (HTML / JS / JSON / TXT)</label>
+      <input type="file" id="progFileInput" onchange="handleCodeFileUpload(event)" />
+
+      <label>محتوى الكود / الملف (النسخة الأساسية)</label>
+      <textarea id="progCode" class="ltr" placeholder="الصق كود البرنامج هنا أو اختر ملفاً من الأعلى..."></textarea>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:12px;">
+        <button class="btn-sky" style="flex:1;" onclick="saveProgram()">💾 حفظ البرنامج والملف</button>
+        <button class="btn-sm" onclick="resetProgramForm()">🧹 تفريغ</button>
+        <label style="margin:0;display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+          <input type="checkbox" id="progIsSandbox" style="width:auto;" /> تجريبي
+        </label>
       </div>
     </div>
   </div>
 
-  <div class="wrap">
-    <div id="securityAlertBanner" class="alert-box hidden">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-        <strong style="color:#fecaca;">🚨 تنبيه:</strong>
-        <button type="button" class="btn btn-ghost" onclick="dismissAlertBanner()">إخفاء</button>
-      </div>
-      <div id="securityAlertText" class="muted" style="color:#fee2e2;margin-top:4px;"></div>
-    </div>
-
-    <div class="topbar">
-      <div class="brand">
-        <span>🔒 الخزنة — الإدارة والتحكم</span>
-        <span class="badge ok" id="encStatusBadge">التشفير: غير مفعّل</span>
-        <span class="badge ok" id="syncStatusBadge">المزامنة: جاهز</span>
-        <span class="badge cloud" id="cloudStatusBadge">السحابة: غير متصلة</span>
-      </div>
-      <div style="display:flex;flex-wrap:wrap;gap:6px;">
-        <button type="button" class="btn btn-primary" onclick="openSupabaseDashboardOneClick('project')">🌐 فتح Supabase بضغطة واحدة</button>
-        <button type="button" class="btn btn-ghost" onclick="openSupabaseDashboardOneClick('api')">🔑 مفاتيح API</button>
-        <button type="button" class="btn btn-success" onclick="syncCloudImmediately()">⚡ مزامنة السحابة فوراً</button>
-        <button type="button" class="btn btn-primary" onclick="fetchFromSupabase(true)">☁️ جلب الملفات من السحابة</button>
-        <button type="button" class="btn btn-warn" onclick="lockKhaznaNow()">🔐 قفل الآن</button>
-        <button type="button" class="btn btn-ghost" onclick="exportBackup()">⬇️ تصدير JSON</button>
-      </div>
-    </div>
-
+  <!-- قسم الإيميلات -->
+  <div id="sec-emails" class="section">
     <div class="card">
-      <button type="button" class="section-head" onclick="toggleSection('secProgramsBody')">
-        <span>🚀 إدارة البرامج والنسخة الأولى الفعلية والثلاث نسخ (<span id="programsCount">0</span>)</span>
-        <span class="muted">فتح / إغلاق</span>
-      </button>
-      <div id="secProgramsBody" class="section-body">
-        <div class="item-box">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-            <strong>➕ إضافة برنامج جديد أو حفظ كود في الإدارة والتحكم</strong>
-            <button type="button" class="btn btn-primary" onclick="addFullProgramBoxAtTop()">+ إضافة مربع برنامج كامل</button>
-          </div>
-          <div class="grid-3">
-            <div>
-              <label class="lbl">اسم البرنامج</label>
-              <input id="progName" type="text" placeholder="مثال: سوق سوريا" />
-            </div>
-            <div>
-              <label class="lbl">المستودع</label>
-              <input id="progRepo" type="text" placeholder="مثال: souq-syria-web" />
-            </div>
-            <div>
-              <label class="lbl">الإيميل الأساسي</label>
-              <input id="progEmail" type="email" placeholder="name@example.com" />
-            </div>
-          </div>
-          <div class="grid-3" style="margin-top:8px;">
-            <div>
-              <label class="lbl">معلومات الاستعادة</label>
-              <input id="progRecovery" type="text" placeholder="رقم الاستعادة / سؤال الأمان..." />
-            </div>
-            <div>
-              <label class="lbl">رابط البرنامج</label>
-              <input id="progLiveUrl" type="url" placeholder="https://..." />
-            </div>
-            <div>
-              <label class="lbl">مكان حفظ الملف</label>
-              <input id="progStorageLocation" type="text" placeholder="مثال: GitHub / مجلد المشروع..." />
-            </div>
-          </div>
-          <div class="grid-2" style="margin-top:8px;">
-            <div>
-              <label class="lbl">رابط مشروع Supabase الخاص بهذا البرنامج (Project URL)</label>
-              <input id="progSbUrl" type="url" placeholder="https://xxxx.supabase.co" />
-            </div>
-            <div>
-              <label class="lbl">مفتاح Supabase الخاص بهذا البرنامج (anon key)</label>
-              <input id="progSbKey" type="text" placeholder="eyJhbGciOi..." />
-            </div>
-          </div>
-          <div class="grid-2" style="margin-top:8px;">
-            <div>
-              <label class="lbl">ملف الكود</label>
-              <input id="progFileInput" type="file" onchange="handleProgramFilePick(event)" />
-              <div class="muted" id="pickedFileInfo" style="margin-top:4px;">لم يتم اختيار ملف بعد</div>
-            </div>
-            <div>
-              <label class="lbl">محتوى الكود / الملف</label>
-              <textarea id="progFileContent" placeholder="الصق الكود أو اختر ملفاً..."></textarea>
-            </div>
-          </div>
-          <div class="row-actions">
-            <button type="button" class="btn btn-primary" onclick="saveProgramEntry()">💾 حفظ البرنامج والملف</button>
-            <button type="button" class="btn btn-success" onclick="syncLatestFileForFormProgram()">📤 مزامنة احدث ملف</button>
-            <button type="button" class="btn btn-ghost" onclick="resetProgramForm()">🧹 تفريغ</button>
-            <label class="check-inline">
-              <input id="progIsDemo" type="checkbox" />
-              <span>تجريبي</span>
-            </label>
-          </div>
-        </div>
-
-        <div id="programsList"></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <button type="button" class="section-head" onclick="toggleSection('secEmailsBody')">
-        <span>✉️ الإيميلات ومعلومات الاستعادة (<span id="emailsCount">0</span>)</span>
-        <span class="muted">فتح / إغلاق</span>
-      </button>
-      <div id="secEmailsBody" class="section-body hidden">
-        <div class="item-box">
-          <div class="grid-2">
-            <div>
-              <label class="lbl">الإيميل</label>
-              <input id="emailAddr" type="email" placeholder="example@gmail.com" />
-            </div>
-            <div>
-              <label class="lbl">الغرض أو البرنامج</label>
-              <input id="emailPurpose" type="text" placeholder="مثال: قاعدة بيانات / استضافة" />
-            </div>
-          </div>
-          <div style="margin-top:8px;">
-            <label class="lbl">معلومات الاستعادة</label>
-            <textarea id="emailRecovery" placeholder="بيانات استعادة الإيميل..."></textarea>
-          </div>
-          <div class="row-actions">
-            <button type="button" class="btn btn-primary" onclick="addEmailEntry()">➕ حفظ الإيميل</button>
-          </div>
-        </div>
-        <div id="emailsList"></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <button type="button" class="section-head" onclick="toggleSection('secLinksBody')">
-        <span>🔗 الروابط المسماة (<span id="linksCount">0</span>)</span>
-        <span class="muted">فتح / إغلاق</span>
-      </button>
-      <div id="secLinksBody" class="section-body hidden">
-        <div class="item-box">
-          <div class="grid-2">
-            <div>
-              <label class="lbl">اسم الرابط</label>
-              <input id="linkTitle" type="text" placeholder="مثال: مستودع المشروع" />
-            </div>
-            <div>
-              <label class="lbl">العنوان (URL)</label>
-              <input id="linkUrl" type="url" placeholder="https://..." />
-            </div>
-          </div>
-          <div class="row-actions">
-            <button type="button" class="btn btn-primary" onclick="addNamedLink()">🔗 حفظ الرابط</button>
-          </div>
-        </div>
-        <div id="linksList"></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <button type="button" class="section-head" onclick="toggleSection('secSyncBody')">
-        <span>⚙️ التشفير وبيانات Supabase للإدارة والتحكم والدخول بضغطة واحدة</span>
-        <span class="muted">فتح / إغلاق</span>
-      </button>
-      <div id="secSyncBody" class="section-body">
-        <div class="sub-panel" style="margin-top:0;margin-bottom:10px;border-color:rgba(56,189,248,0.5);">
-          <strong>⚡ اختصارات الدخول السريع لمشروع Supabase (بضغطة واحدة)</strong>
-          <div class="muted" id="sbProjectHint" style="margin-top:4px;">اضغط لفتح لوحة مشروع Supabase أو صفحة المفاتيح مباشرة:</div>
-          <div class="row-actions">
-            <button type="button" class="btn btn-primary" onclick="openSupabaseDashboardOneClick('project')">🌐 فتح لوحة مشروع Supabase</button>
-            <button type="button" class="btn btn-success" onclick="openSupabaseDashboardOneClick('api')">🔑 نسخ Project URL و anon key</button>
-            <button type="button" class="btn btn-ghost" onclick="openSupabaseDashboardOneClick('sql')">🗄️ فتح SQL Editor</button>
-            <button type="button" class="btn btn-warn" onclick="pasteAndConnectSupabaseOneClick()">📋 لصق من الحافظة وتفعيل فوري</button>
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <div>
-            <label class="lbl">كلمة السر للتشفير والقفل</label>
-            <input id="vaultPasswordInput" type="password" placeholder="أدخل كلمة سر للتشفير..." onchange="saveSecurityLockSettings()" />
-          </div>
-          <div>
-            <label class="lbl">آخر وقت مزامنة</label>
-            <input id="lastSyncText" type="text" readonly />
-          </div>
-        </div>
-        <div class="grid-2" style="margin-top:10px;">
-          <div>
-            <label class="lbl">رابط مشروع Supabase (Project URL)</label>
-            <input id="sbUrlInput" type="url" placeholder="https://xxxx.supabase.co" onchange="saveSyncSettings()" />
-          </div>
-          <div>
-            <label class="lbl">مفتاح Supabase العام (anon key)</label>
-            <input id="sbKeyInput" type="password" placeholder="eyJhbGciOi..." onchange="saveSyncSettings()" />
-          </div>
-        </div>
-        <div class="row-actions">
-          <button type="button" class="btn btn-success" onclick="syncCloudImmediately()">⚡ مزامنة السحابة فوراً</button>
-          <button type="button" class="btn btn-primary" onclick="fetchFromSupabase(true)">☁️ جلب الملفات من قاعدة البيانات (السحابة)</button>
-          <button type="button" class="btn btn-ghost" onclick="saveSyncSettings()">💾 حفظ إعدادات السحابة</button>
-        </div>
-      </div>
+      <strong>📧 خزنة الإيميلات والحسابات</strong>
+      <label>الإيميل أو اسم المستخدم</label>
+      <input type="text" id="accEmail" class="ltr" placeholder="email@domain.com" />
+      <label>كلمة المرور أو رمز التطبيق</label>
+      <input type="text" id="accPass" class="ltr" placeholder="••••••••" />
+      <label>الخدمة / الملاحظة</label>
+      <input type="text" id="accService" placeholder="مثال: GitHub / Supabase / Neocities" />
+      <button class="btn-sky" style="width:100%;margin-top:10px;" onclick="addAccount()">💾 حفظ الحساب</button>
+      <div id="accountsList" style="margin-top:12px;"></div>
     </div>
   </div>
 
-  <div class="bottom-bar">
-    <button type="button" class="btn btn-ghost" onclick="openOnly('secProgramsBody')">🚀 البرامج</button>
-    <button type="button" class="btn btn-ghost" onclick="openOnly('secEmailsBody')">✉️ الإيميلات</button>
-    <button type="button" class="btn btn-ghost" onclick="openOnly('secLinksBody')">🔗 الروابط</button>
-    <button type="button" class="btn btn-ghost" onclick="openOnly('secSyncBody')">⚙️ السحابة والتشفير</button>
+  <!-- قسم الروابط -->
+  <div id="sec-links" class="section">
+    <div class="card">
+      <strong>🔗 الروابط السريعة والمشاريع</strong>
+      <label>عنوان الرابط</label>
+      <input type="text" id="linkTitle" placeholder="مثال: لوحة تحكم سوق سوريا" />
+      <label>الرابط (URL)</label>
+      <input type="url" id="linkUrl" class="ltr" placeholder="https://..." />
+      <button class="btn-sky" style="width:100%;margin-top:10px;" onclick="addLink()">💾 حفظ الرابط</button>
+      <div id="linksList" style="margin-top:12px;"></div>
+    </div>
   </div>
 
-  <script>
-    const STORAGE_KEY = "khazna_v21_admin_control_final";
-    const CLOUD_ROW_ID = "khazna_main_state";
+  <!-- قسم السحابة الموحد -->
+  <div id="sec-cloud" class="section">
+    <div class="card">
+      <strong>⚙️ السحابة والقفل (الإعداد الموحد لجميع البرامج)</strong>
+      <p style="color:var(--muted);font-size:0.83rem;margin-top:4px;">
+        هذا الإعداد الوحيد يربط جميع البرامج والنسخ الاحتياطية والإيميلات والروابط بقاعدة بيانات Supabase مباشرة.
+      </p>
 
-    let state = defaultState();
-    let activePassword = "";
-    let draftFile = { name: "", content: "", date: "" };
-    let isLockedSession = false;
+      <label>رابط مشروع Supabase (Project URL)</label>
+      <input type="url" id="sbUrl" class="ltr" placeholder="https://bdoollwkmrodooolgptr.supabase.co" />
 
-    function defaultState() {
-      return {
-        autoSync: "on",
-        lastSync: "لم تتم المزامنة بعد",
-        supabaseUrl: "",
-        supabaseKey: "",
-        updatedStamp: 0,
-        programs: [],
-        emails: [],
-        links: []
-      };
-    }
+      <label>مفتاح Supabase العام (anon public key)</label>
+      <textarea id="sbKey" class="ltr" style="min-height:74px;" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."></textarea>
 
-    function extractSupabaseProjectRef(urlStr) {
-      const m = String(urlStr || "").trim().match(/^https?:\/\/([a-z0-9-]+)\.supabase\.co/i);
-      return m ? m[1] : "";
-    }
+      <label>رمز قفل الخزنة المحلي (اختياري)</label>
+      <input type="password" id="vaultPin" class="ltr" placeholder="اتركه فارغاً لإلغاء القفل" />
 
-    function openSupabaseUrlDirect(urlStr, target = "project", labelName = "") {
-      const ref = extractSupabaseProjectRef(urlStr);
-      let dest = "https://supabase.com/dashboard/projects";
-      if (ref) {
-        if (target === "api") dest = `https://supabase.com/dashboard/project/${ref}/settings/api`;
-        else if (target === "sql") dest = `https://supabase.com/dashboard/project/${ref}/sql/new`;
-        else dest = `https://supabase.com/dashboard/project/${ref}`;
+      <div class="grid-2" style="margin-top:12px;">
+        <button class="btn-green" onclick="saveCloudSettings()">💾 حفظ إعدادات السحابة</button>
+        <button class="btn-sky" onclick="testSupabaseConnection()">🩺 فحص الاتصال بالسحابة</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="bottom-nav">
+  <button class="nav-btn active" onclick="switchTab('programs', this)">🚀 البرامج</button>
+  <button class="nav-btn" onclick="switchTab('emails', this)">📧 الإيميلات</button>
+  <button class="nav-btn" onclick="switchTab('links', this)">🔗 الروابط</button>
+  <button class="nav-btn" onclick="switchTab('cloud', this)">⚙️ السحابة والتشفير</button>
+</div>
+
+<script>
+  const STORAGE_KEY = "alkazna_unified_v3";
+  let state = {
+    sbUrl: "https://bdoollwkmrodooolgptr.supabase.co",
+    sbKey: "",
+    pin: "",
+    programs: [],
+    accounts: [],
+    links: []
+  };
+  let listOpen = true;
+
+  function cleanUrl(u) {
+    let v = (u || "").trim().replace(/\/+$/, "");
+    if (v.startsWith("Https://")) v = "https://" + v.slice(8);
+    if (v.startsWith("Http://")) v = "http://" + v.slice(7);
+    return v;
+  }
+
+  function cleanKey(k) {
+    let v = (k || "").trim().replace(/\s+/g, "");
+    if (v.startsWith("EyJ")) v = "e" + v.slice(1);
+    return v;
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        state = { ...state, ...parsed };
       }
-      window.open(dest, "_blank", "noopener");
-      showToast(ref ? `تم فتح Supabase (${ref})${labelName ? " — " + labelName : ""}` : "تم فتح لوحة مشاريع Supabase");
+    } catch (e) {}
+    state.sbUrl = cleanUrl(state.sbUrl) || "https://bdoollwkmrodooolgptr.supabase.co";
+    state.sbKey = cleanKey(state.sbKey);
+    document.getElementById("sbUrl").value = state.sbUrl;
+    document.getElementById("sbKey").value = state.sbKey;
+    document.getElementById("vaultPin").value = state.pin || "";
+    updateBadges();
+    renderAll();
+    if (state.pin) {
+      document.getElementById("lockScreen").classList.add("show");
+    }
+  }
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    updateBadges();
+    renderAll();
+  }
+
+  function showAlert(msg, isOk = false) {
+    const box = document.getElementById("alertBox");
+    const title = document.getElementById("alertTitle");
+    const body = document.getElementById("alertMsg");
+    box.className = isOk ? "alert ok" : "alert";
+    title.textContent = isOk ? "✅ تم بنجاح" : "🚨 تنبيه";
+    body.innerHTML = msg;
+    box.style.display = "block";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function hideAlert() {
+    document.getElementById("alertBox").style.display = "none";
+  }
+
+  function updateBadges() {
+    const cloudBadge = document.getElementById("cloudBadge");
+    const encBadge = document.getElementById("encBadge");
+    const url = cleanUrl(state.sbUrl);
+    const key = cleanKey(state.sbKey);
+    if (url && key.startsWith("eyJ")) {
+      const ref = url.replace("https://", "").split(".")[0];
+      cloudBadge.textContent = `السحابة: متصلة (${ref})`;
+      cloudBadge.className = "badge green";
+    } else {
+      cloudBadge.textContent = "السحابة: تحتاج رابط ومفتاح anon";
+      cloudBadge.className = "badge amber";
+    }
+    if (state.pin) {
+      encBadge.textContent = "القفل: مفعّل";
+      encBadge.className = "badge green";
+    } else {
+      encBadge.textContent = "القفل: غير مفعّل";
+      encBadge.className = "badge";
+    }
+  }
+
+  function switchTab(tab, btn) {
+    document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+    document.getElementById("sec-" + tab).classList.add("active");
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+    if (btn) {
+      btn.classList.add("active");
+    } else {
+      const match = Array.from(document.querySelectorAll(".nav-btn")).find(b => (b.getAttribute("onclick") || "").includes(`'${tab}'`));
+      if (match) match.classList.add("active");
+    }
+  }
+
+  function toggleSavedList() {
+    listOpen = !listOpen;
+    document.getElementById("programsList").style.display = listOpen ? "block" : "none";
+  }
+
+  function saveCloudSettings() {
+    const url = cleanUrl(document.getElementById("sbUrl").value);
+    const key = cleanKey(document.getElementById("sbKey").value);
+    const pin = (document.getElementById("vaultPin").value || "").trim();
+
+    if (!url.startsWith("https://") || !url.includes(".supabase.co")) {
+      showAlert("يرجى إدخال رابط مشروع Supabase صحيح بصيغة: https://xxxx.supabase.co");
+      return;
+    }
+    if (!key.startsWith("eyJ") || key.split(".").length !== 3) {
+      showAlert("المفتاح المدخل غير مكتمل أو ليس مفتاح anon public (يجب أن يبدأ بـ eyJ ويتكون من 3 أجزاء مفصولة بنقطتين).");
+      return;
     }
 
-    function openSupabaseDashboardOneClick(target = "project") {
-      const urlVal = (document.getElementById("sbUrlInput")?.value || state.supabaseUrl || "").trim();
-      openSupabaseUrlDirect(urlVal, target, "الإدارة والتحكم");
-    }
+    state.sbUrl = url;
+    state.sbKey = key;
+    state.pin = pin;
+    document.getElementById("sbUrl").value = url;
+    document.getElementById("sbKey").value = key;
+    saveState();
+    showAlert("تم حفظ إعدادات السحابة الموحدة بنجاح. يمكنك الآن الضغط على (⚡ مزامنة السحابة فوراً) أو (☁️ جلب الملفات من السحابة).", true);
+  }
 
-    function openProgramSupabaseOneClick(progId, target = "project") {
-      const p = state.programs.find(x => x.id === progId);
-      const urlVal = (p && p.supabaseUrl) ? p.supabaseUrl : "";
-      openSupabaseUrlDirect(urlVal, target, p ? p.name : "");
-    }
+  function sbHeaders() {
+    const key = cleanKey(state.sbKey);
+    return {
+      "apikey": key,
+      "Authorization": "Bearer " + key,
+      "Content-Type": "application/json",
+      "Prefer": "resolution=merge-duplicates,return=representation"
+    };
+  }
 
-    async function pasteAndConnectSupabaseOneClick() {
-      try {
-        const clip = (await navigator.clipboard.readText() || "").trim();
-        if (!clip) {
-          showToast("الحافظة فارغة — انسخ رابط المشروع أو المفتاح أولاً");
-          return;
-        }
-        if (/^https?:\/\/[a-z0-9-]+\.supabase\.co/i.test(clip)) {
-          const cleanUrl = clip.replace(/\/+$/, "");
-          document.getElementById("sbUrlInput").value = cleanUrl;
-          state.supabaseUrl = cleanUrl;
-          await saveSyncSettings();
-          showToast("تم لصق رابط مشروع Supabase وحفظه تلقائياً");
-        } else if (clip.startsWith("eyJ") && clip.length > 40) {
-          document.getElementById("sbKeyInput").value = clip;
-          state.supabaseKey = clip;
-          await saveSyncSettings();
-          showToast("تم لصق مفتاح Supabase وحفظه تلقائياً");
-        } else {
-          showToast("النص المنسوخ ليس رابط Supabase أو مفتاح anon صالح");
-          return;
-        }
-        if (state.supabaseUrl && state.supabaseKey) {
-          await syncCloudImmediately();
-        }
-      } catch (e) {
-        showToast("تعذّر قراءة الحافظة تلقائياً — الصق يدوياً في الحقل واضغط حفظ");
-      }
+  async function testSupabaseConnection() {
+    const url = cleanUrl(state.sbUrl);
+    const key = cleanKey(state.sbKey);
+    if (!url || !key) {
+      showAlert("أدخل رابط المشروع ومفتاح anon public واحفظهما أولاً.");
+      return;
     }
-
-    function buildVersionSlot(p, slotKey, title, isFirstLive = false) {
-      return {
-        id: `${p.id}_${slotKey}`,
-        slotKey,
-        title,
-        isFirstLive,
-        progName: p.name || "",
-        repo: p.repo || "",
-        email: p.email || "",
-        recovery: p.recovery || "",
-        liveUrl: p.liveUrl || "",
-        storageLocation: p.storageLocation || "",
-        supabaseUrl: p.supabaseUrl || "",
-        supabaseKey: p.supabaseKey || "",
-        notes: isFirstLive
-          ? "النسخة الأولى للبرنامج الفعلي"
-          : `${title} جاهزة لحفظ بيانات ومعلومات البرنامج`,
-        fileName: p.fileName || "",
-        fileDate: p.fileDate || todayDateStr(),
-        fileContent: p.fileContent || ""
-      };
-    }
-
-    function ensureProgramBundle(p) {
-      if (p.supabaseUrl === undefined) p.supabaseUrl = "";
-      if (p.supabaseKey === undefined) p.supabaseKey = "";
-      if (typeof p.detailsExpanded !== "boolean") p.detailsExpanded = false;
-      if (!p.firstVersion || typeof p.firstVersion !== "object") {
-        p.firstVersion = buildVersionSlot(p, "v_first_live", "النسخة الأولى للبرنامج الفعلي", true);
-      } else {
-        if (p.firstVersion.supabaseUrl === undefined) p.firstVersion.supabaseUrl = p.supabaseUrl || "";
-        if (p.firstVersion.supabaseKey === undefined) p.firstVersion.supabaseKey = p.supabaseKey || "";
-      }
-      if (!Array.isArray(p.threeVersions) || p.threeVersions.length !== 3) {
-        p.threeVersions = [1, 2, 3].map(n =>
-          buildVersionSlot(p, `v_slot_${n}`, `النسخة ${n}`, false)
-        );
-      } else {
-        p.threeVersions.forEach(s => {
-          if (s.supabaseUrl === undefined) s.supabaseUrl = p.supabaseUrl || "";
-          if (s.supabaseKey === undefined) s.supabaseKey = p.supabaseKey || "";
-        });
-      }
-      if (!p.adoptedVersionId) {
-        p.adoptedVersionId = p.firstVersion.id;
-        p.adoptedVersionLabel = p.firstVersion.title;
-      }
-      return p;
-    }
-
-    async function toggleProgramDetails(progId) {
-      const p = state.programs.find(x => x.id === progId);
-      if (!p) return;
-      ensureProgramBundle(p);
-      p.detailsExpanded = !p.detailsExpanded;
-      await persistStateToStorage();
-      renderAll();
-    }
-
-    function bufToB64(buf) {
-      const bytes = new Uint8Array(buf);
-      let bin = "";
-      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-      return btoa(bin);
-    }
-
-    function b64ToBuf(b64) {
-      const bin = atob(b64);
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      return bytes.buffer;
-    }
-
-    async function deriveAesKey(password, saltBytes) {
-      const enc = new TextEncoder();
-      const baseKey = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveKey"]);
-      return crypto.subtle.deriveKey(
-        { name: "PBKDF2", salt: saltBytes, iterations: 120000, hash: "SHA-256" },
-        baseKey,
-        { name: "AES-GCM", length: 256 },
-        false,
-        ["encrypt", "decrypt"]
-      );
-    }
-
-    async function encryptStateObject(plainObj, password) {
-      const salt = crypto.getRandomValues(new Uint8Array(16));
-      const iv = crypto.getRandomValues(new Uint8Array(12));
-      const key = await deriveAesKey(password, salt);
-      const encoded = new TextEncoder().encode(JSON.stringify(plainObj));
-      const cipher = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, encoded);
-      return {
-        encrypted: true,
-        salt: bufToB64(salt),
-        iv: bufToB64(iv),
-        cipher: bufToB64(cipher),
-        updatedStamp: plainObj.updatedStamp || Date.now()
-      };
-    }
-
-    async function decryptEnvelopeObject(envelope, password) {
-      const salt = new Uint8Array(b64ToBuf(envelope.salt));
-      const iv = new Uint8Array(b64ToBuf(envelope.iv));
-      const cipher = b64ToBuf(envelope.cipher);
-      const key = await deriveAesKey(password, salt);
-      const decrypted = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, cipher);
-      return JSON.parse(new TextDecoder().decode(decrypted));
-    }
-
-    function readRawEnvelope() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? JSON.parse(raw) : null;
-      } catch (e) {
-        return null;
-      }
-    }
-
-    async function persistStateToStorage() {
-      state.updatedStamp = Date.now();
-      if (activePassword) {
-        const envelope = await encryptStateObject(state, activePassword);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(envelope));
-      } else {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(Object.assign({ encrypted: false }, state)));
-      }
-    }
-
-    async function saveState(triggerSync = true) {
-      await persistStateToStorage();
-      renderAll();
-      if (triggerSync) await syncNow(false);
-    }
-
-    function showAlert(msg) {
-      document.getElementById("securityAlertBanner").classList.remove("hidden");
-      document.getElementById("securityAlertText").textContent = msg;
-    }
-
-    function dismissAlertBanner() {
-      document.getElementById("securityAlertBanner").classList.add("hidden");
-    }
-
-    function showToast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.style.display = "block";
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 2800);
-    }
-
-    function todayDateStr() {
-      return new Date().toISOString().slice(0, 10);
-    }
-
-    function toggleSection(id) {
-      document.getElementById(id).classList.toggle("hidden");
-    }
-
-    function openOnly(targetId) {
-      ["secProgramsBody", "secEmailsBody", "secLinksBody", "secSyncBody"].forEach(id => {
-        document.getElementById(id).classList.toggle("hidden", id !== targetId);
+    try {
+      const res = await fetch(`${url}/rest/v1/khazna_programs?select=id&limit=1`, {
+        method: "GET",
+        headers: sbHeaders()
       });
-      document.getElementById(targetId).scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-
-    function updateLockOverlay() {
-      const screen = document.getElementById("lockScreen");
-      const env = readRawEnvelope();
-      const hasEncryption = !!(activePassword || (env && env.encrypted));
-      screen.classList.toggle("hidden", !(hasEncryption && isLockedSession));
-    }
-
-    function lockKhaznaNow() {
-      if (!activePassword) {
-        showToast("عيّن كلمة سر من قسم السحابة والتشفير أولاً");
-        openOnly("secSyncBody");
+      if (!res.ok) {
+        const txt = await res.text();
+        showAlert(`استجاب الخادم برمز (${res.status}): ${txt}`);
         return;
       }
-      isLockedSession = true;
-      document.getElementById("unlockPassInput").value = "";
-      updateLockOverlay();
-      showToast("تم قفل وتشفير الإدارة والتحكم");
+      showAlert("الاتصال بـ Supabase وجدول khazna_programs سليم ويعمل 100%!", true);
+    } catch (err) {
+      showAlert(`تعذر الوصول للنطاق الفرعي (${url}) من المتصفح (${err.message}). تأكد أن خادم الـ VPN يسمح بنطاقات *.supabase.co أو جرّب تغيير دولة الـ VPN.`);
     }
+  }
 
-    async function unlockKhazna() {
-      const entered = document.getElementById("unlockPassInput").value;
-      const env = readRawEnvelope();
-      if (!entered) {
-        showToast("أدخل كلمة السر");
-        return;
+  function handleCodeFileUpload(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      document.getElementById("progCode").value = reader.result;
+      if (!document.getElementById("progName").value.trim()) {
+        document.getElementById("progName").value = file.name.replace(/\.[^.]+$/, "");
       }
-      try {
-        if (env && env.encrypted) {
-          const dec = await decryptEnvelopeObject(env, entered);
-          state = Object.assign(defaultState(), dec);
-        } else if (activePassword && entered !== activePassword) {
-          throw new Error("wrong");
+    };
+    reader.readAsText(file);
+  }
+
+  function resetProgramForm() {
+    document.getElementById("editProgId").value = "";
+    document.getElementById("progName").value = "";
+    document.getElementById("progUrl").value = "";
+    document.getElementById("progRepo").value = "";
+    document.getElementById("progEmail").value = "";
+    document.getElementById("progNotes").value = "";
+    document.getElementById("progCode").value = "";
+    document.getElementById("progFileInput").value = "";
+    document.getElementById("progIsSandbox").checked = false;
+  }
+
+  function saveProgram() {
+    const name = document.getElementById("progName").value.trim();
+    if (!name) {
+      showAlert("يرجى كتابة اسم البرنامج أولاً.");
+      return;
+    }
+    const editId = document.getElementById("editProgId").value;
+    const code = document.getElementById("progCode").value;
+    const now = new Date().toISOString();
+
+    if (editId) {
+      const idx = state.programs.findIndex(p => p.id === editId);
+      if (idx !== -1) {
+        const prev = state.programs[idx];
+        const backups = Array.isArray(prev.backups) ? [...prev.backups] : [null, null, null];
+        if (prev.code && prev.code !== code) {
+          backups.unshift({ code: prev.code, savedAt: prev.updatedAt || now });
+          backups.length = 3;
         }
-        activePassword = entered;
-        isLockedSession = false;
-        document.getElementById("unlockPassInput").value = "";
-        await saveState(false);
-        updateLockOverlay();
-        showToast("تم فتح الإدارة والتحكم");
-      } catch (e) {
-        showToast("كلمة السر خاطئة");
-      }
-    }
-
-    async function saveSecurityLockSettings() {
-      activePassword = document.getElementById("vaultPasswordInput").value;
-      await saveState(true);
-      showToast(activePassword ? "تم تفعيل التشفير وحفظ كلمة السر" : "تم إلغاء التشفير");
-    }
-
-    function createFullProgramObject(seed = null) {
-      const idx = state.programs.length + 1;
-      const base = {
-        id: "prog_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-        name: seed && seed.name ? `${seed.name} (${idx})` : `برنامج #${idx}`,
-        repo: seed && seed.repo ? seed.repo : "",
-        email: seed && seed.email ? seed.email : "",
-        recovery: seed && seed.recovery ? seed.recovery : "",
-        liveUrl: seed && seed.liveUrl ? seed.liveUrl : "",
-        storageLocation: seed && seed.storageLocation ? seed.storageLocation : "",
-        supabaseUrl: seed && seed.supabaseUrl ? seed.supabaseUrl : "",
-        supabaseKey: seed && seed.supabaseKey ? seed.supabaseKey : "",
-        detailsExpanded: false,
-        mode: "فعلي",
-        version: "v1",
-        fileName: seed && seed.fileName ? seed.fileName : `program_${idx}.html`,
-        fileDate: todayDateStr(),
-        fileContent: seed && seed.fileContent ? seed.fileContent : "",
-        isDemo: false,
-        updatedAt: new Date().toLocaleString("ar")
-      };
-      return ensureProgramBundle(base);
-    }
-
-    async function addFullProgramBoxAtTop() {
-      const seed = state.programs[0] || null;
-      const box = createFullProgramObject(seed);
-      state.programs.unshift(box);
-      await saveState(true);
-      showToast("تمت إضافة مربع برنامج كامل (اضغط إظهار التفاصيل لعرض النسخ)");
-    }
-
-    async function addFullProgramBoxBelow(afterProgId) {
-      const idx = state.programs.findIndex(p => p.id === afterProgId);
-      const seed = idx >= 0 ? state.programs[idx] : (state.programs[0] || null);
-      const box = createFullProgramObject(seed);
-      if (idx >= 0) state.programs.splice(idx + 1, 0, box);
-      else state.programs.push(box);
-      await saveState(true);
-      showToast("تمت إضافة مربع برنامج كامل أسفل المربع الحالي");
-    }
-
-    function resetProgramForm() {
-      document.getElementById("progName").value = "";
-      document.getElementById("progRepo").value = "";
-      document.getElementById("progEmail").value = "";
-      document.getElementById("progRecovery").value = "";
-      document.getElementById("progLiveUrl").value = "";
-      document.getElementById("progStorageLocation").value = "";
-      document.getElementById("progSbUrl").value = "";
-      document.getElementById("progSbKey").value = "";
-      document.getElementById("progFileContent").value = "";
-      document.getElementById("progIsDemo").checked = false;
-      draftFile = { name: "", content: "", date: "" };
-      document.getElementById("progFileInput").value = "";
-      document.getElementById("pickedFileInfo").textContent = "لم يتم اختيار ملف بعد";
-    }
-
-    function handleProgramFilePick(ev) {
-      const file = ev.target.files && ev.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        draftFile = {
-          name: file.name,
-          content: String(reader.result || ""),
-          date: todayDateStr()
+        state.programs[idx] = {
+          ...prev,
+          app_name: name,
+          url: cleanUrl(document.getElementById("progUrl").value),
+          repo_name: document.getElementById("progRepo").value.trim(),
+          primary_email: document.getElementById("progEmail").value.trim(),
+          notes: document.getElementById("progNotes").value.trim(),
+          sandbox: document.getElementById("progIsSandbox").checked,
+          code,
+          backups,
+          updatedAt: now
         };
-        document.getElementById("progFileContent").value = draftFile.content;
-        document.getElementById("pickedFileInfo").textContent = `الملف: ${draftFile.name} • ${draftFile.date}`;
-      };
-      reader.readAsText(file);
+      }
+    } else {
+      state.programs.unshift({
+        id: "prog_" + Date.now(),
+        app_name: name,
+        url: cleanUrl(document.getElementById("progUrl").value),
+        repo_name: document.getElementById("progRepo").value.trim(),
+        primary_email: document.getElementById("progEmail").value.trim(),
+        notes: document.getElementById("progNotes").value.trim(),
+        sandbox: document.getElementById("progIsSandbox").checked,
+        code,
+        backups: [
+          code ? { code, savedAt: now } : null,
+          null,
+          null
+        ],
+        updatedAt: now
+      });
     }
 
-    async function saveProgramEntry() {
-      const name = document.getElementById("progName").value.trim();
-      const repo = document.getElementById("progRepo").value.trim();
-      const email = document.getElementById("progEmail").value.trim();
-      const recovery = document.getElementById("progRecovery").value.trim();
-      const liveUrl = document.getElementById("progLiveUrl").value.trim();
-      const storageLocation = document.getElementById("progStorageLocation").value.trim();
-      const progSbUrl = document.getElementById("progSbUrl").value.trim().replace(/\/+$/, "");
-      const progSbKey = document.getElementById("progSbKey").value.trim();
-      const content = document.getElementById("progFileContent").value;
-      const isDemo = document.getElementById("progIsDemo").checked;
+    saveState();
+    resetProgramForm();
+    showAlert(`تم حفظ البرنامج (${name}) محلياً بنجاح. اضغط (⚡ مزامنة السحابة فوراً) لرفعه إلى Supabase.`, true);
+  }
 
-      if (!name) {
-        showToast("اكتب اسم البرنامج أولاً");
-        return;
-      }
+  function editProgram(id) {
+    const p = state.programs.find(x => x.id === id);
+    if (!p) return;
+    document.getElementById("editProgId").value = p.id;
+    document.getElementById("progName").value = p.app_name || "";
+    document.getElementById("progUrl").value = p.url || "";
+    document.getElementById("progRepo").value = p.repo_name || "";
+    document.getElementById("progEmail").value = p.primary_email || "";
+    document.getElementById("progNotes").value = p.notes || "";
+    document.getElementById("progCode").value = p.code || "";
+    document.getElementById("progIsSandbox").checked = !!p.sandbox;
+    window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+  }
 
-      const fileDate = draftFile.date || todayDateStr();
-      const fileName = draftFile.name || (name.replace(/\s+/g, "_") + "_" + fileDate + ".html");
-      const existingIdx = state.programs.findIndex(p => p.name.toLowerCase() === name.toLowerCase());
-      const existing = existingIdx >= 0 ? ensureProgramBundle(state.programs[existingIdx]) : null;
+  function deleteProgram(id) {
+    state.programs = state.programs.filter(p => p.id !== id);
+    saveState();
+    showAlert("تم حذف البرنامج من القائمة المحلية.", true);
+  }
 
-      const record = ensureProgramBundle({
-        id: existing ? existing.id : ("prog_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5)),
-        name,
-        repo,
-        email,
-        recovery,
-        liveUrl,
-        storageLocation,
-        supabaseUrl: progSbUrl || (existing ? existing.supabaseUrl : ""),
-        supabaseKey: progSbKey || (existing ? existing.supabaseKey : ""),
-        detailsExpanded: existing ? existing.detailsExpanded : false,
-        mode: existing ? (existing.mode || "فعلي") : (isDemo ? "تجريبي" : "فعلي"),
-        version: existing ? (existing.version || "v1") : "v1",
-        adoptedVersionId: existing ? existing.adoptedVersionId : null,
-        adoptedVersionLabel: existing ? existing.adoptedVersionLabel : "",
-        fileName,
-        fileDate,
-        fileContent: content,
-        isDemo,
-        firstVersion: existing ? existing.firstVersion : null,
-        threeVersions: existing ? existing.threeVersions : null,
-        updatedAt: new Date().toLocaleString("ar")
+  function copyProgramCode(id, slotIdx = -1) {
+    const p = state.programs.find(x => x.id === id);
+    if (!p) return;
+    const text = slotIdx === -1 ? p.code : (p.backups && p.backups[slotIdx] ? p.backups[slotIdx].code : "");
+    if (!text) {
+      showAlert("لا يوجد كود محفوظ في هذه الخانة.");
+      return;
+    }
+    navigator.clipboard.writeText(text);
+    showAlert("تم نسخ الكود إلى الحافظة بنجاح.", true);
+  }
+
+  function saveToSlot(id, slotIdx) {
+    const p = state.programs.find(x => x.id === id);
+    if (!p || !p.code) {
+      showAlert("احفظ كوداً أساسياً للبرنامج أولاً قبل تثبيته في النسخ الاحتياطية.");
+      return;
+    }
+    if (!Array.isArray(p.backups)) p.backups = [null, null, null];
+    p.backups[slotIdx] = { code: p.code, savedAt: new Date().toISOString() };
+    saveState();
+    showAlert(`تم حفظ النسخة الاحتياطية رقم (${slotIdx + 1}) للبرنامج (${p.app_name}).`, true);
+  }
+
+  function addAccount() {
+    const email = document.getElementById("accEmail").value.trim();
+    const pass = document.getElementById("accPass").value.trim();
+    const service = document.getElementById("accService").value.trim();
+    if (!email) return;
+    state.accounts.unshift({ id: "acc_" + Date.now(), email, pass, service });
+    document.getElementById("accEmail").value = "";
+    document.getElementById("accPass").value = "";
+    document.getElementById("accService").value = "";
+    saveState();
+  }
+
+  function deleteAccount(id) {
+    state.accounts = state.accounts.filter(a => a.id !== id);
+    saveState();
+  }
+
+  function addLink() {
+    const title = document.getElementById("linkTitle").value.trim();
+    const url = cleanUrl(document.getElementById("linkUrl").value);
+    if (!title || !url) return;
+    state.links.unshift({ id: "lnk_" + Date.now(), title, url });
+    document.getElementById("linkTitle").value = "";
+    document.getElementById("linkUrl").value = "";
+    saveState();
+  }
+
+  function deleteLink(id) {
+    state.links = state.links.filter(l => l.id !== id);
+    saveState();
+  }
+
+  async function syncAllToCloud() {
+    const url = cleanUrl(state.sbUrl);
+    const key = cleanKey(state.sbKey);
+    if (!url || !key) {
+      switchTab("cloud");
+      showAlert("يرجى إدخال رابط مشروع Supabase ومفتاح anon public في قسم (⚙️ السحابة والتشفير) أولاً.");
+      return;
+    }
+
+    const badge = document.getElementById("syncStatusBadge");
+    badge.textContent = "جاري المزامنة...";
+
+    try {
+      const now = new Date().toISOString();
+
+      const rows = state.programs.map(p => ({
+        id: p.id,
+        app_name: p.app_name,
+        repo_name: p.repo_name || "",
+        primary_email: p.primary_email || "",
+        notes: p.notes || "",
+        settings_json: {
+          url: p.url || "",
+          sandbox: !!p.sandbox,
+          code: p.code || "",
+          backups: p.backups || [null, null, null]
+        },
+        updated_at: p.updatedAt || now
+      }));
+
+      rows.push({
+        id: "alkazna_master_vault",
+        app_name: "Alkazna Master Backup",
+        repo_name: "unified",
+        primary_email: "",
+        notes: "Full state snapshot",
+        settings_json: {
+          programs: state.programs,
+          accounts: state.accounts,
+          links: state.links
+        },
+        updated_at: now
       });
 
-      record.firstVersion.progName = name;
-      record.firstVersion.repo = repo;
-      record.firstVersion.email = email;
-      record.firstVersion.recovery = recovery;
-      record.firstVersion.liveUrl = liveUrl;
-      record.firstVersion.storageLocation = storageLocation;
-      record.firstVersion.supabaseUrl = record.supabaseUrl;
-      record.firstVersion.supabaseKey = record.supabaseKey;
-      record.firstVersion.fileName = fileName;
-      record.firstVersion.fileDate = fileDate;
-      record.firstVersion.fileContent = content;
-      if (!record.adoptedVersionId) {
-        record.adoptedVersionId = record.firstVersion.id;
-        record.adoptedVersionLabel = record.firstVersion.title;
-      }
+      const res1 = await fetch(`${url}/rest/v1/khazna_programs?on_conflict=id`, {
+        method: "POST",
+        headers: sbHeaders(),
+        body: JSON.stringify(rows)
+      });
+      if (!res1.ok) throw new Error(`khazna_programs (${res1.status}): ` + await res1.text());
 
-      if (existingIdx >= 0) state.programs[existingIdx] = record;
-      else state.programs.unshift(record);
+      const snapshots = state.programs.length > 0
+        ? state.programs.map(p => ({
+            app_slug: p.id,
+            app_name: p.app_name,
+            version_tag: "v_" + now.slice(0, 19),
+            source_code: p.code || "",
+            settings_json: {
+              url: p.url || "",
+              repo_name: p.repo_name || "",
+              backups: p.backups || [null, null, null]
+            },
+            created_at: now
+          }))
+        : [{
+            app_slug: "alkazna_master_vault",
+            app_name: "Alkazna Master Backup",
+            version_tag: "v_" + now.slice(0, 19),
+            source_code: "",
+            settings_json: {
+              accountsCount: state.accounts.length,
+              linksCount: state.links.length
+            },
+            created_at: now
+          }];
 
-      await pushSnapshotToSupabase(record, record.version, record.fileContent, { source_type: "program_saved" });
-      resetProgramForm();
-      await saveState(true);
-      showToast("تم حفظ البرنامج وبيانات Supabase الخاصة به");
+      const res2 = await fetch(`${url}/rest/v1/vault_sync_snapshots`, {
+        method: "POST",
+        headers: sbHeaders(),
+        body: JSON.stringify(snapshots)
+      });
+      if (!res2.ok) throw new Error(`vault_sync_snapshots (${res2.status}): ` + await res2.text());
+
+      badge.textContent = "تمت المزامنة الفورية ✓";
+      badge.className = "badge green";
+      showAlert("تمت مزامنة جميع البرامج والملفات والنسخ الاحتياطية مع Supabase بنجاح!", true);
+    } catch (err) {
+      badge.textContent = "فشلت المزامنة";
+      badge.className = "badge amber";
+      showAlert(`خطأ في الشبكة أثناء المزامنة (تأكد من تفعيل VPN والاتصال بالإنترنت): ${err.message}`);
+    }
+  }
+
+  async function pullAllFromCloud() {
+    const url = cleanUrl(state.sbUrl);
+    const key = cleanKey(state.sbKey);
+    if (!url || !key) {
+      switchTab("cloud");
+      showAlert("يرجى إدخال رابط مشروع Supabase ومفتاح anon public أولاً.");
+      return;
     }
 
-    async function updateProgramSupabaseField(progId, field, value) {
-      const p = state.programs.find(x => x.id === progId);
-      if (!p) return;
-      ensureProgramBundle(p);
-      const cleanVal = field === "supabaseUrl" ? value.trim().replace(/\/+$/, "") : value.trim();
-      p[field] = cleanVal;
-      p.firstVersion[field] = cleanVal;
-      p.updatedAt = new Date().toLocaleString("ar");
-      await saveState(true);
-      showToast(`تم حفظ ${field === "supabaseUrl" ? "رابط Supabase" : "مفتاح Supabase"} للبرنامج "${p.name}"`);
-    }
+    const badge = document.getElementById("syncStatusBadge");
+    badge.textContent = "جاري الجلب...";
 
-    function copyTextValue(val, label) {
-      if (!val) {
-        showToast(`لا يوجد ${label} لنسخه`);
+    try {
+      const res = await fetch(`${url}/rest/v1/khazna_programs?select=*&order=updated_at.desc`, {
+        method: "GET",
+        headers: sbHeaders()
+      });
+      if (!res.ok) throw new Error(`(${res.status}): ` + await res.text());
+
+      const data = await res.json();
+      if (!Array.isArray(data) || data.length === 0) {
+        badge.textContent = "السحابة فارغة حالياً";
+        showAlert("الاتصال بالسحابة ناجح! الجداول جاهزة ولكن لا توجد ملفات مرفوعة بعد — اضغط (⚡ مزامنة السحابة فوراً) لرفع بياناتك.", true);
         return;
       }
-      navigator.clipboard?.writeText(val);
-      showToast(`تم نسخ ${label}`);
-    }
 
-    async function syncLatestFileForFormProgram() {
-      const name = document.getElementById("progName").value.trim();
-      const content = document.getElementById("progFileContent").value;
-      if (!name) {
-        showToast("اكتب اسم البرنامج أو اختره أولاً");
-        return;
-      }
-      const existingIdx = state.programs.findIndex(p => p.name.toLowerCase() === name.toLowerCase());
-      const fileDate = todayDateStr();
-      const fileName = draftFile.name || (name.replace(/\s+/g, "_") + "_latest_" + fileDate + ".html");
-      let targetProg;
-
-      if (existingIdx >= 0) {
-        targetProg = ensureProgramBundle(state.programs[existingIdx]);
-        targetProg.fileName = fileName;
-        targetProg.fileDate = fileDate;
-        targetProg.fileContent = content || targetProg.fileContent || "";
-        targetProg.updatedAt = new Date().toLocaleString("ar");
+      const master = data.find(r => r.id === "alkazna_master_vault");
+      if (master && master.settings_json) {
+        if (Array.isArray(master.settings_json.programs)) state.programs = master.settings_json.programs;
+        if (Array.isArray(master.settings_json.accounts)) state.accounts = master.settings_json.accounts;
+        if (Array.isArray(master.settings_json.links)) state.links = master.settings_json.links;
       } else {
-        targetProg = ensureProgramBundle({
-          id: "prog_" + Date.now(),
-          name,
-          repo: document.getElementById("progRepo").value.trim(),
-          email: document.getElementById("progEmail").value.trim(),
-          recovery: document.getElementById("progRecovery").value.trim(),
-          liveUrl: document.getElementById("progLiveUrl").value.trim(),
-          storageLocation: document.getElementById("progStorageLocation").value.trim(),
-          supabaseUrl: document.getElementById("progSbUrl").value.trim().replace(/\/+$/, ""),
-          supabaseKey: document.getElementById("progSbKey").value.trim(),
-          detailsExpanded: false,
-          mode: "فعلي",
-          version: "latest_" + fileDate,
-          fileName,
-          fileDate,
-          fileContent: content,
-          isDemo: document.getElementById("progIsDemo").checked,
-          updatedAt: new Date().toLocaleString("ar")
-        });
-        state.programs.unshift(targetProg);
-      }
-      await pushSnapshotToSupabase(targetProg, targetProg.version || ("latest_" + fileDate), targetProg.fileContent, {
-        source_type: "latest_file"
-      });
-      await saveState(true);
-      showToast("تمت مزامنة أحدث ملف وحفظه داخل البرنامج والسحابة");
-    }
-
-    async function updateVersionSlotField(progId, slotId, field, value) {
-      const p = state.programs.find(x => x.id === progId);
-      if (!p) return;
-      ensureProgramBundle(p);
-      const slot = p.firstVersion.id === slotId
-        ? p.firstVersion
-        : p.threeVersions.find(s => s.id === slotId);
-      if (!slot) return;
-      slot[field] = field === "supabaseUrl" ? value.trim().replace(/\/+$/, "") : value;
-      p.updatedAt = new Date().toLocaleString("ar");
-      await persistStateToStorage();
-    }
-
-    async function adoptSlotVersion(progId, slotId) {
-      const p = state.programs.find(x => x.id === progId);
-      if (!p) return;
-      ensureProgramBundle(p);
-      const slot = p.firstVersion.id === slotId
-        ? p.firstVersion
-        : p.threeVersions.find(s => s.id === slotId);
-      if (!slot) return;
-
-      p.adoptedVersionId = slot.id;
-      p.adoptedVersionLabel = slot.title;
-      if (slot.progName) p.name = slot.progName;
-      if (slot.repo !== undefined) p.repo = slot.repo;
-      if (slot.email !== undefined) p.email = slot.email;
-      if (slot.recovery !== undefined) p.recovery = slot.recovery;
-      if (slot.liveUrl !== undefined) p.liveUrl = slot.liveUrl;
-      if (slot.storageLocation !== undefined) p.storageLocation = slot.storageLocation;
-      if (slot.supabaseUrl !== undefined) p.supabaseUrl = slot.supabaseUrl;
-      if (slot.supabaseKey !== undefined) p.supabaseKey = slot.supabaseKey;
-      if (slot.fileName) p.fileName = slot.fileName;
-      if (slot.fileDate) p.fileDate = slot.fileDate;
-      if (slot.fileContent) p.fileContent = slot.fileContent;
-      p.mode = "فعلي";
-      p.version = `${slot.slotKey}_${todayDateStr()}_${new Date().toTimeString().slice(0, 5).replace(":", "")}`;
-      p.updatedAt = new Date().toLocaleString("ar");
-
-      await pushSnapshotToSupabase(p, p.version, p.fileContent, {
-        source_type: "version_adopted",
-        adopted_version_id: slot.id,
-        adopted_version_label: slot.title
-      });
-      await saveState(true);
-      showToast(`تم اعتماد (${slot.title}) للبرنامج "${p.name}"`);
-    }
-
-    async function setProgramMode(progId, mode) {
-      const p = state.programs.find(x => x.id === progId);
-      if (!p) return;
-      p.mode = mode;
-      p.updatedAt = new Date().toLocaleString("ar");
-      await saveState(true);
-      showToast(`الوضع: ${mode}`);
-    }
-
-    function downloadProgramFile(id) {
-      const item = state.programs.find(p => p.id === id);
-      if (!item) return;
-      const safeName = `${item.fileDate || todayDateStr()}_${item.fileName || (item.name + ".html")}`;
-      const blob = new Blob([item.fileContent || ""], { type: "text/plain;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = safeName;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    async function deleteProgram(id) {
-      state.programs = state.programs.filter(p => p.id !== id);
-      await saveState(true);
-      showToast("تم حذف مربع البرنامج");
-    }
-
-    async function addEmailEntry() {
-      const addr = document.getElementById("emailAddr").value.trim();
-      const purpose = document.getElementById("emailPurpose").value.trim();
-      const recovery = document.getElementById("emailRecovery").value.trim();
-      if (!addr) {
-        showToast("أدخل البريد الإلكتروني");
-        return;
-      }
-      state.emails.unshift({ id: "em_" + Date.now(), addr, purpose, recovery });
-      document.getElementById("emailAddr").value = "";
-      document.getElementById("emailPurpose").value = "";
-      document.getElementById("emailRecovery").value = "";
-      await saveState(true);
-      showToast("تم حفظ الإيميل");
-    }
-
-    async function deleteEmail(id) {
-      state.emails = state.emails.filter(e => e.id !== id);
-      await saveState(true);
-    }
-
-    async function addNamedLink() {
-      const title = document.getElementById("linkTitle").value.trim();
-      const url = document.getElementById("linkUrl").value.trim();
-      if (!title || !url) {
-        showToast("أدخل اسم الرابط وعنوانه");
-        return;
-      }
-      state.links.unshift({ id: "lnk_" + Date.now(), title, url });
-      document.getElementById("linkTitle").value = "";
-      document.getElementById("linkUrl").value = "";
-      await saveState(true);
-      showToast("تم حفظ الرابط");
-    }
-
-    async function deleteLink(id) {
-      state.links = state.links.filter(l => l.id !== id);
-      await saveState(true);
-    }
-
-    async function saveSyncSettings() {
-      state.supabaseUrl = document.getElementById("sbUrlInput").value.trim().replace(/\/+$/, "");
-      state.supabaseKey = document.getElementById("sbKeyInput").value.trim();
-      await saveState(false);
-      showToast("تم حفظ بيانات اتصال Supabase");
-    }
-
-    async function pushSnapshotToSupabase(p, versionTag, sourceCode, extraMeta = {}) {
-      if (!state.supabaseUrl || !state.supabaseKey) return false;
-      const headers = {
-        apikey: state.supabaseKey,
-        Authorization: "Bearer " + state.supabaseKey,
-        "Content-Type": "application/json",
-        Prefer: "return=minimal"
-      };
-      const slug = (p.repo || p.name || "app").toLowerCase().replace(/[^a-z0-9_-]+/g, "_") || "app";
-      try {
-        const res = await fetch(`${state.supabaseUrl}/rest/v1/vault_sync_snapshots`, {
-          method: "POST",
-          headers,
-          body: JSON.stringify({
-            app_slug: slug,
-            app_name: p.name,
-            version_tag: versionTag,
-            source_code: sourceCode || "",
-            settings_json: Object.assign({
-              repo_name: p.repo || "",
-              primary_email: p.email || "",
-              recovery_info: p.recovery || "",
-              live_url: p.liveUrl || "",
-              storage_location: p.storageLocation || "",
-              program_supabase_url: p.supabaseUrl || "",
-              program_supabase_key: p.supabaseKey || "",
-              mode: p.mode || "فعلي",
-              adopted_version_id: p.adoptedVersionId || "",
-              adopted_version_label: p.adoptedVersionLabel || "",
-              file_name: p.fileName || "",
-              file_date: p.fileDate || todayDateStr(),
-              firstVersion: p.firstVersion || null,
-              threeVersions: p.threeVersions || null
-            }, extraMeta)
-          })
-        });
-        return res.ok;
-      } catch (e) {
-        return false;
-      }
-    }
-
-    async function syncWithSupabase() {
-      if (!state.supabaseUrl || !state.supabaseKey) {
-        document.getElementById("cloudStatusBadge").textContent = "السحابة: غير متصلة";
-        return false;
-      }
-      const headers = {
-        apikey: state.supabaseKey,
-        Authorization: "Bearer " + state.supabaseKey,
-        "Content-Type": "application/json",
-        Prefer: "resolution=merge-duplicates,return=minimal"
-      };
-      const cloudPayloadObj = activePassword
-        ? await encryptStateObject(state, activePassword)
-        : Object.assign({ encrypted: false }, state);
-
-      try {
-        const res = await fetch(`${state.supabaseUrl}/rest/v1/khazna_programs?on_conflict=id`, {
-          method: "POST",
-          headers,
-          body: JSON.stringify({
-            id: CLOUD_ROW_ID,
-            app_name: "الخزنة",
-            repo_name: (state.programs[0] && state.programs[0].repo) || "",
-            primary_email: (state.programs[0] && state.programs[0].email) || "",
-            notes: JSON.stringify({ encrypted: !!activePassword, settings_json: cloudPayloadObj }),
-            settings_json: cloudPayloadObj,
-            updated_at: new Date().toISOString()
-          })
-        });
-        if (!res.ok) {
-          const txt = await res.text();
-          showAlert("تعذّر الرفع إلى قاعدة البيانات السحابية (Supabase): " + txt.slice(0, 140));
-          return false;
-        }
-        for (const p of state.programs.slice(0, 10)) {
-          await pushSnapshotToSupabase(p, p.version || ("sync_" + todayDateStr()), p.fileContent, { source_type: "cloud_sync" });
-        }
-        document.getElementById("cloudStatusBadge").textContent = "السحابة: متصلة";
-        return true;
-      } catch (err) {
-        showAlert("تعذّر الوصول إلى Supabase أثناء المزامنة (تحقق من VPN أو الرابط): " + (err && err.message ? err.message : "Failed to fetch"));
-        return false;
-      }
-    }
-
-    async function safeGetRows(endpointUrl, headers) {
-      const res = await fetch(endpointUrl, { method: "GET", headers });
-      const text = await res.text();
-      let json = null;
-      try { json = text ? JSON.parse(text) : null; } catch (_) {}
-      return { ok: res.ok, status: res.status, json, rawText: text };
-    }
-
-    async function fetchFromSupabase(notify = false) {
-      const url = (document.getElementById("sbUrlInput")?.value || state.supabaseUrl || "").trim().replace(/\/+$/, "");
-      const key = (document.getElementById("sbKeyInput")?.value || state.supabaseKey || "").trim();
-      state.supabaseUrl = url;
-      state.supabaseKey = key;
-
-      if (!url || !key) {
-        document.getElementById("cloudStatusBadge").textContent = "السحابة: غير متصلة";
-        if (notify) showAlert("أدخل رابط مشروع Supabase ومفتاح anon key أولاً للجلب من قاعدة البيانات عبر السحابة.");
-        return false;
+        state.programs = data
+          .filter(r => r.id !== "alkazna_master_vault")
+          .map(r => ({
+            id: r.id,
+            app_name: r.app_name || "برنامج بدون اسم",
+            url: (r.settings_json && r.settings_json.url) || "",
+            repo_name: r.repo_name || "",
+            primary_email: r.primary_email || "",
+            notes: r.notes || "",
+            sandbox: !!(r.settings_json && r.settings_json.sandbox),
+            code: (r.settings_json && r.settings_json.code) || "",
+            backups: (r.settings_json && r.settings_json.backups) || [null, null, null],
+            updatedAt: r.updated_at || new Date().toISOString()
+          }));
       }
 
-      const headers = {
-        apikey: key,
-        Authorization: "Bearer " + key,
-        "Content-Type": "application/json"
-      };
-
-      try {
-        const mainRes = await safeGetRows(`${url}/rest/v1/khazna_programs?id=eq.${encodeURIComponent(CLOUD_ROW_ID)}&select=*`, headers);
-        let snapRes = await safeGetRows(`${url}/rest/v1/vault_sync_snapshots?select=*&limit=30`, headers);
-        if (!snapRes.ok) {
-          snapRes = await safeGetRows(`${url}/rest/v1/vault_sync_snapshots?limit=30`, headers);
-        }
-
-        if (!mainRes.ok && !snapRes.ok) {
-          const detail = mainRes.rawText || snapRes.rawText || `HTTP ${mainRes.status}`;
-          showAlert("فشل جلب البيانات من قاعدة البيانات السحابية (تحقق من الجداول و Data API): " + detail.slice(0, 160));
-          return false;
-        }
-
-        let cloudState = null;
-        if (mainRes.ok && Array.isArray(mainRes.json) && mainRes.json[0]) {
-          const row = mainRes.json[0];
-          if (row.settings_json && typeof row.settings_json === "object") {
-            if (row.settings_json.encrypted) {
-              if (!activePassword) {
-                showAlert("البيانات السحابية مشفّرة؛ أدخل كلمة السر لفك تشفيرها بعد الجلب.");
-              } else {
-                cloudState = await decryptEnvelopeObject(row.settings_json, activePassword);
-              }
-            } else {
-              cloudState = row.settings_json;
-            }
-          }
-        }
-
-        const nextPrograms = cloudState && Array.isArray(cloudState.programs)
-          ? cloudState.programs.map(ensureProgramBundle)
-          : state.programs.map(ensureProgramBundle);
-        const nextEmails = cloudState && Array.isArray(cloudState.emails) ? cloudState.emails : state.emails;
-        const nextLinks = cloudState && Array.isArray(cloudState.links) ? cloudState.links : state.links;
-
-        if (snapRes.ok && Array.isArray(snapRes.json)) {
-          snapRes.json.forEach((s, i) => {
-            const name = s.app_name || s.app_slug || `ملف سحابي #${i + 1}`;
-            const sj = (s.settings_json && typeof s.settings_json === "object") ? s.settings_json : {};
-            const idx = nextPrograms.findIndex(p => p.name.toLowerCase() === String(name).toLowerCase());
-            const entry = ensureProgramBundle({
-              id: idx >= 0 ? nextPrograms[idx].id : ("cloud_prog_" + (s.id || (Date.now() + "_" + i))),
-              name,
-              repo: sj.repo_name || (idx >= 0 ? nextPrograms[idx].repo : ""),
-              email: sj.primary_email || (idx >= 0 ? nextPrograms[idx].email : ""),
-              recovery: sj.recovery_info || (idx >= 0 ? nextPrograms[idx].recovery : ""),
-              liveUrl: sj.live_url || (idx >= 0 ? nextPrograms[idx].liveUrl : ""),
-              storageLocation: sj.storage_location || (idx >= 0 ? nextPrograms[idx].storageLocation : ""),
-              supabaseUrl: sj.program_supabase_url || (idx >= 0 ? nextPrograms[idx].supabaseUrl : ""),
-              supabaseKey: sj.program_supabase_key || (idx >= 0 ? nextPrograms[idx].supabaseKey : ""),
-              detailsExpanded: idx >= 0 ? !!nextPrograms[idx].detailsExpanded : false,
-              mode: sj.mode || (idx >= 0 ? nextPrograms[idx].mode : "فعلي"),
-              version: s.version_tag || "cloud_sync",
-              adoptedVersionId: sj.adopted_version_id || (idx >= 0 ? nextPrograms[idx].adoptedVersionId : null),
-              adoptedVersionLabel: sj.adopted_version_label || (idx >= 0 ? nextPrograms[idx].adoptedVersionLabel : ""),
-              fileName: sj.file_name || `${name.replace(/\s+/g, "_")}_${s.version_tag || "cloud"}.html`,
-              fileDate: sj.file_date || (s.created_at || todayDateStr()).slice(0, 10),
-              fileContent: s.source_code || (idx >= 0 ? nextPrograms[idx].fileContent : ""),
-              firstVersion: sj.firstVersion || (idx >= 0 ? nextPrograms[idx].firstVersion : null),
-              threeVersions: sj.threeVersions || (idx >= 0 ? nextPrograms[idx].threeVersions : null),
-              updatedAt: new Date().toLocaleString("ar")
-            });
-            if (idx >= 0) nextPrograms[idx] = entry;
-            else nextPrograms.unshift(entry);
-          });
-        }
-
-        state.programs = nextPrograms;
-        state.emails = nextEmails;
-        state.links = nextLinks;
-        state.lastSync = new Date().toLocaleString("ar");
-        dismissAlertBanner();
-        document.getElementById("cloudStatusBadge").textContent = "السحابة: متصلة";
-        await persistStateToStorage();
-        renderAll();
-        if (notify) showToast("تم جلب الملفات وكامل بيانات الإدارة والتحكم من قاعدة البيانات عبر السحابة");
-        return true;
-      } catch (err) {
-        showAlert("خطأ في الشبكة أثناء الجلب من السحابة (تأكد من تفعيل VPN والاتصال بالإنترنت): " + (err && err.message ? err.message : "Failed to fetch"));
-        return false;
-      }
+      saveState();
+      badge.textContent = "تم الجلب من السحابة ✓";
+      badge.className = "badge green";
+      showAlert(`تم جلب (${state.programs.length}) برنامج/ملف من قاعدة بيانات Supabase بنجاح!`, true);
+    } catch (err) {
+      badge.textContent = "تعذر الجلب";
+      badge.className = "badge amber";
+      showAlert(`خطأ في الشبكة أثناء الجلب من السحابة (تأكد من تفعيل VPN والاتصال بالإنترنت): ${err.message}`);
     }
+  }
 
-    async function syncCloudImmediately() {
-      state.supabaseUrl = document.getElementById("sbUrlInput").value.trim().replace(/\/+$/, "");
-      state.supabaseKey = document.getElementById("sbKeyInput").value.trim();
-      await persistStateToStorage();
-      await syncNow(true);
-    }
-
-    async function syncNow(manual = true) {
-      if (isLockedSession) return;
-      state.lastSync = new Date().toLocaleString("ar");
-      await persistStateToStorage();
-      document.getElementById("lastSyncText").value = state.lastSync;
-      document.getElementById("syncStatusBadge").textContent = manual ? "تمت المزامنة الفورية" : "مزامنة تلقائية";
-      const ok = await syncWithSupabase();
-      if (manual) {
-        showToast(ok ? "تمت مزامنة السحابة واللقطات فوراً" : "تعذّر الاتصال بالسحابة — تحقق من إعدادات Supabase");
-      }
-    }
-
-    async function exportBackup() {
-      const payload = activePassword ? await encryptStateObject(state, activePassword) : Object.assign({ encrypted: false }, state);
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `khazna_${todayDateStr()}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function esc(str) {
-      return String(str || "").replace(/[&<>"']/g, m => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
-    }
-
-    function renderSlotFieldsCard(progId, slot, adoptedId) {
-      const isAdopted = adoptedId === slot.id;
-      const cls = `${slot.isFirstLive ? "first-live" : ""} ${isAdopted ? "adopted-slot" : ""}`;
-      return `
-        <div class="version-card ${cls}">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
-            <strong>${esc(slot.title)}</strong>
-            ${isAdopted ? '<span class="badge ok">معتمدة</span>' : '<span class="badge">جاهزة</span>'}
-          </div>
-
-          <div class="grid-2">
-            <div>
-              <label class="lbl">اسم البرنامج</label>
-              <input type="text" value="${esc(slot.progName)}" onchange="updateVersionSlotField('${progId}','${slot.id}','progName',this.value)" />
-            </div>
-            <div>
-              <label class="lbl">المستودع</label>
-              <input type="text" value="${esc(slot.repo)}" onchange="updateVersionSlotField('${progId}','${slot.id}','repo',this.value)" />
-            </div>
-            <div>
-              <label class="lbl">الإيميل</label>
-              <input type="email" value="${esc(slot.email)}" onchange="updateVersionSlotField('${progId}','${slot.id}','email',this.value)" />
-            </div>
-            <div>
-              <label class="lbl">معلومات الاستعادة</label>
-              <input type="text" value="${esc(slot.recovery)}" onchange="updateVersionSlotField('${progId}','${slot.id}','recovery',this.value)" />
-            </div>
-            <div>
-              <label class="lbl">رابط البرنامج</label>
-              <input type="url" value="${esc(slot.liveUrl)}" onchange="updateVersionSlotField('${progId}','${slot.id}','liveUrl',this.value)" />
-            </div>
-            <div>
-              <label class="lbl">مكان حفظ الملف</label>
-              <input type="text" value="${esc(slot.storageLocation)}" onchange="updateVersionSlotField('${progId}','${slot.id}','storageLocation',this.value)" />
-            </div>
-            <div>
-              <label class="lbl">رابط Supabase (Project URL)</label>
-              <input type="url" value="${esc(slot.supabaseUrl || "")}" placeholder="https://xxxx.supabase.co" onchange="updateVersionSlotField('${progId}','${slot.id}','supabaseUrl',this.value)" />
-            </div>
-            <div>
-              <label class="lbl">مفتاح Supabase (anon key)</label>
-              <input type="text" value="${esc(slot.supabaseKey || "")}" placeholder="eyJhbGciOi..." onchange="updateVersionSlotField('${progId}','${slot.id}','supabaseKey',this.value)" />
-            </div>
-          </div>
-
-          <div style="margin-top:8px;">
-            <label class="lbl">ملاحظات ومعلومات النسخة</label>
-            <input type="text" value="${esc(slot.notes)}" onchange="updateVersionSlotField('${progId}','${slot.id}','notes',this.value)" />
-          </div>
-
-          <div class="row-actions">
-            <button type="button" class="btn ${isAdopted ? "btn-success" : "btn-primary"}" onclick="adoptSlotVersion('${progId}','${slot.id}')">✅ اعتماد النسخة</button>
-          </div>
-        </div>
-      `;
-    }
-
-    function renderAll() {
-      document.getElementById("encStatusBadge").textContent = activePassword ? "التشفير: نشط (AES-256)" : "التشفير: غير مفعّل";
-      document.getElementById("programsCount").textContent = state.programs.length;
-      document.getElementById("emailsCount").textContent = state.emails.length;
-      document.getElementById("linksCount").textContent = state.links.length;
-      document.getElementById("lastSyncText").value = state.lastSync;
-      document.getElementById("sbUrlInput").value = state.supabaseUrl || "";
-      document.getElementById("sbKeyInput").value = state.supabaseKey || "";
-      document.getElementById("vaultPasswordInput").value = activePassword || "";
-
-      const ref = extractSupabaseProjectRef(state.supabaseUrl);
-      document.getElementById("sbProjectHint").textContent = ref
-        ? `المشروع المرتبط بالإدارة والتحكم حالياً: ${ref} — اضغط لفتح لوحته أو صفحة مفاتيحه مباشرة:`
-        : "اضغط لفتح لوحة مشاريع Supabase أو الصق رابط مشروع الإدارة والتحكم بضغطة واحدة:";
-      document.getElementById("cloudStatusBadge").textContent =
-        (state.supabaseUrl && state.supabaseKey) ? `السحابة: متصلة (${ref || "Supabase"})` : "السحابة: غير متصلة";
-
-      document.getElementById("programsList").innerHTML = state.programs.map(rawProg => {
-        const p = ensureProgramBundle(rawProg);
-        const mode = p.mode || "فعلي";
-        const adoptedId = p.adoptedVersionId || p.firstVersion.id;
-        const adoptedLabel = p.adoptedVersionLabel || p.firstVersion.title;
-        const progSbRef = extractSupabaseProjectRef(p.supabaseUrl);
-        const isExpanded = !!p.detailsExpanded;
-
+  function renderAll() {
+    document.getElementById("progCount").textContent = state.programs.length;
+    const list = document.getElementById("programsList");
+    if (state.programs.length === 0) {
+      list.innerHTML = `<p style="color:var(--muted);font-size:0.86rem;margin:10px 0 0;">لا توجد برامج بعد — أضف برنامجك من النموذج بالأسفل أو اضغط «☁️ جلب الملفات من السحابة».</p>`;
+    } else {
+      list.innerHTML = state.programs.map(p => {
+        const b = p.backups || [null, null, null];
         return `
-          <div class="item-box ${p.isDemo ? "is-demo" : ""}">
-            <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;">
-              <strong>🚀 ${esc(p.name)} <span class="badge">${esc(mode)}</span> <span class="badge ok">معتمد: ${esc(adoptedLabel)}</span> ${progSbRef ? `<span class="badge cloud">Supabase: ${esc(progSbRef)}</span>` : ""}</strong>
-              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                <span class="muted">الملف: ${esc(p.fileName || "")} (${esc(p.fileDate || "")})</span>
-                <button type="button" class="btn ${isExpanded ? "btn-warn" : "btn-primary"}" onclick="toggleProgramDetails('${p.id}')">
-                  ${isExpanded ? "🙈 إخفاء التفاصيل والنسخ" : "👁️ إظهار التفاصيل والنسخ"}
-                </button>
+          <div class="prog-item">
+            <div class="prog-head">
+              <div>
+                <strong>${p.app_name}</strong>
+                ${p.sandbox ? '<span class="badge amber">تجريبي</span>' : ''}
+                <div style="font-size:0.78rem;color:var(--muted);">${p.repo_name || ''} ${p.primary_email ? '• ' + p.primary_email : ''}</div>
+              </div>
+              <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                ${p.url ? `<a class="btn btn-sm" href="${p.url}" target="_blank">فتح</a>` : ''}
+                <button class="btn-sm btn-sky" onclick="copyProgramCode('${p.id}', -1)">نسخ الكود</button>
+                <button class="btn-sm" onclick="editProgram('${p.id}')">تعديل</button>
+                <button class="btn-sm btn-danger" onclick="deleteProgram('${p.id}')">حذف</button>
               </div>
             </div>
-
-            <div class="${isExpanded ? "" : "hidden"}">
-              <div class="sub-panel">
-                <strong>📌 بيانات ومعلومات البرنامج</strong>
-                <div class="muted" style="margin-top:4px;">
-                  المستودع: <strong>${esc(p.repo || "غير محدد")}</strong> • الإيميل: <strong>${esc(p.email || "غير محدد")}</strong> • مكان الحفظ: <strong>${esc(p.storageLocation || "غير محدد")}</strong>
-                </div>
-                ${p.recovery ? `<div class="muted">معلومات الاستعادة: ${esc(p.recovery)}</div>` : ""}
-                ${p.liveUrl ? `<div class="muted">الرابط: ${esc(p.liveUrl)}</div>` : ""}
-              </div>
-
-              <div class="sub-panel" style="border-color:rgba(56,189,248,0.45);">
-                <strong>🗄️ قاعدة بيانات Supabase الخاصة ببرنامج «${esc(p.name)}»</strong>
-                <div class="grid-2" style="margin-top:6px;">
-                  <div>
-                    <label class="lbl">رابط مشروع Supabase (Project URL)</label>
-                    <input type="url" value="${esc(p.supabaseUrl || "")}" placeholder="https://xxxx.supabase.co" onchange="updateProgramSupabaseField('${p.id}','supabaseUrl',this.value)" />
-                  </div>
-                  <div>
-                    <label class="lbl">مفتاح Supabase العام (anon key)</label>
-                    <input type="text" value="${esc(p.supabaseKey || "")}" placeholder="eyJhbGciOi..." onchange="updateProgramSupabaseField('${p.id}','supabaseKey',this.value)" />
+            <div class="slots">
+              ${[0, 1, 2].map(i => `
+                <div class="slot-box">
+                  <div>نسخة ${i + 1}: ${b[i] ? '✅ محفوظة' : 'فارغة'}</div>
+                  <div style="display:flex;gap:4px;margin-top:4px;">
+                    <button class="btn-sm" style="padding:3px 6px;font-size:0.72rem;" onclick="saveToSlot('${p.id}', ${i})">تثبيت</button>
+                    ${b[i] ? `<button class="btn-sm" style="padding:3px 6px;font-size:0.72rem;" onclick="copyProgramCode('${p.id}', ${i})">نسخ</button>` : ''}
                   </div>
                 </div>
-                <div class="row-actions">
-                  <button type="button" class="btn btn-primary" onclick="openProgramSupabaseOneClick('${p.id}','project')">🌐 فتح Supabase البرنامج</button>
-                  <button type="button" class="btn btn-ghost" onclick="openProgramSupabaseOneClick('${p.id}','api')">🔑 مفاتيح API</button>
-                  <button type="button" class="btn btn-ghost" onclick="copyTextValue('${esc(p.supabaseUrl || "")}','رابط Supabase')">📋 نسخ الرابط</button>
-                  <button type="button" class="btn btn-ghost" onclick="copyTextValue('${esc(p.supabaseKey || "")}','مفتاح Supabase')">📋 نسخ المفتاح</button>
-                </div>
-              </div>
-
-              <div class="row-actions">
-                <button type="button" class="btn btn-success" onclick="setProgramMode('${p.id}','فعلي')">فعلي</button>
-                <button type="button" class="btn btn-warn" onclick="setProgramMode('${p.id}','تجريبي')">تجريبي</button>
-                <button type="button" class="btn btn-soft-danger" onclick="setProgramMode('${p.id}','إيقاف')">إيقاف</button>
-                <button type="button" class="btn btn-ghost" onclick="downloadProgramFile('${p.id}')">⬇️ تنزيل الملف</button>
-                <button type="button" class="btn btn-soft-danger" onclick="deleteProgram('${p.id}')">🗑️ حذف المربع</button>
-              </div>
-
-              <div class="unified-bundle-box">
-                <strong>📦 النسخة الأولى للبرنامج الفعلي + ثلاث نسخ جاهزة تلقائياً</strong>
-                ${renderSlotFieldsCard(p.id, p.firstVersion, adoptedId)}
-                <div class="three-versions-grid">
-                  ${p.threeVersions.map(slot => renderSlotFieldsCard(p.id, slot, adoptedId)).join("")}
-                </div>
-              </div>
+              `).join("")}
             </div>
-
-            <button type="button" class="btn-big-plus" onclick="addFullProgramBoxBelow('${p.id}')">+</button>
           </div>
         `;
-      }).join("") || `<div class="muted" style="margin-top:10px;">لا توجد برامج بعد — اضغط «+ إضافة مربع برنامج كامل» أو «☁️ جلب الملفات من السحابة».</div>`;
-
-      document.getElementById("emailsList").innerHTML = state.emails.map(e => `
-        <div class="item-box">
-          <strong>✉️ ${esc(e.addr)}</strong>
-          ${e.purpose ? `<div class="muted">الغرض: ${esc(e.purpose)}</div>` : ""}
-          ${e.recovery ? `<div class="muted">الاستعادة: ${esc(e.recovery)}</div>` : ""}
-          <div class="row-actions">
-            <button type="button" class="btn btn-soft-danger" onclick="deleteEmail('${e.id}')">🗑️ حذف</button>
-          </div>
-        </div>
-      `).join("") || `<div class="muted" style="margin-top:10px;">لا توجد إيميلات.</div>`;
-
-      document.getElementById("linksList").innerHTML = state.links.map(l => `
-        <div class="item-box">
-          <strong>🔗 ${esc(l.title)}</strong>
-          <div class="muted" style="word-break:break-all;margin-top:4px;">
-            <a href="${esc(l.url)}" target="_blank" rel="noopener" style="color:#7dd3fc;">${esc(l.url)}</a>
-          </div>
-          <div class="row-actions">
-            <button type="button" class="btn btn-soft-danger" onclick="deleteLink('${l.id}')">🗑️ حذف</button>
-          </div>
-        </div>
-      `).join("") || `<div class="muted" style="margin-top:10px;">لا توجد روابط.</div>`;
+      }).join("");
     }
 
-    (function initApp() {
-      const env = readRawEnvelope();
-      if (env && env.encrypted) {
-        isLockedSession = true;
-      } else if (env) {
-        state = Object.assign(defaultState(), env);
-        state.programs = (state.programs || []).map(ensureProgramBundle);
-        isLockedSession = false;
-      }
-      renderAll();
-      updateLockOverlay();
+    document.getElementById("accountsList").innerHTML = state.accounts.map(a => `
+      <div class="prog-item prog-head">
+        <div>
+          <strong>${a.service || "حساب"}</strong> — <span class="ltr">${a.email}</span>
+          <div style="color:var(--muted);font-size:0.82rem;" class="ltr">${a.pass}</div>
+        </div>
+        <button class="btn-sm btn-danger" onclick="deleteAccount('${a.id}')">حذف</button>
+      </div>
+    `).join("");
 
-      if (!isLockedSession && state.supabaseUrl && state.supabaseKey) {
-        fetchFromSupabase(false);
-      }
-    })();
-  </script>
+    document.getElementById("linksList").innerHTML = state.links.map(l => `
+      <div class="prog-item prog-head">
+        <strong>${l.title}</strong>
+        <div style="display:flex;gap:4px;">
+          <a class="btn btn-sm btn-sky" href="${l.url}" target="_blank">فتح الرابط</a>
+          <button class="btn-sm btn-danger" onclick="deleteLink('${l.id}')">حذف</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function openSupabaseDashboard() {
+    const ref = cleanUrl(state.sbUrl).replace("https://", "").split(".")[0] || "bdoollwkmrodooolgptr";
+    window.open(`https://supabase.com/dashboard/project/${ref}`, "_blank");
+  }
+
+  function openSupabaseKeys() {
+    const ref = cleanUrl(state.sbUrl).replace("https://", "").split(".")[0] || "bdoollwkmrodooolgptr";
+    window.open(`https://supabase.com/dashboard/project/${ref}/settings/api`, "_blank");
+  }
+
+  function lockVault() {
+    if (!state.pin) {
+      switchTab("cloud");
+      showAlert("عيّن رمز قفل في قسم (⚙️ السحابة والتشفير) أولاً لتفعيل القفل.");
+      return;
+    }
+    document.getElementById("lockScreen").classList.add("show");
+  }
+
+  function unlockVault() {
+    const val = document.getElementById("unlockPinInput").value.trim();
+    if (val === state.pin) {
+      document.getElementById("unlockPinInput").value = "";
+      document.getElementById("lockScreen").classList.remove("show");
+    } else {
+      alert("رمز القفل غير صحيح");
+    }
+  }
+
+  function exportJsonBackup() {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `alkazna_backup_${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+  }
+
+  loadState();
+</script>
 </body>
 </html>
