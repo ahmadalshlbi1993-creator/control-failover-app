@@ -198,6 +198,33 @@
       color: var(--primary);
       margin-bottom: 6px;
     }
+    .quick-item {
+      background: #0d1729;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-top: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .quick-val {
+      font-size: 0.78rem;
+      color: var(--muted);
+      word-break: break-all;
+      flex: 1;
+      min-width: 180px;
+      white-space: pre-line;
+    }
+    .inline-link {
+      color: var(--primary);
+      text-decoration: underline;
+      word-break: break-all;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -225,9 +252,57 @@
       padding: 16px;
     }
     .lock-screen.show { display: flex; }
+
+    /* واجهة التمويه: صفحة ويب غير متوفرة / فارغة تفتح بـ 5 نقرات */
+    .decoy-screen {
+      position: fixed;
+      inset: 0;
+      background: #ffffff;
+      color: #1f2937;
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .decoy-screen.show { display: flex; }
+    .decoy-box {
+      max-width: 420px;
+      width: 100%;
+    }
+    .decoy-code {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: #9ca3af;
+      margin: 0 0 8px;
+      letter-spacing: 1px;
+    }
+    .decoy-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #374151;
+      margin: 0 0 6px;
+    }
+    .decoy-sub {
+      font-size: 0.85rem;
+      color: #6b7280;
+      margin: 0;
+    }
   </style>
 </head>
 <body>
+
+<!-- شاشة التمويه الافتراضية: تبدو كصفحة ويب غير متوفرة/فارغة وتفتح بـ 5 نقرات -->
+<div id="decoyScreen" class="decoy-screen show" onclick="handleDecoyTap(event)">
+  <div class="decoy-box">
+    <p class="decoy-code">404</p>
+    <p class="decoy-title">الصفحة غير متوفرة حالياً</p>
+    <p class="decoy-sub">المحتوى فارغ أو تم إيقافه مؤقتاً.</p>
+  </div>
+</div>
 
 <div id="lockScreen" class="lock-screen">
   <div class="card" style="width:100%;max-width:400px;text-align:center;">
@@ -235,6 +310,7 @@
     <p style="color:var(--muted);font-size:0.9rem;">أدخل رمز القفل لفتح بيانات الخزنة المحفوظة محلياً</p>
     <input type="password" id="unlockPinInput" placeholder="رمز القفل..." class="ltr" />
     <button class="btn-sky" style="width:100%;margin-top:10px;" onclick="unlockVault()">فتح الخزنة</button>
+    <button class="btn-sm" style="width:100%;margin-top:8px;" onclick="showDecoyScreen()">العودة لصفحة التمويه</button>
   </div>
 </div>
 
@@ -250,7 +326,10 @@
   <div class="card">
     <div class="header-top">
       <h1 class="title">🔐 الخزنة — الإدارة والتحكم</h1>
-      <span id="encBadge" class="badge">القفل: غير مفعّل</span>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+        <span id="encBadge" class="badge">القفل: غير مفعّل</span>
+        <button type="button" class="btn-sm" onclick="showDecoyScreen()">🫥 تمويه</button>
+      </div>
     </div>
     <div class="badges">
       <span id="syncStatusBadge" class="badge">جاهز للمزامنة</span>
@@ -274,7 +353,7 @@
         <button class="btn-sm" onclick="toggleSavedList()">فتح / إغلاق القائمة</button>
       </div>
       <p style="color:var(--muted);font-size:0.8rem;margin:0 0 8px;">
-        اضغط على مستطيل أي برنامج لفتح مستطيلاته الأربعة (الأساسية + الاحتياطية 1/2/3)، معلومات النسخ التلقائية، معلومات البرنامج، وملفيه المنفصلين.
+        اضغط على مستطيل أي برنامج لفتح النسخ الأربع، خانات المعلومات السريعة والمفاتيح والروابط، وملفي الكود والمعلومات مع الكود. أي رابط في أي خانة قابل للضغط مباشرة.
       </p>
       <div id="programsList"></div>
     </div>
@@ -352,25 +431,31 @@
       </div>
 
       <div class="sub-box">
-        <div class="sub-title">📁 الملفان المنفصلان والمزامنة السحابية</div>
+        <div class="sub-title">📁 ملفات البرنامج ومزامنتها سحابياً</div>
 
         <label>رفع ملف الكود (HTML / JS / JSON / TXT)</label>
         <input type="file" id="progFileInput" onchange="handleCodeFileUpload(event)" />
 
         <div class="label-row">
           <label>1) محتوى ملف الكود لوحده (النسخة الأساسية)</label>
-          <button type="button" class="btn-sm" onclick="copyFieldVal('progCode')">نسخ الكود</button>
-        </div>
-        <textarea id="progCode" class="ltr" placeholder="الصق كود البرنامج هنا أو اختر ملفاً من الأعلى..."></textarea>
-
-        <div class="label-row">
-          <label>2) ملف كامل المعلومات والمفاتيح والروابط وكلمات السر (مزامنة إضافية اختيارية أو توليد تلقائي)</label>
-          <div style="display:flex;gap:4px;">
-            <button type="button" class="btn-sm" onclick="generateFullInfoDocIntoForm()">توليد من الحقول</button>
-            <button type="button" class="btn-sm" onclick="copyFieldVal('progFullDoc')">نسخ الملف</button>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;">
+            <button type="button" class="btn-sm" onclick="copyFieldVal('progCode')">نسخ</button>
+            <button type="button" class="btn-sm btn-sky" onclick="saveFormFile('code')">حفظ كملف</button>
+            <button type="button" class="btn-sm btn-green" onclick="shareFormFile('code')">مشاركة</button>
           </div>
         </div>
-        <textarea id="progFullDoc" placeholder="يُحفظ كملف مستقل باسم البرنامج لكل المعلومات والمفاتيح والروابط وكلمات السر..."></textarea>
+        <textarea id="progCode" class="ltr" placeholder="الصق كود البرنامج هنا أو اختر ملفاً من الأعلى (يمكن حفظه أو مشاركته حتى لو كان فارغاً)..."></textarea>
+
+        <div class="label-row">
+          <label>2) ملف المعلومات مع الكود (المعلومات والمفاتيح والروابط وكلمات السر + الكود)</label>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;">
+            <button type="button" class="btn-sm" onclick="generateFullInfoDocIntoForm()">توليد مع الكود</button>
+            <button type="button" class="btn-sm" onclick="copyFieldVal('progFullDoc')">نسخ</button>
+            <button type="button" class="btn-sm btn-sky" onclick="saveFormFile('infoWithCode')">حفظ كملف</button>
+            <button type="button" class="btn-sm btn-green" onclick="shareFormFile('infoWithCode')">مشاركة</button>
+          </div>
+        </div>
+        <textarea id="progFullDoc" placeholder="ملف المعلومات مع الكود (يمكن حفظه أو مشاركته حتى لو كان فارغاً)..."></textarea>
       </div>
 
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:12px;">
@@ -456,6 +541,25 @@
   let listOpen = true;
   let openDrawers = {};
   let openBackupInfos = {};
+  let decoyTaps = [];
+
+  function handleDecoyTap() {
+    const now = Date.now();
+    decoyTaps = decoyTaps.filter(t => now - t < 2000);
+    decoyTaps.push(now);
+    if (decoyTaps.length >= 5) {
+      decoyTaps = [];
+      document.getElementById("decoyScreen").classList.remove("show");
+      if (state.pin) {
+        document.getElementById("lockScreen").classList.add("show");
+      }
+    }
+  }
+
+  function showDecoyScreen() {
+    decoyTaps = [];
+    document.getElementById("decoyScreen").classList.add("show");
+  }
 
   function cleanUrl(u) {
     let v = (u || "").trim().replace(/\/+$/, "");
@@ -478,16 +582,32 @@
       .replace(/"/g, "&quot;");
   }
 
-  function copyTextNow(txt, label = "تم النسخ") {
-    if (!txt) {
-      showAlert("لا يوجد محتوى لنسخه في هذه الخانة.");
-      return;
+  // يحوّل أي رابط داخل النصوص إلى رابط قابل للنقر المباشر دون كسر باقي النص
+  function linkifyText(str) {
+    const raw = String(str || "");
+    if (!raw) return "فارغ";
+    const urlRegex = /(https?:\/\/[^\s<>"']+)/g;
+    let out = "";
+    let lastIdx = 0;
+    let match;
+    while ((match = urlRegex.exec(raw)) !== null) {
+      out += escHtml(raw.slice(lastIdx, match.index));
+      const cleanHref = match[0].replace(/[),.;]+$/, "");
+      const trailing = match[0].slice(cleanHref.length);
+      out += `<a class="inline-link" href="${escHtml(cleanHref)}" target="_blank" rel="noopener noreferrer">${escHtml(cleanHref)}</a>${escHtml(trailing)}`;
+      lastIdx = match.index + match[0].length;
     }
-    navigator.clipboard.writeText(txt).then(() => {
+    out += escHtml(raw.slice(lastIdx));
+    return out;
+  }
+
+  function copyTextNow(txt, label = "تم النسخ") {
+    const val = txt || "";
+    navigator.clipboard.writeText(val).then(() => {
       showAlert(`${label} إلى الحافظة بنجاح.`, true);
     }).catch(() => {
       const ta = document.createElement("textarea");
-      ta.value = txt;
+      ta.value = val;
       document.body.appendChild(ta);
       ta.select();
       document.execCommand("copy");
@@ -534,7 +654,7 @@
     });
   }
 
-  function buildFullInfoDocument(p) {
+  function buildFullInfoWithCodeDocument(p) {
     const info = p.info || {};
     const bLines = (p.backups || []).map((s, idx) => {
       if (!s) return `النسخة الاحتياطية ${idx + 1}: فارغة`;
@@ -542,7 +662,7 @@
     }).join("\n\n");
 
     return [
-      `=== ${p.app_name || "برنامج"} — ملف كامل المعلومات والمفاتيح والروابط ===`,
+      `=== ${p.app_name || "برنامج"} — ملف المعلومات مع الكود ===`,
       `تاريخ التحديث: ${p.updatedAt || new Date().toISOString()}`,
       `الرابط الأساسي: ${p.url || ""}`,
       `مكان الحفظ / المستودع: ${p.repo_name || ""}`,
@@ -565,7 +685,10 @@
       info.changelog || "",
       ``,
       `--- 6) معلومات النسخ الاحتياطية (1 / 2 / 3) المولّدة تلقائياً ---`,
-      bLines
+      bLines,
+      ``,
+      `=== الكود المصدري الكامل (${p.app_name || "برنامج"}) ===`,
+      p.code || ""
     ].join("\n");
   }
 
@@ -576,6 +699,7 @@
       repo_name: document.getElementById("progRepo").value.trim(),
       primary_email: document.getElementById("progEmail").value.trim(),
       notes: document.getElementById("progNotes").value.trim(),
+      code: document.getElementById("progCode").value || "",
       updatedAt: new Date().toISOString(),
       backups: [null, null, null],
       info: {
@@ -586,8 +710,101 @@
         changelog: document.getElementById("infoChangelog").value
       }
     };
-    document.getElementById("progFullDoc").value = buildFullInfoDocument(draftProg);
-    showAlert("تم توليد ملف كامل المعلومات والمفاتيح من الحقول المدخلة.", true);
+    document.getElementById("progFullDoc").value = buildFullInfoWithCodeDocument(draftProg);
+    showAlert("تم توليد ملف المعلومات مع الكود من الحقول المدخلة.", true);
+  }
+
+  function saveTextAsFile(filename, content) {
+    const blob = new Blob([content || ""], { type: "text/plain;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+    showAlert(`تم حفظ الملف (${filename}) بنجاح.`, true);
+  }
+
+  async function shareTextAsFile(filename, content) {
+    const safeContent = content || "";
+    const blob = new Blob([safeContent], { type: "text/plain;charset=utf-8" });
+    const file = new File([blob], filename, { type: "text/plain;charset=utf-8" });
+
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ title: filename, files: [file] });
+        showAlert(`تمت مشاركة الملف (${filename}) بنجاح.`, true);
+        return;
+      } catch (e) {
+        if (e && e.name === "AbortError") return;
+      }
+    }
+
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: filename, text: safeContent });
+        showAlert(`تمت مشاركة محتوى (${filename}) بنجاح.`, true);
+        return;
+      } catch (e) {
+        if (e && e.name === "AbortError") return;
+      }
+    }
+
+    saveTextAsFile(filename, safeContent);
+  }
+
+  function saveFormFile(kind) {
+    const rawName = (document.getElementById("progName").value || "program").trim();
+    const safeName = rawName.replace(/[^\w\u0600-\u06FF-]+/g, "_");
+    if (kind === "code") {
+      const codeVal = document.getElementById("progCode").value || "";
+      saveTextAsFile(`${safeName}_code.txt`, codeVal);
+      return;
+    }
+    const existingDoc = document.getElementById("progFullDoc").value;
+    const docVal = existingDoc !== "" ? existingDoc : buildFullInfoWithCodeDocument({
+      app_name: rawName,
+      url: cleanUrl(document.getElementById("progUrl").value),
+      repo_name: document.getElementById("progRepo").value.trim(),
+      primary_email: document.getElementById("progEmail").value.trim(),
+      notes: document.getElementById("progNotes").value.trim(),
+      code: document.getElementById("progCode").value || "",
+      backups: [null, null, null],
+      info: {
+        appSpec: document.getElementById("infoAppSpec").value,
+        hosting: document.getElementById("infoHosting").value,
+        db: document.getElementById("infoDb").value,
+        integrations: document.getElementById("infoIntegrations").value,
+        changelog: document.getElementById("infoChangelog").value
+      }
+    });
+    saveTextAsFile(`${safeName}_info_and_code.txt`, docVal);
+  }
+
+  function shareFormFile(kind) {
+    const rawName = (document.getElementById("progName").value || "program").trim();
+    const safeName = rawName.replace(/[^\w\u0600-\u06FF-]+/g, "_");
+    if (kind === "code") {
+      const codeVal = document.getElementById("progCode").value || "";
+      shareTextAsFile(`${safeName}_code.txt`, codeVal);
+      return;
+    }
+    const existingDoc = document.getElementById("progFullDoc").value;
+    const docVal = existingDoc !== "" ? existingDoc : buildFullInfoWithCodeDocument({
+      app_name: rawName,
+      url: cleanUrl(document.getElementById("progUrl").value),
+      repo_name: document.getElementById("progRepo").value.trim(),
+      primary_email: document.getElementById("progEmail").value.trim(),
+      notes: document.getElementById("progNotes").value.trim(),
+      code: document.getElementById("progCode").value || "",
+      backups: [null, null, null],
+      info: {
+        appSpec: document.getElementById("infoAppSpec").value,
+        hosting: document.getElementById("infoHosting").value,
+        db: document.getElementById("infoDb").value,
+        integrations: document.getElementById("infoIntegrations").value,
+        changelog: document.getElementById("infoChangelog").value
+      }
+    });
+    shareTextAsFile(`${safeName}_info_and_code.txt`, docVal);
   }
 
   function normalizeProgram(raw) {
@@ -615,7 +832,7 @@
     });
 
     const codeFileTitle = (raw.codeFileTitle || ((raw.settings_json && raw.settings_json.codeFileTitle) || `${raw.app_name || "البرنامج"} - الكود`));
-    const infoFileTitle = (raw.infoFileTitle || ((raw.settings_json && raw.settings_json.infoFileTitle) || `${raw.app_name || "البرنامج"} - كامل المعلومات والمفاتيح`));
+    const infoFileTitle = (raw.infoFileTitle || ((raw.settings_json && raw.settings_json.infoFileTitle) || `${raw.app_name || "البرنامج"} - المعلومات مع الكود`));
     const fullInfoDoc = raw.fullInfoDoc !== undefined ? raw.fullInfoDoc : ((raw.settings_json && raw.settings_json.fullInfoDoc) || "");
 
     const prog = {
@@ -648,7 +865,7 @@
   function ensureKhaznaSelfProgram() {
     const existing = state.programs.find(p => p.id === "prog_alkazna_self" || p.app_name === "الخزنة");
     const selfInfo = {
-      appSpec: "الاسم والهدف: برنامج «الخزنة — الإدارة والتحكم» لإدارة البرامج والنسخ والمعلومات والملفات مع حفظ محلي ومزامنة سحابية.\nالتقنيات: HTML/CSS/JS + GitHub Pages + Supabase.\nالأقسام والأزرار: البرامج والنسخ الأربع، معلومات النسخ التلقائية، معلومات البرنامج، الملفان المنفصلان، الإيميلات، الروابط، السحابة والقفل.\nقواعد ممنوع كسرها: الحفاظ على الجداول والأزرار والبيانات دون إفساد.",
+      appSpec: "الاسم والهدف: برنامج «الخزنة — الإدارة والتحكم» لإدارة البرامج والنسخ والمعلومات والملفات مع حفظ محلي ومزامنة سحابية.\nالتقنيات: HTML/CSS/JS + GitHub Pages + Supabase.\nالأقسام والأزرار: البرامج والنسخ الأربع، معلومات النسخ التلقائية، معلومات البرنامج، ملف الكود وملف المعلومات مع الكود، الإيميلات، الروابط، السحابة والقفل.\nقواعد ممنوع كسرها: الحفاظ على الجداول والأزرار والبيانات دون إفساد.",
       hosting: `الخزنة الحالية: ${window.location.href}\nSupabase URL: ${state.sbUrl}`,
       db: `Supabase URL: ${state.sbUrl}\nTables: khazna_programs, vault_sync_snapshots`,
       integrations: `القفل المحلي: ${state.pin ? "مفعّل" : "غير مفعّل"}`,
@@ -673,21 +890,21 @@
         ],
         info: selfInfo,
         codeFileTitle: "الخزنة - الكود",
-        infoFileTitle: "الخزنة - كامل المعلومات والمفاتيح",
+        infoFileTitle: "الخزنة - المعلومات مع الكود",
         fullInfoDoc: "",
         updatedAt: new Date().toISOString()
       });
-      selfProg.fullInfoDoc = buildFullInfoDocument(selfProg);
+      selfProg.fullInfoDoc = buildFullInfoWithCodeDocument(selfProg);
       state.programs.unshift(selfProg);
     } else {
       existing.code = document.documentElement.outerHTML;
       existing.codeFileTitle = `${existing.app_name} - الكود`;
-      existing.infoFileTitle = `${existing.app_name} - كامل المعلومات والمفاتيح`;
+      existing.infoFileTitle = `${existing.app_name} - المعلومات مع الكود`;
       if (!existing.info || (!existing.info.appSpec && !existing.info.db)) {
         existing.info = { ...selfInfo, ...(existing.info || {}) };
       }
       refreshProgramAutoInfos(existing);
-      existing.fullInfoDoc = buildFullInfoDocument(existing);
+      existing.fullInfoDoc = buildFullInfoWithCodeDocument(existing);
     }
   }
 
@@ -709,16 +926,13 @@
     document.getElementById("vaultPin").value = state.pin || "";
     updateBadges();
     renderAll();
-    if (state.pin) {
-      document.getElementById("lockScreen").classList.add("show");
-    }
   }
 
   function saveState() {
     ensureKhaznaSelfProgram();
     state.programs.forEach(p => {
       refreshProgramAutoInfos(p);
-      p.fullInfoDoc = buildFullInfoDocument(p);
+      p.fullInfoDoc = buildFullInfoWithCodeDocument(p);
     });
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     updateBadges();
@@ -803,7 +1017,7 @@
     const box = document.getElementById(`binfo_${key}`);
     if (box) {
       if (p && p.backups && p.backups[slotIdx]) {
-        box.textContent = p.backups[slotIdx].autoInfo;
+        box.innerHTML = linkifyText(p.backups[slotIdx].autoInfo);
       }
       box.classList.toggle("open", !!openBackupInfos[key]);
     }
@@ -945,11 +1159,11 @@
           backups,
           info,
           codeFileTitle: `${name} - الكود`,
-          infoFileTitle: `${name} - كامل المعلومات والمفاتيح`,
+          infoFileTitle: `${name} - المعلومات مع الكود`,
           fullInfoDoc: manualFullDoc,
           updatedAt: now
         });
-        updatedProg.fullInfoDoc = buildFullInfoDocument(updatedProg);
+        updatedProg.fullInfoDoc = manualFullDoc || buildFullInfoWithCodeDocument(updatedProg);
         state.programs[idx] = updatedProg;
         openDrawers[updatedProg.id] = true;
       }
@@ -971,18 +1185,18 @@
         ],
         info,
         codeFileTitle: `${name} - الكود`,
-        infoFileTitle: `${name} - كامل المعلومات والمفاتيح`,
+        infoFileTitle: `${name} - المعلومات مع الكود`,
         fullInfoDoc: manualFullDoc,
         updatedAt: now
       });
-      newProg.fullInfoDoc = buildFullInfoDocument(newProg);
+      newProg.fullInfoDoc = manualFullDoc || buildFullInfoWithCodeDocument(newProg);
       state.programs.unshift(newProg);
       openDrawers[newProg.id] = true;
     }
 
     saveState();
     resetProgramForm();
-    showAlert(`تم حفظ البرنامج (${name}) وتوليد معلومات النسخ الاحتياطية تلقائياً. اضغط (⚡ مزامنة السحابة فوراً) لرفعه إلى Supabase.`, true);
+    showAlert(`تم حفظ البرنامج (${name}) وملفيه ومعلوماته محلياً بنجاح. اضغط (⚡ مزامنة السحابة فوراً) لرفعه إلى Supabase.`, true);
   }
 
   function editProgram(id) {
@@ -995,7 +1209,7 @@
     document.getElementById("progEmail").value = p.primary_email || "";
     document.getElementById("progNotes").value = p.notes || "";
     document.getElementById("progCode").value = p.code || "";
-    document.getElementById("progFullDoc").value = p.fullInfoDoc || buildFullInfoDocument(p);
+    document.getElementById("progFullDoc").value = p.fullInfoDoc || buildFullInfoWithCodeDocument(p);
     document.getElementById("infoAppSpec").value = (p.info && p.info.appSpec) || "";
     document.getElementById("infoHosting").value = (p.info && p.info.hosting) || "";
     document.getElementById("infoDb").value = (p.info && p.info.db) || "";
@@ -1148,44 +1362,34 @@
     showAlert("لا يوجد رابط أو كود متوفر لتشغيل هذه النسخة تجريبياً.");
   }
 
-  async function shareOrDownloadFile(filename, content) {
-    if (!content) {
-      showAlert("هذا الملف فارغ ولا يحتوي على محتوى.");
-      return;
-    }
-    const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
-    const file = new File([blob], filename, { type: "text/plain;charset=utf-8" });
-
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try {
-        await navigator.share({ title: filename, files: [file] });
-        showAlert(`تمت مشاركة الملف (${filename}) بنجاح.`, true);
-        return;
-      } catch (e) {
-        if (e && e.name === "AbortError") return;
-      }
-    }
-
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = filename;
-    a.click();
-    showAlert(`تم تنزيل الملف (${filename}) خارج الخزنة لسهولة مشاركته أو نقله.`, true);
+  function saveProgramCodeFile(id) {
+    const p = state.programs.find(x => x.id === id);
+    if (!p) return;
+    const safeName = (p.app_name || "program").replace(/[^\w\u0600-\u06FF-]+/g, "_");
+    saveTextAsFile(`${safeName}_code.txt`, p.code || "");
   }
 
   function shareProgramCodeFile(id) {
     const p = state.programs.find(x => x.id === id);
     if (!p) return;
     const safeName = (p.app_name || "program").replace(/[^\w\u0600-\u06FF-]+/g, "_");
-    shareOrDownloadFile(`${safeName}_code.txt`, p.code || "");
+    shareTextAsFile(`${safeName}_code.txt`, p.code || "");
+  }
+
+  function saveProgramFullInfoFile(id) {
+    const p = state.programs.find(x => x.id === id);
+    if (!p) return;
+    const safeName = (p.app_name || "program").replace(/[^\w\u0600-\u06FF-]+/g, "_");
+    const doc = buildFullInfoWithCodeDocument(p);
+    saveTextAsFile(`${safeName}_info_and_code.txt`, doc);
   }
 
   function shareProgramFullInfoFile(id) {
     const p = state.programs.find(x => x.id === id);
     if (!p) return;
     const safeName = (p.app_name || "program").replace(/[^\w\u0600-\u06FF-]+/g, "_");
-    const doc = p.fullInfoDoc || buildFullInfoDocument(p);
-    shareOrDownloadFile(`${safeName}_full_info.txt`, doc);
+    const doc = buildFullInfoWithCodeDocument(p);
+    shareTextAsFile(`${safeName}_info_and_code.txt`, doc);
   }
 
   function addAccount() {
@@ -1232,7 +1436,7 @@
     ensureKhaznaSelfProgram();
     state.programs.forEach(p => {
       refreshProgramAutoInfos(p);
-      p.fullInfoDoc = buildFullInfoDocument(p);
+      p.fullInfoDoc = buildFullInfoWithCodeDocument(p);
     });
 
     const badge = document.getElementById("syncStatusBadge");
@@ -1255,8 +1459,8 @@
           backups: p.backups || [null, null, null],
           info: p.info || {},
           codeFileTitle: `${p.app_name} - الكود`,
-          infoFileTitle: `${p.app_name} - كامل المعلومات والمفاتيح`,
-          fullInfoDoc: p.fullInfoDoc || buildFullInfoDocument(p)
+          infoFileTitle: `${p.app_name} - المعلومات مع الكود`,
+          fullInfoDoc: p.fullInfoDoc || buildFullInfoWithCodeDocument(p)
         },
         updated_at: p.updatedAt || now
       }));
@@ -1295,8 +1499,8 @@
               backups: p.backups || [null, null, null],
               info: p.info || {},
               codeFileTitle: `${p.app_name} - الكود`,
-              infoFileTitle: `${p.app_name} - كامل المعلومات والمفاتيح`,
-              fullInfoDoc: p.fullInfoDoc || buildFullInfoDocument(p)
+              infoFileTitle: `${p.app_name} - المعلومات مع الكود`,
+              fullInfoDoc: p.fullInfoDoc || buildFullInfoWithCodeDocument(p)
             },
             created_at: now
           }))
@@ -1321,7 +1525,7 @@
 
       badge.textContent = "تمت المزامنة الفورية ✓";
       badge.className = "badge green";
-      showAlert("تمت مزامنة جميع البرامج ومعلومات النسخ الاحتياطية التلقائية مع Supabase بنجاح!", true);
+      showAlert("تمت مزامنة جميع البرامج ومعلومات النسخ الاحتياطية التلقائية وملفي الكود والمعلومات مع Supabase بنجاح!", true);
     } catch (err) {
       badge.textContent = "فشلت المزامنة";
       badge.className = "badge amber";
@@ -1407,7 +1611,18 @@
         const b = p.backups || [null, null, null];
         const isOpen = !!openDrawers[p.id];
         const info = p.info || {};
-        const fullDoc = p.fullInfoDoc || buildFullInfoDocument(p);
+        const fullDoc = buildFullInfoWithCodeDocument(p);
+
+        const quickItems = [
+          { label: "الرابط الأساسي", val: p.url || "" },
+          { label: "المستودع / مكان الحفظ", val: p.repo_name || "" },
+          { label: "الإيميل الأساسي", val: p.primary_email || "" },
+          { label: "الاستعادة / الملاحظات", val: p.notes || "" },
+          { label: "الروابط والاستضافة", val: info.hosting || "" },
+          { label: "بيانات قاعدة البيانات والمفاتيح", val: info.db || "" },
+          { label: "الحسابات والتكاملات وكلمات السر", val: info.integrations || "" },
+          { label: "بطاقة التعريف وسجل التحديثات", val: [info.appSpec || "", info.changelog || ""].filter(Boolean).join("\n") }
+        ];
 
         return `
           <div class="prog-rect">
@@ -1416,7 +1631,7 @@
                 <strong>📦 ${escHtml(p.app_name)}</strong>
                 ${statusBadgeHtml(p.mainStatus || (p.sandbox ? "trial" : "active"))}
                 <div style="font-size:0.76rem;color:var(--muted);margin-top:2px;">
-                  ${escHtml(p.repo_name || "")} ${p.primary_email ? "• " + escHtml(p.primary_email) : ""}
+                  ${linkifyText(p.repo_name || "")} ${p.primary_email ? "• " + escHtml(p.primary_email) : ""}
                 </div>
               </div>
               <span class="badge sky">${isOpen ? "إغلاق ▲" : "فتح النسخ والملفات ▼"}</span>
@@ -1431,6 +1646,7 @@
                     <strong>${escHtml(p.app_name)} — النسخة الأساسية</strong>
                     ${statusBadgeHtml(p.mainStatus || (p.sandbox ? "trial" : "active"))}
                   </div>
+                  ${p.url ? `<div style="font-size:0.75rem;margin-bottom:4px;">${linkifyText(p.url)}</div>` : ""}
                   <div class="ver-actions">
                     <button type="button" class="btn-sm btn-green" onclick="activateVersion('${p.id}', -1)">تفعيل</button>
                     <button type="button" class="btn-sm btn-danger" onclick="toggleDisableVersion('${p.id}', -1)">${p.mainStatus === "disabled" ? "تمكين" : "تعطيل"}</button>
@@ -1439,7 +1655,7 @@
                   </div>
                 </div>
 
-                <!-- 2/3/4) النسخ الاحتياطية 1/2/3 مع معلومات تلقائية وتجريب واعتماد للطوارئ -->
+                <!-- 2/3/4) النسخ الاحتياطية 1/2/3 -->
                 ${[0, 1, 2].map(i => {
                   const slot = b[i];
                   const st = slot ? (slot.status || "active") : "empty";
@@ -1453,7 +1669,7 @@
                         ${slot ? statusBadgeHtml(st) : '<span class="badge">فارغة</span>'}
                       </div>
                       <div style="font-size:0.74rem;color:var(--muted);">
-                        ${slot ? (slot.code ? `كود محفوظ (${slot.code.length} حرف)` : (slot.url || "نسخة محفوظة")) : "لم يتم التثبيت بعد"}
+                        ${slot ? (slot.code ? `كود محفوظ (${slot.code.length} حرف)` : (slot.url ? linkifyText(slot.url) : "نسخة محفوظة")) : "لم يتم التثبيت بعد"}
                       </div>
                       <div class="ver-actions">
                         <button type="button" class="btn-sm btn-green" onclick="activateVersion('${p.id}', ${i})">اعتماد للطوارئ</button>
@@ -1465,7 +1681,7 @@
                       </div>
                       ${slot ? `
                         <div id="binfo_${infoKey}" class="ver-info-box ${infoOpen ? "open" : ""}">
-                          <div>${escHtml(slotAutoInfo)}</div>
+                          <div>${linkifyText(slotAutoInfo)}</div>
                           <div class="ver-actions" style="margin-top:6px;">
                             <button type="button" class="btn-sm" onclick="copyBackupAutoInfo('${p.id}', ${i})">نسخ معلومات النسخة</button>
                           </div>
@@ -1476,58 +1692,50 @@
                 }).join("")}
               </div>
 
-              <!-- خانة معلومات البرنامج -->
+              <!-- مستطيل خانات المعلومات الضرورية والمفاتيح والروابط + ملف الكود وملف المعلومات مع الكود -->
               <div class="sub-box">
-                <div class="sub-title">📋 معلومات البرنامج (${escHtml(p.app_name)})</div>
-                <div style="font-size:0.8rem;color:var(--muted);white-space:pre-line;">
-                  <strong>• بطاقة التعريف (App Spec):</strong>
-                  ${escHtml(info.appSpec || "غير مضاف بعد")}
+                <div class="sub-title">🔑 خانات المعلومات الضرورية والمفاتيح والروابط (${escHtml(p.app_name)})</div>
+                ${quickItems.map(item => `
+                  <div class="quick-item">
+                    <div>
+                      <strong style="font-size:0.8rem;">${escHtml(item.label)}:</strong>
+                      <div class="quick-val ${/https?:|key|ref|url|supabase|email/i.test(item.label) ? "ltr" : ""}">${linkifyText(item.val)}</div>
+                    </div>
+                    <button type="button" class="btn-sm" onclick="copyTextNow(\`${escHtml(item.val).replace(/`/g, "\\`")}\`, 'تم نسخ ${escHtml(item.label)}')">نسخ</button>
+                  </div>
+                `).join("")}
 
-                  <strong>• الروابط الحية والاستضافة:</strong>
-                  الرابط الأساسي: ${escHtml(p.url || "—")}
-                  ${escHtml(info.hosting || "")}
-
-                  <strong>• بيانات قاعدة البيانات (Supabase / Backend):</strong>
-                  ${escHtml(info.db || "غير مضاف بعد")}
-
-                  <strong>• الحسابات والتكاملات والمفاتيح:</strong>
-                  ${escHtml(info.integrations || "غير مضاف بعد")}
-
-                  <strong>• الكود المصدري وسجل التحديثات:</strong>
-                  ${escHtml(info.changelog || "غير مضاف بعد")}
-                </div>
-                <div class="ver-actions" style="margin-top:8px;">
-                  <button type="button" class="btn-sm" onclick="copyTextNow(\`${escHtml(fullDoc).replace(/`/g, "\\`")}\`, 'تم نسخ معلومات البرنامج')">نسخ كل المعلومات</button>
-                  <button type="button" class="btn-sm" onclick="editProgram('${p.id}')">تعديل المعلومات والكود</button>
-                  ${p.id !== "prog_alkazna_self" ? `<button type="button" class="btn-sm btn-danger" onclick="deleteProgram('${p.id}')">حذف البرنامج</button>` : ""}
-                </div>
-              </div>
-
-              <!-- الملفان المنفصلان باسم البرنامج -->
-              <div class="sub-box">
-                <div class="sub-title">📁 ملفات البرنامج ومزامنتها سحابياً</div>
-                <div class="ver-grid">
+                <div class="ver-grid" style="margin-top:10px;">
+                  <!-- خانة ملف الكود -->
                   <div class="ver-box">
                     <div class="ver-top">
-                      <strong>${escHtml(p.app_name)} - الكود</strong>
+                      <strong>📄 ملف الكود</strong>
                       <span class="badge">${p.code ? p.code.length + " حرف" : "فارغ"}</span>
                     </div>
                     <div class="ver-actions">
-                      <button type="button" class="btn-sm btn-sky" onclick="copyProgramCode('${p.id}', -1)">نسخ الكود</button>
-                      <button type="button" class="btn-sm btn-green" onclick="shareProgramCodeFile('${p.id}')">مشاركة / تنزيل</button>
+                      <button type="button" class="btn-sm" onclick="copyProgramCode('${p.id}', -1)">نسخ</button>
+                      <button type="button" class="btn-sm btn-sky" onclick="saveProgramCodeFile('${p.id}')">حفظ كملف</button>
+                      <button type="button" class="btn-sm btn-green" onclick="shareProgramCodeFile('${p.id}')">مشاركة</button>
                     </div>
                   </div>
 
+                  <!-- خانة ملف المعلومات مع الكود -->
                   <div class="ver-box">
                     <div class="ver-top">
-                      <strong>${escHtml(p.app_name)} - كامل المعلومات والمفاتيح</strong>
-                      <span class="badge">جاهز</span>
+                      <strong>📑 ملف المعلومات مع الكود</strong>
+                      <span class="badge">${fullDoc ? fullDoc.length + " حرف" : "فارغ"}</span>
                     </div>
                     <div class="ver-actions">
-                      <button type="button" class="btn-sm btn-sky" onclick="copyTextNow(\`${escHtml(fullDoc).replace(/`/g, "\\`")}\`, 'تم نسخ ملف المعلومات الكامل')">نسخ الملف</button>
-                      <button type="button" class="btn-sm btn-green" onclick="shareProgramFullInfoFile('${p.id}')">مشاركة / تنزيل</button>
+                      <button type="button" class="btn-sm" onclick="copyTextNow(\`${escHtml(fullDoc).replace(/`/g, "\\`")}\`, 'تم نسخ ملف المعلومات مع الكود')">نسخ</button>
+                      <button type="button" class="btn-sm btn-sky" onclick="saveProgramFullInfoFile('${p.id}')">حفظ كملف</button>
+                      <button type="button" class="btn-sm btn-green" onclick="shareProgramFullInfoFile('${p.id}')">مشاركة</button>
                     </div>
                   </div>
+                </div>
+
+                <div class="ver-actions" style="margin-top:8px;">
+                  <button type="button" class="btn-sm" onclick="editProgram('${p.id}')">تعديل المعلومات والكود</button>
+                  ${p.id !== "prog_alkazna_self" ? `<button type="button" class="btn-sm btn-danger" onclick="deleteProgram('${p.id}')">حذف البرنامج</button>` : ""}
                 </div>
               </div>
             </div>
@@ -1539,8 +1747,8 @@
     document.getElementById("accountsList").innerHTML = state.accounts.map(a => `
       <div class="prog-rect header-top">
         <div>
-          <strong>${escHtml(a.service || "حساب")}</strong> — <span class="ltr">${escHtml(a.email)}</span>
-          <div style="color:var(--muted);font-size:0.82rem;" class="ltr">${escHtml(a.pass)}</div>
+          <strong>${escHtml(a.service || "حساب")}</strong> — <span class="ltr">${linkifyText(a.email)}</span>
+          <div style="color:var(--muted);font-size:0.82rem;" class="ltr">${linkifyText(a.pass)}</div>
         </div>
         <div style="display:flex;gap:4px;">
           <button type="button" class="btn-sm" onclick="copyTextNow('${escHtml(a.pass)}', 'تم نسخ كلمة المرور')">نسخ السر</button>
@@ -1551,10 +1759,13 @@
 
     document.getElementById("linksList").innerHTML = state.links.map(l => `
       <div class="prog-rect header-top">
-        <strong>${escHtml(l.title)}</strong>
+        <div>
+          <strong>${escHtml(l.title)}</strong>
+          <div style="font-size:0.78rem;margin-top:2px;">${linkifyText(l.url)}</div>
+        </div>
         <div style="display:flex;gap:4px;">
           <button type="button" class="btn-sm" onclick="copyTextNow('${escHtml(l.url)}', 'تم نسخ الرابط')">نسخ</button>
-          <a class="btn btn-sm btn-sky" href="${escHtml(l.url)}" target="_blank">فتح الرابط</a>
+          <a class="btn btn-sm btn-sky" href="${escHtml(l.url)}" target="_blank" rel="noopener noreferrer">فتح الرابط</a>
           <button type="button" class="btn-sm btn-danger" onclick="deleteLink('${l.id}')">حذف</button>
         </div>
       </div>
