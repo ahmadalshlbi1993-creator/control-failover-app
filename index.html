@@ -106,7 +106,6 @@
     .badge.red { border-color: rgba(239,68,68,.5); color: #fca5a5; background: rgba(239,68,68,.12); }
     .badge.sky { border-color: rgba(56,189,248,.5); color: #bae6fd; background: rgba(56,189,248,.12); }
 
-    /* قائمة الثلاث خطوط في أعلى الزاوية */
     .menu-wrap { position: relative; }
     .burger-btn {
       padding: 7px 11px;
@@ -351,7 +350,6 @@
     }
     .lock-screen.show { display: flex; }
 
-    /* نافذة تفاصيل النسخة (زر فتح) */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -376,7 +374,6 @@
       overflow-y: auto;
     }
 
-    /* واجهة التمويه: صفحة ويب غير متوفرة / فارغة تفتح بـ 5 نقرات */
     .decoy-screen {
       position: fixed;
       inset: 0;
@@ -415,7 +412,6 @@
 </head>
 <body onclick="closeBurgerMenuOnOutside(event)">
 
-<!-- شاشة التمويه الافتراضية: تبدو كصفحة ويب غير متوفرة/فارغة وتفتح بـ 5 نقرات -->
 <div id="decoyScreen" class="decoy-screen show" onclick="handleDecoyTap(event)">
   <div class="decoy-box">
     <p class="decoy-code">404</p>
@@ -424,7 +420,6 @@
   </div>
 </div>
 
-<!-- شاشة القفل المحلي -->
 <div id="lockScreen" class="lock-screen">
   <div class="card" style="width:100%;max-width:400px;text-align:center;">
     <h2 style="margin-top:0;">🔒 الخزنة مقفلة</h2>
@@ -435,7 +430,6 @@
   </div>
 </div>
 
-<!-- نافذة تفاصيل النسخة (زر فتح لكل نسخة) -->
 <div id="versionModal" class="modal-backdrop" onclick="if(event.target===this) closeVersionModal()">
   <div class="modal-card">
     <div class="header-top">
@@ -499,7 +493,6 @@
   </div>
 </div>
 
-<!-- نافذة استعراض جميع المعلومات السرية وغير السرية لكامل الخزنة -->
 <div id="allVaultRecordsModal" class="modal-backdrop" onclick="if(event.target===this) closeAllVaultRecordsModal()">
   <div class="modal-card">
     <div class="header-top">
@@ -507,7 +500,7 @@
       <button type="button" class="btn-sm btn-danger" onclick="closeAllVaultRecordsModal()">إغلاق ✕</button>
     </div>
     <p style="color:var(--muted);font-size:0.8rem;margin:0 0 8px;">
-      يجمع تلقائياً كل كلمات السر والمفاتيح والروابط والإيميلات العامة وتفاصيل النسخ لكل البرامج المحفوظة في الجلسة والتخزين المحلي والسحابة.
+      يجمع تلقائياً كل كلمات السر والمفاتيح وروابط APK والروابط والإيميلات العامة وتفاصيل النسخ لكل البرامج المحفوظة في الجلسة والتخزين المحلي والسحابة.
     </p>
     <div class="ver-actions" style="margin-bottom:8px;">
       <button type="button" class="btn-sm btn-sky" onclick="pullAllFromCloud(true).then(() => openAllVaultRecordsModal())">☁️ تحديث من السحابة الآن</button>
@@ -528,7 +521,6 @@
     <div id="alertMsg" style="font-size:0.88rem;"></div>
   </div>
 
-  <!-- البطاقة العلوية: العنوان + قائمة الثلاث خطوط في الزاوية + شريط الحالة الموحد بصف واحد -->
   <div class="card">
     <div class="header-top">
       <h1 class="title">🔐 الخزنة — الإدارة والتحكم</h1>
@@ -561,7 +553,6 @@
     <input type="file" id="importSingleProgJsonInput" accept=".json,application/json" style="display:none;" onchange="importSingleProgramJson(event)">
   </div>
 
-  <!-- قائمة البرامج المتزامنة والنسخ الأربع -->
   <div class="card">
     <div class="header-top" style="margin-bottom:4px;">
       <strong>🚀 البرامج المتزامنة والنسخ الأربع (<span id="progCount">0</span>)</strong>
@@ -572,12 +563,11 @@
       </div>
     </div>
     <p style="color:var(--muted);font-size:0.8rem;margin:0 0 8px;">
-      كل برنامج (بما فيها <strong>سوق سوريا</strong> و<strong>الخزنة</strong>) يُصلح روابطه تلقائياً ويجلب ويدمج من السحابة تلقائياً: النسخ الأربع، الإيميلات وكلمات السر، الروابط الإضافية، خانات السحابة والمفاتيح، ومعلومات البرنامج الكاملة السرية وغير السرية.
+      كل برنامج (بما فيها <strong>سوق سوريا</strong> و<strong>الخزنة</strong>) يتضمن خانة <strong>رابط تحميل APK</strong>، ويُصلح روابطه تلقائياً ويجلب ويدمج من السحابة: النسخ الأربع، الإيميلات وكلمات السر، الروابط الإضافية، خانات السحابة والمفاتيح، ومعلومات البرنامج الكاملة.
     </p>
     <div id="programsList"></div>
   </div>
 
-  <!-- نموذج إضافة أو تعديل برنامج كامل -->
   <div class="card">
     <div class="header-top" style="margin-bottom:4px;">
       <strong>➕ إضافة أو تعديل برنامج كامل ومعلوماته (يتزامن تلقائياً)</strong>
@@ -610,12 +600,20 @@
     </div>
 
     <div class="label-row">
+      <label for="progApkUrl">📲 رابط التحميل من APK (يُصلح تلقائياً)</label>
+      <div style="display:flex;gap:4px;">
+        <button type="button" class="btn-sm" onclick="copyFieldVal('progApkUrl')">نسخ</button>
+        <button type="button" class="btn-sm btn-green" onclick="triggerApkDownloadFromInput('progApkUrl')">تحميل APK</button>
+      </div>
+    </div>
+    <input type="text" id="progApkUrl" class="ltr" onblur="this.value=cleanUrl(this.value)" placeholder="https://.../app-release.apk أو رابط تحميل التطبيق">
+
+    <div class="label-row">
       <label for="progRepo">مكان حفظ الملف (المستودع / المجلد)</label>
       <button type="button" class="btn-sm" onclick="copyFieldVal('progRepo')">نسخ</button>
     </div>
     <input type="text" id="progRepo" placeholder="مثال: GitHub / Neocities / مجلد المشروع...">
 
-    <!-- الإيميل الأساسي + الإيميلات الفرعية مع كلمات السر -->
     <div class="sub-box">
       <div class="sub-title">
         <span>📧 الإيميل الأساسي والإيميلات الفرعية مع كلمات السر</span>
@@ -640,7 +638,6 @@
       <div id="formSubEmailsList" style="margin-top:8px;"></div>
     </div>
 
-    <!-- الروابط الإضافية المرتبطة بالبرنامج -->
     <div class="sub-box">
       <div class="sub-title">
         <span>🔗 روابط إضافية مرتبطة بالبرنامج (تُصلح وتُحفظ وتُجلب تلقائياً)</span>
@@ -655,7 +652,6 @@
     </div>
     <input type="text" id="progNotes" placeholder="ملاحظات الاستعادة أو الإصدار...">
 
-    <!-- توليد خانات مخصصة للسحابة والإعدادات وكلمات السر مع اختصار لكل خانة -->
     <div class="sub-box">
       <div class="sub-title">
         <span>🧩 خانات مخصصة للسحابة والإعدادات وكلمات السر (مع اختصار لكل خانة)</span>
@@ -757,7 +753,6 @@ SQL Schema &amp; RLS: "></textarea>
     </div>
   </div>
 
-  <!-- قسم الإيميلات المستقلة التي لا تخص البرامج الموجودة في الخزنة -->
   <div id="standaloneEmailsCard" class="card">
     <div class="header-top" style="margin-bottom:4px;">
       <strong>📧 قسم الإيميلات العامة (غير المرتبطة بالبرامج) (<span id="standaloneEmailCount">0</span>)</strong>
@@ -793,7 +788,6 @@ SQL Schema &amp; RLS: "></textarea>
     <div id="standaloneEmailsList" style="margin-top:10px;"></div>
   </div>
 
-  <!-- بطاقة السحابة والقفل الموحدة -->
   <div id="cloudSettingsCard" class="card">
     <div class="header-top" style="margin-bottom:4px;">
       <strong>⚙️ إعدادات السحابة والقفل الموحد</strong>
@@ -804,7 +798,7 @@ SQL Schema &amp; RLS: "></textarea>
     </p>
 
     <label for="sbUrl">رابط مشروع Supabase الخاص بالخزنة (يُصلح تلقائياً)</label>
-    <input type="text" id="sbUrl" class="ltr" onblur="this.value=normalizeSupabaseUrl(this.value)" placeholder="bdoollwkmrodooolgptr.supabase.co أو https://...">
+    <input type="text" id="sbUrl" class="ltr" onblur="this.value=normalizeSupabaseUrl(this.value)" placeholder="https://upmlsnxwbaqojpjpluor.supabase.co">
 
     <label for="sbKey">مفتاح Supabase العام للخزنة (anon public key)</label>
     <textarea id="sbKey" class="ltr" style="min-height:74px;" onblur="this.value=cleanKey(this.value)" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."></textarea>
@@ -843,22 +837,14 @@ SQL Schema &amp; RLS: "></textarea>
   let decoyTaps = [];
   let initialCloudSyncDone = false;
 
-  /**
-   * إصلاح تلقائي ذكي لأي رابط:
-   * - يستخرج الرابط حتى لو لصقته وسط نص عربي أو أسطر متعددة.
-   * - يضيف https:// تلقائياً إذا نُسي.
-   * - يزيل علامات الترقيم الزائدة في النهاية.
-   */
   function cleanUrl(rawInput) {
     let v = String(rawInput || "").trim();
     if (!v) return "";
 
-    // استخراج رابط يبدأ بـ http/https إن وُجد وسط نص
     const explicitMatch = v.match(/https?:\/\/[^\s<>"'،؛]+/i);
     if (explicitMatch) {
       v = explicitMatch[0];
     } else {
-      // استخراج نطاق مثل example.com أو ahmadalshlabi.neocities.org/path
       const domainMatch = v.match(/([a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+(?::\d+)?(?:\/[^\s<>"'،؛]*)?)/);
       if (domainMatch) {
         v = "https://" + domainMatch[1];
@@ -873,29 +859,20 @@ SQL Schema &amp; RLS: "></textarea>
     return v;
   }
 
-  /**
-   * إصلاح تلقائي مخصص لرابط مشروع Supabase:
-   * - يقبل رابط لوحة التحكم supabase.com/dashboard/project/xxxx ويحوله إلى https://xxxx.supabase.co
-   * - يقبل رابط مع مسار إضافي مثل https://xxxx.supabase.co/rest/v1 ويحوله إلى https://xxxx.supabase.co
-   * - يقبل معرف المشروع فقط أو النطاق بدون https:// ويصلحه تلقائياً.
-   */
   function normalizeSupabaseUrl(rawInput) {
     const raw = String(rawInput || "").trim();
     if (!raw) return "";
 
-    // حالة رابط لوحة تحكم Supabase: https://supabase.com/dashboard/project/<ref>/...
     const dashMatch = raw.match(/supabase\.com\/dashboard\/project\/([a-z0-9]{15,30})/i);
     if (dashMatch) {
       return `https://${dashMatch[1].toLowerCase()}.supabase.co`;
     }
 
-    // حالة رابط مشروع Supabase مع أو بدون https أو مع مسار إضافي
     const projMatch = raw.match(/([a-z0-9]{15,30})\.supabase\.co/i);
     if (projMatch) {
       return `https://${projMatch[1].toLowerCase()}.supabase.co`;
     }
 
-    // حالة إدخال معرف المشروع (Project ID / ref) فقط
     if (/^[a-z0-9]{18,24}$/i.test(raw)) {
       return `https://${raw.toLowerCase()}.supabase.co`;
     }
@@ -903,9 +880,6 @@ SQL Schema &amp; RLS: "></textarea>
     return cleanUrl(raw);
   }
 
-  /**
-   * استخراج وتنظيف مفتاح JWT (anon public key) حتى لو لُصق وسط نص طويل
-   */
   function cleanKey(rawInput) {
     const raw = String(rawInput || "").trim();
     if (!raw) return "";
@@ -1017,6 +991,36 @@ SQL Schema &amp; RLS: "></textarea>
     openUrlDirect(el ? el.value : "");
   }
 
+  function triggerApkDownload(rawUrl) {
+    const u = cleanUrl(rawUrl);
+    if (!u || !isSafeHttpUrl(u)) {
+      showAlert("رابط الـ APK فارغ أو غير صالح — أضفه أولاً في خانة «رابط التحميل من APK».");
+      return;
+    }
+
+    if (/\.apk(\?|#|$)/i.test(u)) {
+      const a = document.createElement("a");
+      a.href = u;
+      a.download = u.split("/").pop().split("?")[0] || "app.apk";
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showAlert(`تم إرسال طلب تحميل ملف APK: ${u}`, true);
+      return;
+    }
+
+    window.open(u, "_blank", "noopener,noreferrer");
+    showAlert(`تم فتح رابط التحميل: ${u} (إذا كان صفحة ويب فاضغط زر التحميل داخل الصفحة).`, true);
+  }
+
+  function triggerApkDownloadFromInput(inputId) {
+    const el = document.getElementById(inputId);
+    if (el) el.value = cleanUrl(el.value);
+    triggerApkDownload(el ? el.value : "");
+  }
+
   function linkifyText(str) {
     const raw = sanitizeDisplayText(str);
     if (!raw) return "فارغ";
@@ -1078,10 +1082,6 @@ SQL Schema &amp; RLS: "></textarea>
     copyTextNow(el ? el.value : "", "تم نسخ المحتوى");
   }
 
-  /**
-   * استيراد ذكي تلقائي من الحافظة دون الحاجة لنسخ ولصق كل حقل يدوياً:
-   * يكتشف تلقائياً رابط Supabase ومفتاح anon key من أي نص منسوخ ويحفظهما ويجلب البيانات فوراً.
-   */
   async function smartImportFromClipboard() {
     if (!navigator.clipboard || !navigator.clipboard.readText) {
       scrollToCloudCard();
@@ -1126,9 +1126,6 @@ SQL Schema &amp; RLS: "></textarea>
     }
   }
 
-  /**
-   * دالة موحّدة لجلب وتجميع كل المعلومات (السرية وغير السرية) لبرنامج محدد
-   */
   function getProgramAllRecords(programOrId) {
     const prog = typeof programOrId === "string"
       ? (state.programs || []).find(p => p.id === programOrId || p.app_name === programOrId)
@@ -1150,6 +1147,7 @@ SQL Schema &amp; RLS: "></textarea>
     nonSecret.push(
       { group: "البرنامج", label: "اسم البرنامج", value: prog.app_name || "" },
       { group: "البرنامج", label: "الرابط الأساسي", shortcut: prog.urlShortcut || "", value: prog.url || "" },
+      { group: "البرنامج", label: "رابط التحميل من APK", value: prog.apk_download_url || "" },
       { group: "البرنامج", label: "مكان الحفظ / المستودع", value: prog.repo_name || "" },
       { group: "الحسابات", label: "الإيميل الأساسي", value: prog.primary_email || "" },
       { group: "الملاحظات", label: "ملاحظات / استعادة", value: prog.notes || "" },
@@ -1179,7 +1177,7 @@ SQL Schema &amp; RLS: "></textarea>
     nonSecret.push({
       group: "النسخ",
       label: prog.mainLabel || "النسخة الأساسية",
-      value: `الحالة: ${prog.mainStatus || "active"} | الرابط: ${prog.url || ""} | حجم الكود: ${(prog.code || "").length} حرف`
+      value: `الحالة: ${prog.mainStatus || "active"} | الرابط: ${prog.url || ""} | APK: ${prog.apk_download_url || "غير محدد"} | حجم الكود: ${(prog.code || "").length} حرف`
     });
 
     backups.forEach((b, idx) => {
@@ -1249,16 +1247,13 @@ SQL Schema &amp; RLS: "></textarea>
       `--- 1) معلومات سرية (كلمات سر ومفاتيح وأسرار) ---`,
       formatRows(secret) || "لا توجد بيانات سرية مسجلة حالياً",
       ``,
-      `--- 2) معلومات غير سرية (بيانات، روابط، إيميلات، نسخ، تفاصيل) ---`,
+      `--- 2) معلومات غير سرية (بيانات، روابط، APK، إيميلات، نسخ، تفاصيل) ---`,
       formatRows(nonSecret) || "لا توجد بيانات غير سرية مسجلة حالياً"
     ].join("\n");
 
     return { secret, nonSecret, allText };
   }
 
-  /**
-   * يجلب ويجمّع كل المعلومات السرية وغير السرية من كامل الخزنة
-   */
   function fetchAllVaultSecretAndPublicData() {
     let localSnapshot = null;
     try {
@@ -1374,7 +1369,6 @@ SQL Schema &amp; RLS: "></textarea>
     shareTextAsFile(`alkazna_all_secrets_and_info_${new Date().toISOString().slice(0, 10)}.txt`, txt);
   }
 
-  /* إدارة قسم الإيميلات العامة المستقلة عن البرامج */
   function addStandaloneEmail() {
     const label = (document.getElementById("newStandaloneLabel").value || "").trim() || "إيميل عام";
     const email = (document.getElementById("newStandaloneEmail").value || "").trim();
@@ -1556,6 +1550,7 @@ SQL Schema &amp; RLS: "></textarea>
       `=== ${p.app_name || "برنامج"} — ملف المعلومات مع الكود ===`,
       `تاريخ التحديث: ${p.updatedAt || new Date().toISOString()}`,
       `الرابط الأساسي ${p.urlShortcut ? `[اختصار: ${p.urlShortcut}]` : ""}: ${p.url || ""}`,
+      `رابط التحميل من APK: ${p.apk_download_url || "غير محدد"}`,
       `مكان الحفظ / المستودع: ${p.repo_name || ""}`,
       `الإيميل الأساسي: ${p.primary_email || ""} | كلمة السر: ${p.email_password || ""}`,
       `ملاحظات الاستعادة: ${p.notes || ""}`,
@@ -1733,6 +1728,7 @@ SQL Schema &amp; RLS: "></textarea>
       app_name: document.getElementById("progName").value.trim() || "برنامج",
       url: cleanUrl(document.getElementById("progUrl").value),
       urlShortcut: document.getElementById("progUrlShortcut").value.trim(),
+      apk_download_url: cleanUrl(document.getElementById("progApkUrl").value),
       repo_name: document.getElementById("progRepo").value.trim(),
       primary_email: document.getElementById("progEmail").value.trim(),
       email_password: document.getElementById("progEmailPass").value.trim(),
@@ -1858,6 +1854,7 @@ SQL Schema &amp; RLS: "></textarea>
     const sj = raw.settings_json || {};
     const baseCode = raw.code !== undefined ? raw.code : (sj.code || "");
     const baseUrl = raw.url !== undefined ? raw.url : (sj.url || "");
+    const baseApkUrl = raw.apk_download_url !== undefined ? raw.apk_download_url : (sj.apk_download_url || "");
     const rawBackups = Array.isArray(raw.backups) ? raw.backups : (Array.isArray(sj.backups) ? sj.backups : []);
     const backups = [0, 1, 2].map(i => {
       const b = rawBackups[i];
@@ -1918,6 +1915,7 @@ SQL Schema &amp; RLS: "></textarea>
       app_name: raw.app_name || "برنامج بدون اسم",
       url: cleanUrl(baseUrl),
       urlShortcut: raw.urlShortcut !== undefined ? raw.urlShortcut : (sj.urlShortcut || ""),
+      apk_download_url: cleanUrl(baseApkUrl),
       repo_name: raw.repo_name || "",
       primary_email: raw.primary_email || "",
       email_password: raw.email_password !== undefined ? raw.email_password : (sj.email_password || ""),
@@ -1988,6 +1986,7 @@ SQL Schema &amp; RLS: "></textarea>
       ...primary,
       url: primary.url || secondary.url,
       urlShortcut: primary.urlShortcut || secondary.urlShortcut,
+      apk_download_url: primary.apk_download_url || secondary.apk_download_url,
       repo_name: primary.repo_name || secondary.repo_name,
       primary_email: primary.primary_email || secondary.primary_email,
       email_password: primary.email_password || secondary.email_password,
@@ -2039,11 +2038,11 @@ SQL Schema &amp; RLS: "></textarea>
     const cleanSelfCode = getCleanSelfHtml();
     const existingKhazna = state.programs.find(p => p.id === "prog_alkazna_self" || p.app_name === "الخزنة");
     const selfInfo = {
-      appSpec: "الاسم والهدف: برنامج «الخزنة — الإدارة والتحكم» لإدارة البرامج والنسخ والمعلومات والملفات مع حفظ محلي ومزامنة سحابية وتوافق كامل مع أي برنامج قادم.\nالتقنيات: HTML/CSS/JS + GitHub Pages + Supabase.\nالأقسام والأزرار: البرامج والنسخ الأربع، نافذة فتح النسخة، الإيميل الأساسي والفرعي، الروابط الإضافية، الخانات المخصصة، قسم الإيميلات العامة، الإصلاح التلقائي للروابط، والجلب التلقائي من السحابة.\nقواعد ممنوع كسرها: الحفاظ على مفتاح التخزين alkazna_unified_v3 ورابط ومفتاح الخزنة دون فقدان.",
+      appSpec: "الاسم والهدف: برنامج «الخزنة — الإدارة والتحكم» لإدارة البرامج والنسخ والمعلومات وروابط APK والملفات مع حفظ محلي ومزامنة سحابية وتوافق كامل مع أي برنامج قادم.\nالتقنيات: HTML/CSS/JS + GitHub Pages + Supabase.\nالأقسام والأزرار: البرامج والنسخ الأربع، رابط تحميل APK لكل برنامج، نافذة فتح النسخة، الإيميل الأساسي والفرعي، الروابط الإضافية، الخانات المخصصة، قسم الإيميلات العامة.\nقواعد ممنوع كسرها: الحفاظ على مفتاح التخزين alkazna_unified_v3 ورابط ومفتاح الخزنة دون فقدان.",
       hosting: `الخزنة الحالية: ${window.location.href}\nSupabase URL: ${state.sbUrl}`,
-      db: `Supabase URL: ${state.sbUrl}\nTables: khazna_programs, vault_sync_snapshots`,
+      db: `Supabase URL: ${state.sbUrl}\nTables: khazna_programs (apk_download_url), vault_sync_snapshots (apk_download_url)`,
       integrations: `القفل المحلي: ${state.pin ? "مفعّل" : "غير مفعّل"}`,
-      changelog: `تحديث شامل: إصلاح تلقائي للروابط والجلب التلقائي من السحابة دون نسخ ولصق.`
+      changelog: `تحديث شامل: إضافة خانة رابط تحميل من APK لكل برنامج وربطها مع Supabase والتقارير.`
     };
 
     if (!existingKhazna) {
@@ -2052,6 +2051,7 @@ SQL Schema &amp; RLS: "></textarea>
         app_name: "الخزنة",
         url: window.location.href.startsWith("http") ? window.location.href : "",
         urlShortcut: "واجهة الخزنة الرئيسية",
+        apk_download_url: "",
         repo_name: "الخزنة — الإدارة والتحكم",
         primary_email: "",
         email_password: "",
@@ -2100,7 +2100,7 @@ SQL Schema &amp; RLS: "></textarea>
       hosting: "Neocities: https://ahmadalshlabi.neocities.org",
       db: "Supabase Project URL: https://upmlsnxwbaqojpjpluor.supabase.co\nanon public key: ",
       integrations: "واتساب + شام كاش + عملة USD / SYP",
-      changelog: "حفظ ومزامنة بيانات وروابط وإيميلات سوق سوريا داخل الخزنة."
+      changelog: "حفظ ومزامنة بيانات وروابط ورابط تحميل APK وإيميلات سوق سوريا داخل الخزنة."
     };
 
     if (!existingSouq) {
@@ -2109,6 +2109,7 @@ SQL Schema &amp; RLS: "></textarea>
         app_name: "سوق سوريا",
         url: "https://ahmadalshlabi.neocities.org",
         urlShortcut: "واجهة سوق سوريا العامة",
+        apk_download_url: "",
         repo_name: "سوق سوريا (Neocities / GitHub / Netlify)",
         primary_email: "",
         email_password: "",
@@ -2209,6 +2210,16 @@ SQL Schema &amp; RLS: "></textarea>
         });
       }
 
+      if (p.apk_download_url) {
+        rebuiltLinks.push({
+          id: "lnk_apk_" + p.id,
+          progId: p.id,
+          progName: p.app_name,
+          title: `${p.app_name} — تحميل APK`,
+          url: p.apk_download_url
+        });
+      }
+
       (p.extraLinks || []).forEach((lk, idx) => {
         if (!lk.url) return;
         rebuiltLinks.push({
@@ -2277,7 +2288,6 @@ SQL Schema &amp; RLS: "></textarea>
     updateBadges();
     renderAll();
 
-    // إذا كانت الخزنة مفتوحة مباشرة (بدون شاشة تمويه أو قفل) اجلب من السحابة تلقائياً
     const decoyOpen = document.getElementById("decoyScreen").classList.contains("show");
     const lockOpen = document.getElementById("lockScreen").classList.contains("show");
     if (!decoyOpen && !lockOpen) {
@@ -2367,6 +2377,7 @@ SQL Schema &amp; RLS: "></textarea>
     p.infoShortcuts = p.infoShortcuts || {};
 
     if (fieldKey === "url") { p.url = cleanUrl(val); p.urlShortcut = scVal; }
+    else if (fieldKey === "apk_download_url") { p.apk_download_url = cleanUrl(val); }
     else if (fieldKey === "repo_name") p.repo_name = val.trim();
     else if (fieldKey === "primary_email") p.primary_email = val.trim();
     else if (fieldKey === "email_password") p.email_password = val.trim();
@@ -2380,7 +2391,7 @@ SQL Schema &amp; RLS: "></textarea>
     p.updatedAt = new Date().toISOString();
     openInlineEdits[`${progId}_${fieldKey}`] = false;
     saveState();
-    showAlert("تم حفظ تعديل الخانة واختصارها بنجاح.", true);
+    showAlert("تم حفظ التعديل بنجاح.", true);
   }
 
   function saveInlineMainEmail(progId) {
@@ -2559,6 +2570,7 @@ SQL Schema &amp; RLS: "></textarea>
       document.getElementById("vModalUrl").value = p.url || "";
       document.getElementById("vModalInfo").value = sanitizeDisplayText(p.mainInfo || [
         `البرنامج: ${p.app_name} — النسخة الأساسية`,
+        `رابط APK: ${p.apk_download_url || "غير محدد"}`,
         `المستودع: ${p.repo_name || "غير محدد"}`,
         `الإيميل: ${p.primary_email || "غير محدد"}`,
         `ملاحظات: ${p.notes || ""}`
@@ -2726,7 +2738,7 @@ SQL Schema &amp; RLS: "></textarea>
     document.getElementById("sbKey").value = key;
 
     if (!url.startsWith("https://") || !url.includes(".supabase.co")) {
-      showAlert("تعذر التعرف على رابط مشروع Supabase — أدخل الرابط أو معرف المشروع (مثل: bdoollwkmrodooolgptr.supabase.co).");
+      showAlert("تعذر التعرف على رابط مشروع Supabase — أدخل الرابط أو معرف المشروع (مثل: https://upmlsnxwbaqojpjpluor.supabase.co).");
       return;
     }
     if (!key.startsWith("eyJ") || key.split(".").length !== 3) {
@@ -2739,7 +2751,6 @@ SQL Schema &amp; RLS: "></textarea>
     state.pin = pin;
     saveState();
 
-    // جلب كامل المعلومات من السحابة تلقائياً بعد الحفظ مباشرة
     await pullAllFromCloud(false);
   }
 
@@ -2766,7 +2777,7 @@ SQL Schema &amp; RLS: "></textarea>
       return;
     }
     try {
-      const res = await fetch(`${url}/rest/v1/khazna_programs?select=id&limit=1`, {
+      const res = await fetch(`${url}/rest/v1/khazna_programs?select=id,apk_download_url&limit=1`, {
         method: "GET",
         headers: sbHeaders()
       });
@@ -2775,7 +2786,7 @@ SQL Schema &amp; RLS: "></textarea>
         showAlert(`استجاب الخادم برمز (${res.status}): ${txt}`);
         return;
       }
-      showAlert("الاتصال بـ Supabase وجدول khazna_programs سليم ويعمل 100%!", true);
+      showAlert("الاتصال بـ Supabase وجدول khazna_programs (شاملاً عمود apk_download_url) سليم ويعمل 100%!", true);
     } catch (err) {
       showAlert(`تعذر الوصول للنطاق الفرعي (${url}) من المتصفح (${err.message}). تأكد أن خادم الـ VPN يسمح بنطاقات *.supabase.co أو جرّب تغيير دولة الـ VPN.`);
     }
@@ -2799,6 +2810,7 @@ SQL Schema &amp; RLS: "></textarea>
     document.getElementById("progName").value = "";
     document.getElementById("progUrl").value = "";
     document.getElementById("progUrlShortcut").value = "";
+    document.getElementById("progApkUrl").value = "";
     document.getElementById("progRepo").value = "";
     document.getElementById("progEmail").value = "";
     document.getElementById("progEmailPass").value = "";
@@ -2890,7 +2902,7 @@ SQL Schema &amp; RLS: "></textarea>
     if (autoSync && normalizeSupabaseUrl(state.sbUrl) && cleanKey(state.sbKey)) {
       await syncAllToCloud();
     } else {
-      showAlert(`تم حفظ البرنامج (${name}) وإصلاح روابطه وإدراج بياناته محلياً.`, true);
+      showAlert(`تم حفظ البرنامج (${name}) ورابط APK وإدراج بياناته محلياً.`, true);
     }
     openDrawers[savedProgId] = true;
     renderAll();
@@ -2903,6 +2915,7 @@ SQL Schema &amp; RLS: "></textarea>
     document.getElementById("progName").value = p.app_name || "";
     document.getElementById("progUrl").value = p.url || "";
     document.getElementById("progUrlShortcut").value = p.urlShortcut || "";
+    document.getElementById("progApkUrl").value = p.apk_download_url || "";
     document.getElementById("progRepo").value = p.repo_name || "";
     document.getElementById("progEmail").value = p.primary_email || "";
     document.getElementById("progEmailPass").value = p.email_password || "";
@@ -3247,9 +3260,11 @@ SQL Schema &amp; RLS: "></textarea>
         repo_name: p.repo_name || "",
         primary_email: p.primary_email || "",
         notes: p.notes || "",
+        apk_download_url: p.apk_download_url || "",
         settings_json: {
           url: p.url || "",
           urlShortcut: p.urlShortcut || "",
+          apk_download_url: p.apk_download_url || "",
           email_password: p.email_password || "",
           subEmails: p.subEmails || [],
           extraLinks: p.extraLinks || [],
@@ -3275,7 +3290,8 @@ SQL Schema &amp; RLS: "></textarea>
         app_name: "Alkazna Master Backup",
         repo_name: "unified",
         primary_email: "",
-        notes: "Full state snapshot with programs, standalone emails, accounts, and links",
+        notes: "Full state snapshot with programs, APK links, standalone emails, accounts, and links",
+        apk_download_url: "",
         settings_json: {
           programs: state.programs,
           standaloneEmails: state.standaloneEmails || [],
@@ -3297,9 +3313,11 @@ SQL Schema &amp; RLS: "></textarea>
         app_name: p.app_name,
         version_tag: "v_" + now.slice(0, 19),
         source_code: p.code || "",
+        apk_download_url: p.apk_download_url || "",
         settings_json: {
           url: p.url || "",
           urlShortcut: p.urlShortcut || "",
+          apk_download_url: p.apk_download_url || "",
           repo_name: p.repo_name || "",
           primary_email: p.primary_email || "",
           email_password: p.email_password || "",
@@ -3327,18 +3345,14 @@ SQL Schema &amp; RLS: "></textarea>
 
       badge.textContent = "تمت المزامنة ✓";
       badge.className = "chip-item green";
-      showAlert(`تمت مزامنة جميع البرامج (${state.programs.length}) والإيميلات العامة (${(state.standaloneEmails || []).length}) في Supabase بنجاح!`, true);
+      showAlert(`تمت مزامنة جميع البرامج (${state.programs.length}) وروابط APK والإيميلات العامة (${(state.standaloneEmails || []).length}) في Supabase بنجاح!`, true);
     } catch (err) {
       badge.textContent = "فشلت المزامنة";
       badge.className = "chip-item amber";
-      showAlert(`خطأ في الشبكة أثناء المزامنة (تأكد من تفعيل VPN والاتصال بالإنترنت): ${err.message}`);
+      showAlert(`خطأ أثناء المزامنة (تأكد من تشغيل كود SQL في Supabase وتفعيل الإنترنت/VPN): ${err.message}`);
     }
   }
 
-  /**
-   * جلب كامل المعلومات من السحابة (من جدول khazna_programs وجدول vault_sync_snapshots)
-   * ودمجها تلقائياً دون أي نسخ ولصق.
-   */
   async function pullAllFromCloud(silent = false) {
     const url = normalizeSupabaseUrl(state.sbUrl);
     const key = cleanKey(state.sbKey);
@@ -3396,6 +3410,7 @@ SQL Schema &amp; RLS: "></textarea>
           app_name: r.app_name || "برنامج بدون اسم",
           url: sj.url || "",
           urlShortcut: sj.urlShortcut || "",
+          apk_download_url: r.apk_download_url || sj.apk_download_url || "",
           repo_name: r.repo_name || "",
           primary_email: r.primary_email || "",
           email_password: sj.email_password || "",
@@ -3423,7 +3438,6 @@ SQL Schema &amp; RLS: "></textarea>
         }
       });
 
-      // دمج أي لقطات إضافية من جدول vault_sync_snapshots
       (Array.isArray(snapData) ? snapData : []).forEach(sn => {
         if (!sn || !sn.app_slug || sn.app_slug === "alkazna_master_vault") return;
         const sj = sn.settings_json || {};
@@ -3432,6 +3446,7 @@ SQL Schema &amp; RLS: "></textarea>
           app_name: sn.app_name || "برنامج",
           url: sj.url || "",
           urlShortcut: sj.urlShortcut || "",
+          apk_download_url: sn.apk_download_url || sj.apk_download_url || "",
           repo_name: sj.repo_name || "",
           primary_email: sj.primary_email || "",
           email_password: sj.email_password || "",
@@ -3474,7 +3489,7 @@ SQL Schema &amp; RLS: "></textarea>
       badge.textContent = "تعذر الجلب";
       badge.className = "chip-item amber";
       if (!silent) {
-        showAlert(`خطأ في الشبكة أثناء الجلب من السحابة (تأكد من تفعيل VPN والاتصال بالإنترنت): ${err.message}`);
+        showAlert(`خطأ أثناء الجلب من السحابة (تأكد من تشغيل كود SQL في Supabase وتفعيل الإنترنت/VPN): ${err.message}`);
       }
     }
   }
@@ -3506,6 +3521,7 @@ SQL Schema &amp; RLS: "></textarea>
 
         const quickItems = [
           { key: "url", label: "الرابط الأساسي", shortcut: p.urlShortcut || "", hasShortcut: true, val: p.url || "", multiline: false, ltr: true },
+          { key: "apk_download_url", label: "📲 رابط التحميل من APK", shortcut: "", hasShortcut: false, val: p.apk_download_url || "", multiline: false, ltr: true, isApk: true },
           { key: "repo_name", label: "المستودع / مكان الحفظ", shortcut: "", hasShortcut: false, val: p.repo_name || "", multiline: false, ltr: false },
           { key: "notes", label: "الاستعادة / الملاحظات", shortcut: "", hasShortcut: false, val: p.notes || "", multiline: false, ltr: false },
           { key: "hosting", label: "الروابط والاستضافة", shortcut: sc.hosting || "", hasShortcut: true, val: info.hosting || "", multiline: true, ltr: true },
@@ -3521,6 +3537,7 @@ SQL Schema &amp; RLS: "></textarea>
               <div>
                 <strong>📦 ${escHtml(p.app_name)}</strong>
                 ${statusBadgeHtml(p.mainStatus || (p.sandbox ? "trial" : "active"))}
+                ${p.apk_download_url ? `<span class="badge sky">📲 APK متاح</span>` : ""}
                 <div style="font-size:0.76rem;color:var(--muted);margin-top:2px;">
                   ${linkifyText(p.repo_name || "")} ${p.primary_email ? "• " + escHtml(p.primary_email) : ""}
                 </div>
@@ -3530,6 +3547,7 @@ SQL Schema &amp; RLS: "></textarea>
 
             <div id="drawer_${escHtml(p.id)}" class="prog-drawer ${isOpen ? "open" : ""}">
               <div class="ver-actions" style="margin-bottom:8px;">
+                ${p.apk_download_url && isSafeHttpUrl(p.apk_download_url) ? `<button type="button" class="btn-sm btn-green" onclick="triggerApkDownload('${escapeJsSingle(p.apk_download_url)}')">📲 تحميل APK مباشرة</button>` : ""}
                 <button type="button" class="btn-sm btn-green" onclick="exportSingleProgramJson('${escapeJsSingle(p.id)}')">⬇️ تصدير نسخة هذا البرنامج وحده (JSON)</button>
                 <button type="button" class="btn-sm btn-sky" onclick="saveProgramFullInfoFile('${escapeJsSingle(p.id)}')">📄 تنزيل المعلومات مع الكود</button>
               </div>
@@ -3587,7 +3605,6 @@ SQL Schema &amp; RLS: "></textarea>
                 }).join("")}
               </div>
 
-              <!-- بطاقة جلب كل المعلومات السرية وغير السرية لهذا البرنامج -->
               <div class="sub-box">
                 <div class="sub-title">
                   <span>🔐 كل المعلومات السرية وغير السرية (${recordsInfo.secret.length} سري / ${recordsInfo.nonSecret.length} عام)</span>
@@ -3727,7 +3744,7 @@ SQL Schema &amp; RLS: "></textarea>
               </div>
 
               <div class="sub-box">
-                <div class="sub-title">🔑 معلومات المشروع وكلمات السر والمفاتيح (مع اختصار لكل معلومة)</div>
+                <div class="sub-title">🔑 معلومات المشروع ورابط APK وكلمات السر والمفاتيح</div>
                 ${quickItems.map(item => {
                   const eKey = `${p.id}_${item.key}`;
                   return `
@@ -3738,7 +3755,8 @@ SQL Schema &amp; RLS: "></textarea>
                           ${item.shortcut ? `<span class="shortcut-pill">⚡ ${escHtml(item.shortcut)}</span>` : ""}
                           <div class="quick-val ${item.ltr ? "ltr" : ""}">${linkifyText(item.val)}</div>
                         </div>
-                        <div style="display:flex;gap:4px;">
+                        <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                          ${item.isApk && item.val && isSafeHttpUrl(item.val) ? `<button type="button" class="btn-sm btn-green" onclick="triggerApkDownload('${escapeJsSingle(item.val)}')">تحميل APK</button>` : ""}
                           <button type="button" class="btn-sm" onclick="copyTextNow('${escapeJsSingle(item.val)}', '${escapeJsSingle("تم نسخ " + item.label)}')">نسخ</button>
                           <button type="button" class="btn-sm btn-sky" onclick="toggleInlineEdit('${escapeJsSingle(eKey)}')">تعديل</button>
                         </div>
