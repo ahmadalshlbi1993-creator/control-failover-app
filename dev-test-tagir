@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تاجر برو - منصة الخزنة</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <!-- SheetJS Excel -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <!-- QR Code Generator -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body class="bg-gray-50 text-gray-900 antialiased font-sans">
+    <div id="app" class="min-h-screen flex flex-col">
+        <!-- Header -->
+        <header class="bg-emerald-800 text-white p-4 shadow-md flex justify-between items-center">
+            <h1 class="text-xl font-bold">تاجر برو - الخزنة</h1>
+            <div id="user-status" class="text-sm">متاح للجميع</div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="flex-1 p-4">
+            <!-- Auth Section -->
+            <section id="auth-section" class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                <h2 class="text-lg font-semibold mb-4">تسجيل الدخول / التوثيق</h2>
+                <div class="space-y-4">
+                    <input type="text" id="phone-input" placeholder="رقم الهاتف (مثال: 09xxxxxxxx)" class="w-full border border-gray-300 rounded p-2">
+                    <button onclick="login()" class="w-full bg-emerald-700 text-white p-2 rounded font-bold">دخول عبر الهاتف والواتساب</button>
+                </div>
+            </section>
+
+            <!-- Dashboard Section -->
+            <section id="dashboard-section" class="hidden mt-6 space-y-6">
+                <!-- Settings: Currency -->
+                <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                    <h3 class="font-bold mb-4">ضبط العملات والأسعار (صلاحية المالك)</h3>
+                    <div class="space-y-4">
+                        <input type="text" id="currency-name" placeholder="اسم العملة" class="w-full border border-gray-300 rounded p-2">
+                        <input type="number" id="currency-rate" placeholder="سعر الصرف" class="w-full border border-gray-300 rounded p-2">
+                        <button onclick="saveGeneralSettings()" class="bg-emerald-600 text-white px-4 py-2 rounded">حفظ الإعدادات والعملة</button>
+                    </div>
+                </div>
+
+                <!-- Tools: QR & Excel -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                        <h3 class="font-bold mb-4">رمز QR</h3>
+                        <div id="qrcode" class="mb-4"></div>
+                        <button onclick="generateQR()" class="bg-gray-700 text-white px-4 py-2 rounded">توليد الرمز</button>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                        <h3 class="font-bold mb-4">التصدير إلى Excel</h3>
+                        <button onclick="exportToExcel()" class="bg-emerald-700 text-white px-4 py-2 rounded">تصدير البيانات</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // Firebase Config
+        const firebaseConfig = {
+            apiKey: "YOUR_API_KEY",
+            authDomain: "YOUR_AUTH_DOMAIN",
+            projectId: "YOUR_PROJECT_ID",
+            storageBucket: "YOUR_STORAGE_BUCKET",
+            messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+            appId: "YOUR_APP_ID"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        // Auth placeholder logic
+        function login() {
+            const phone = document.getElementById('phone-input').value;
+            if (phone) {
+                document.getElementById('auth-section').classList.add('hidden');
+                document.getElementById('dashboard-section').classList.remove('hidden');
+            } else {
+                alert('الرجاء إدخال رقم الهاتف');
+            }
+        }
+
+        // Owner only settings
+        function saveGeneralSettings() {
+            const currency = document.getElementById('currency-name').value;
+            const rate = document.getElementById('currency-rate').value;
+            
+            db.collection("settings").doc("general").set({
+                currency: currency,
+                rate: rate,
+                access: "متاح للجميع"
+            }).then(() => {
+                alert("تم حفظ الإعدادات بنجاح");
+            });
+        }
+
+        // QR Generate
+        function generateQR() {
+            document.getElementById("qrcode").innerHTML = "";
+            new QRCode(document.getElementById("qrcode"), {
+                text: "https://tajarpro.example.com",
+                width: 128,
+                height: 128
+            });
+        }
+
+        // Excel Export
+        function exportToExcel() {
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.json_to_sheet([{ المنتج: "مثال", السعر: 100 }]);
+            XLSX.utils.book_append_sheet(wb, ws, "البيانات");
+            XLSX.writeFile(wb, "TajerPro_Data.xlsx");
+        }
+    </script>
+</body>
+</html>
