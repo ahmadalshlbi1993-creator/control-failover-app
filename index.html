@@ -38,15 +38,18 @@
 </header>
 <div class="rates-bar">
  <div class="rates-pills">
-  <select id="cur1Sel" class="rates-select" onchange="setDisplayCurrenciesFrom('bar')" title="العملة الأساسية"></select>
+  <select id="cur1Sel" class="rates-select" onchange="setDisplayCurrenciesFrom('bar')" title="العملة 1"></select>
   <span class="rate-pill" id="cur1Pill"></span>
-  <select id="cur2Sel" class="rates-select" onchange="setDisplayCurrenciesFrom('bar')" title="العملة الثانوية"></select>
+  <select id="cur2Sel" class="rates-select" onchange="setDisplayCurrenciesFrom('bar')" title="العملة 2"></select>
   <span class="rate-pill" id="cur2Pill"></span>
+  <span class="rate-pill" id="marketRefPill">🌐 السوق (الهرم/محلي): USD 148.5 / 150</span>
   <span class="rate-pill" id="quickCalcPill" style="cursor:pointer" onclick="openTab('currencies')">🧮 حاسبة العملات</span>
  </div>
  <div class="rates-sub">
   <span id="syncTime">آخر حفظ: —</span>
+  <span id="rateModeBadge">🔄 متزامن مع السوق</span>
   <label><input id="soundToggle" type="checkbox" checked style="width:auto;min-height:auto" onchange="data.sound=this.checked;save()"> <span data-i18n="sound">صوت</span></label>
+  <button class="btn btn-blue btn-sm" onclick="syncMarketRates(true)">🌐 مزامنة السوق</button>
   <button class="btn btn-gold btn-sm" onclick="openTab('currencies')">💱 <span data-i18n="tabCurrencies">العملات</span></button>
  </div>
 </div>
@@ -90,6 +93,16 @@
      <button class="btn btn-soft" title="مسح بالكاميرا" onclick="toggleCamera('scanInput')">📷</button>
     </div>
     <button class="btn btn-gold" onclick="addCart()">+ إضافة للفاتورة</button>
+   </div>
+   <div id="manualItemBox" class="sec hidden" style="margin-top:10px;background:#fff8e4;border-color:#eab308">
+    <b>✏️ الصنف غير موجود بالمستودع — إضافته يدوياً للفاتورة</b>
+    <p class="muted">يمكنك كتابة اسم الصنف وسعره والكمية لإتمام البيع مباشرة (لن يُخصم من المخزون ما لم تضفه للمستودع).</p>
+    <div class="row-4" style="margin-top:8px">
+     <div><label class="lbl">اسم الصنف</label><input id="manName" placeholder="اسم المادة"></div>
+     <div><label class="lbl" id="lblManPrice">السعر</label><input id="manPrice" type="number" min="0.001" step="0.01" placeholder="0.00"></div>
+     <div><label class="lbl">الكمية</label><input id="manQty" type="number" min="0.001" step="0.001" value="1"></div>
+     <div><label class="lbl">إجراء</label><button class="btn btn-blue" style="width:100%" onclick="addManualCartItem()">+ إدراج بالفاتورة</button></div>
+    </div>
    </div>
   </div>
   <div class="card">
@@ -153,29 +166,28 @@
 
  <section id="panel-currencies" class="panel">
   <div class="card">
-   <div class="card-title">💱 أسعار الصرف (مقابل الليرة السورية SYP)</div>
-   <div class="row-4 owner-only">
-    <div><label class="lbl">شراء USD</label><input id="rateBuyInp" type="number" min="0"></div>
-    <div><label class="lbl">مبيع USD</label><input id="rateSellInp" type="number" min="0"></div>
-    <div><label class="lbl">EUR يورو</label><input id="rateEurInp" type="number" min="0"></div>
-    <div><label class="lbl">SAR ريال سعودي</label><input id="rateSarInp" type="number" min="0"></div>
-    <div><label class="lbl">AED درهم إماراتي</label><input id="rateAedInp" type="number" min="0"></div>
-    <div><label class="lbl">TRY ليرة تركية</label><input id="rateTryInp" type="number" min="0"></div>
-    <div><label class="lbl">JOD دينار أردني</label><input id="rateJodInp" type="number" min="0"></div>
-    <div><label class="lbl">KWD دينار كويتي</label><input id="rateKwdInp" type="number" min="0"></div>
+   <div class="card-title">💱 أسعار الصرف — مبيع وشراء لكل عملة (مقابل SYP)</div>
+   <div class="tbl-wrap owner-only">
+    <table>
+     <thead><tr><th>العملة</th><th>سعر الشراء (SYP)</th><th>سعر المبيع (SYP)</th></tr></thead>
+     <tbody id="ratesMatrixRows"></tbody>
+    </table>
    </div>
-   <button class="btn btn-gold owner-only" onclick="updateRates()">حفظ الأسعار</button>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px" class="owner-only">
+    <button class="btn btn-gold" onclick="updateRates()">💾 حفظ أسعار المبيع والشراء</button>
+    <button class="btn btn-blue" onclick="syncMarketRates(true)">🌐 مزامنة أسعار السوق (الهرم / محلي)</button>
+   </div>
+   <div class="summary" id="rateLockStatus" style="margin-top:10px"></div>
    <div class="sec" style="margin-top:12px">
-    <b>🧮 حاسبة العملات المتعددة (مربوطة تلقائياً بعملتي الضبط)</b>
+    <b>🧮 حاسبة العملات (مبيع / شراء)</b>
     <div class="row-4" style="margin-top:8px">
      <div><label class="lbl">المبلغ</label><input id="convAmt" type="number" value="100" oninput="calcConv()"></div>
      <div><label class="lbl">من عملة</label><select id="convFrom" onchange="calcConv()"></select></div>
      <div><label class="lbl">إلى عملة</label><select id="convTo" onchange="calcConv()"></select></div>
-     <div><label class="lbl">نوع السعر (للدولار)</label><select id="convSide" onchange="calcConv()"><option value="sell">سعر المبيع (بيع/فواتير)</option><option value="buy">سعر الشراء (شراء/جرد)</option></select></div>
+     <div><label class="lbl">نوع السعر</label><select id="convSide" onchange="calcConv()"><option value="sell">سعر المبيع</option><option value="buy">سعر الشراء</option></select></div>
     </div>
     <div class="summary" id="convOut"></div>
    </div>
-   <p class="muted">أسعار الصرف هنا يدوية ومحدثة من قبل المالك.</p>
   </div>
  </section>
 
@@ -184,7 +196,7 @@
   <div class="card"><div class="card-title">🧾 سجل الفواتير السابقة</div><input id="salesSearch" placeholder="بحث برقم الفاتورة أو اسم الزبون" oninput="renderReports()"><div class="tbl-wrap"><table><thead><tr><th>التاريخ</th><th>الفاتورة</th><th>الزبون</th><th>النوع</th><th id="thHistTot">الإجمالي</th><th>إجراء</th></tr></thead><tbody id="salesHistoryRows"></tbody></table></div></div>
  </section>
 
- <section id="panel-restore" class="panel"><div class="card"><div class="card-title">♻️ النسخ الاحتياطي والاستعادة والتصدير</div><div class="warn-box">احتفظ بنسخة احتياطية خارج الجهاز. النسخ المحلي وحده لا يحمي من فقدان الجهاز.</div><div class="row-3"><button class="btn btn-gold" onclick="backupJSON()">⬇️ نسخة احتياطية JSON</button><button class="btn btn-blue" onclick="exportDebtsCSV()">📒 الديون CSV</button><button class="btn btn-wa" onclick="inventoryCSV()">📦 المخزون CSV</button></div><div class="row-2"><label class="btn btn-soft">⬆️ استعادة نسخة JSON<input type="file" id="restoreFile" accept=".json,application/json" hidden onchange="restoreJSON(event)"></label><button class="btn btn-soft" onclick="exportExcel()">📑 Excel شامل XML</button></div><div class="sec owner-only"><b>المزامنة السحابية (اختيارية)</b><p class="muted">أدخل عنوان API لخادمك المتوافق مع REST.</p><input id="cloudUrl" placeholder="https://your-server.example/api/tajer-sync"><input id="cloudToken" type="password" placeholder="رمز وصول API" style="margin-top:8px"><button class="btn btn-blue" style="margin-top:8px" onclick="saveCloudConfig()">حفظ إعدادات السحابة</button><button class="btn btn-gold" style="margin:8px 0 0 8px" onclick="syncNow()">مزامنة الآن</button><div class="summary" id="cloudStatus">التخزين المحلي يعمل. السحابة غير مهيأة.</div></div><div class="summary" id="salesStats"></div></div></section>
+ <section id="panel-restore" class="panel"><div class="card"><div class="card-title">♻️ النسخ الاحتياطي والاستعادة والتصدير</div><div class="warn-box">احتفظ بنسخة احتياطية خارج الجهاز. النسخ المحلي وحده لا يحمي من فقدان الجهاز.</div><div class="row-3"><button class="btn btn-gold" onclick="backupJSON()">⬇️ نسخة احتياطية JSON</button><button class="btn btn-blue" onclick="exportDebtsCSV()">📒 الديون CSV</button><button class="btn btn-wa" onclick="inventoryCSV()">📦 المخزون CSV</button></div><div class="row-2"><label class="btn btn-soft">⬆️ استعادة نسخة JSON<input type="file" id="restoreFile" accept=".json,application/json" hidden onchange="restoreJSON(event)"></label><button class="btn btn-soft" onclick="exportExcel()">📑 Excel شامل XML</button></div><div class="sec owner-only"><b>🔥 المزامنة السحابية عبر Firebase (مع عمل محلي عند انقطاع النت)</b><p class="muted">أدخل رابط Firebase Realtime Database (مثال: https://project-default-rtdb.firebaseio.com/tajer_pro) ورمز Auth/Secret إن وجد.</p><input id="cloudUrl" placeholder="https://YOUR-PROJECT.firebaseio.com/tajer_pro"><input id="cloudToken" type="password" placeholder="Firebase Auth Token / Database Secret (اختياري)" style="margin-top:8px"><button class="btn btn-blue" style="margin-top:8px" onclick="saveCloudConfig()">حفظ إعدادات Firebase</button><button class="btn btn-gold" style="margin:8px 0 0 8px" onclick="syncNow()">مزامنة الآن</button><div class="summary" id="cloudStatus">التخزين المحلي يعمل. Firebase غير مهيأ.</div></div><div class="summary" id="salesStats"></div></div></section>
 </main>
 
 <!-- نافذة مشاركة التطبيق عبر وسائل التواصل -->
@@ -212,11 +224,23 @@
  <div class="drawer">
   <div class="drawer-head"><b>☰ القائمة والضبط العام</b><button class="close-btn" onclick="toggleDrawer(false)">✕</button></div>
   <div class="sec">
-   <b>💱 عملتا العرض والمعاملات (المرجع المركزي من الضبط)</b>
-   <p class="muted">تُطبق العملة الأساسية والثانوية تلقائياً على البيع، الفواتير، الجرد، الديون، النفقات، التقارير، والحاسبة.</p>
+   <b>💱 عملتا الواجهة (قابلتان للتغيير بحرية)</b>
+   <p class="muted">يظهر على الواجهة عملتان فقط، وكلاهما قابلتان للتغيير في أي وقت.</p>
    <div class="row-2" style="margin-top:8px">
-    <div><label class="lbl">العملة الأساسية (للمعاملات)</label><select id="cur1SelDrawer" onchange="setDisplayCurrenciesFrom('drawer')"></select></div>
-    <div><label class="lbl">العملة الثانوية (للمقابل)</label><select id="cur2SelDrawer" onchange="setDisplayCurrenciesFrom('drawer')"></select></div>
+    <div><label class="lbl">العملة 1 (الأساسية)</label><select id="cur1SelDrawer" onchange="setDisplayCurrenciesFrom('drawer')"></select></div>
+    <div><label class="lbl">العملة 2 (الثانوية)</label><select id="cur2SelDrawer" onchange="setDisplayCurrenciesFrom('drawer')"></select></div>
+   </div>
+  </div>
+  <div class="sec owner-only">
+   <b>📌 تثبيت سعر الدولار (ضبط المالك فقط)</b>
+   <p class="muted">يُستخدم هذا التثبيت للحسابات الداخلية فقط عند تفعيله، بينما تبقى أسعار السوق المتزامنة ظاهرة في الواجهة للاطلاع.</p>
+   <div class="row-2" style="margin-top:8px">
+    <div><label class="lbl">شراء USD مثبت</label><input id="pinUsdBuyInp" type="number" step="0.01" placeholder="148.5"></div>
+    <div><label class="lbl">مبيع USD مثبت</label><input id="pinUsdSellInp" type="number" step="0.01" placeholder="150"></div>
+   </div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="btn btn-gold" onclick="pinUsdFromOwner()">📌 تثبيت الدولار للحساب</button>
+    <button class="btn btn-soft" onclick="switchRateMode('synced')">🔄 العودة للمتزامن</button>
    </div>
   </div>
   <div class="sec">
@@ -241,7 +265,7 @@
 <div id="toast"></div>
 <script>
 'use strict';
-const KEY='tajer_pro_complete_v4';
+const KEY='tajer_pro_complete_v7';
 const CURRENCIES={
  USD:{label:'USD $',name:'دولار أمريكي'},
  EUR:{label:'EUR €',name:'يورو'},
@@ -261,14 +285,29 @@ const I18N={
  es:{dir:'ltr',appName:'Tajer Pro',menu:'Menú',share:'Compartir',lock:'Bloquear',staffLogin:'Empleado',owner:'Dueño',sound:'Sonido',tabSales:'1. Ventas',tabHome:'Inicio',tabDebts:'2. Deudas',tabInv:'3. Inventario',tabExp:'4. Gastos',tabCurrencies:'5. Divisas',tabReports:'Informes',tabRestore:'6. Respaldo'}
 };
 const defaults=()=>({
- version:4,lang:'ar',role:'worker',activeStaffName:'',ownerPinHash:null,autoSync:true,sound:true,pendingSync:0,
- displayCur:['USD','SYP'],
- rate:{buy:14900,sell:15000,eurSell:16200,sarSell:4000,aedSell:4080,trySell:430,jodSell:21150,kwdSell:48800},
+ version:7,lang:'ar',role:'worker',activeStaffName:'',ownerPinHash:null,autoSync:true,sound:true,pendingSync:0,
+ displayCur:['USD','SYP','EUR','TRY'],
+ rateMode:'synced',
+ rateSource:'الهرم + السوق المحلية (21-12-2026)',
+ rate:{buy:148.5,sell:150,eurSell:165,sarSell:38.25,aedSell:40.02,trySell:2.98,jodSell:207.33,kwdSell:488},
+ ratesMap:{
+  USD:{buy:148.5,sell:150},
+  EUR:{buy:163.2,sell:165},
+  SAR:{buy:37.85,sell:38.25},
+  AED:{buy:39.6,sell:40.02},
+  TRY:{buy:2.92,sell:2.98},
+  JOD:{buy:205.2,sell:207.33},
+  KWD:{buy:483,sell:488},
+  SYP:{buy:1,sell:1}
+ },
+ marketRate:{buy:148.5,sell:150,eurSell:165,sarSell:38.25,aedSell:40.02,trySell:2.98,jodSell:207.33,kwdSell:488},
+ pinnedUsd:null,
+ rateUpdatedAt:'2026-12-21T14:18:00+03:00',
  inv:[{code:'1001',name:'سكر 1 كغ',qty:20,price:1.2,cost:.9,kind:'مفرق',supplier:'',expiry:''},{code:'1002',name:'زيت 1 لتر',qty:4,price:2.1,cost:1.7,kind:'جملة',supplier:'',expiry:''}],
  cart:[],sales:[],debts:[],exp:[],staff:[],cloud:{url:'',token:''},audit:[]
 });
 let data=loadData(),camStream=null,camTimer=null,activeCamTarget='scanInput';
-function loadData(){try{const x=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('tajer_pro_complete_v3')||localStorage.getItem('tajer_pro_complete_v2')||'null');return x?{...defaults(),...x,rate:{...defaults().rate,...(x.rate||{})},displayCur:(Array.isArray(x.displayCur)&&x.displayCur.length===2)?x.displayCur:['USD','SYP']}:defaults()}catch{return defaults()}}
+function loadData(){try{const x=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('tajer_pro_complete_v6')||localStorage.getItem('tajer_pro_complete_v5')||localStorage.getItem('tajer_pro_complete_v4')||'null');return x?{...defaults(),...x,rate:{...defaults().rate,...(x.rate||{})},displayCur:(Array.isArray(x.displayCur)&&x.displayCur.length===2)?x.displayCur:['USD','SYP','EUR','TRY']}:defaults()}catch{return defaults()}}
 function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function money(n){return (Number(n)||0).toLocaleString(data.lang==='ar'?'ar':'en',{maximumFractionDigits:2})}
 function today(){return new Date().toISOString().slice(0,10)}
@@ -282,12 +321,82 @@ function openTab(n){document.querySelectorAll('.panel').forEach(x=>x.classList.t
 /* دوال العملات المركزية الموحدة (الأساس الداخلي: USD) */
 function c1(){return data.displayCur[0]||'USD'}
 function c2(){return data.displayCur[1]||'SYP'}
-function getRateToSyp(code,side='sell'){const r=data.rate;return({USD:side==='buy'?r.buy:r.sell,EUR:r.eurSell,SAR:r.sarSell,AED:r.aedSell,TRY:r.trySell,JOD:r.jodSell,KWD:r.kwdSell,SYP:1})[code]||1}
+function c3(){return data.displayCur[2]||'EUR'}
+function c4(){return data.displayCur[3]||'TRY'}
+function getActiveRate(){
+ const base={...data.rate};
+ if(data.rateMode==='pinned'&&data.pinnedUsd){
+  base.buy=Number(data.pinnedUsd.buy)||base.buy;
+  base.sell=Number(data.pinnedUsd.sell)||base.sell;
+ }
+ return base;
+}
+function getRateToSyp(code,side='sell'){
+ if(code==='SYP')return 1;
+ if(code==='USD'){const r=getActiveRate();return side==='buy'?r.buy:r.sell;}
+ const map=data.ratesMap||{};
+ const entry=map[code];
+ if(entry)return Number(side==='buy'?(entry.buy??entry.sell):(entry.sell??entry.buy))||1;
+ const r=getActiveRate();
+ return({EUR:r.eurSell,SAR:r.sarSell,AED:r.aedSell,TRY:r.trySell,JOD:r.jodSell,KWD:r.kwdSell})[code]||1;
+}
+function pinUsdFromOwner(){
+ if(data.role!=='owner')return toast('تثبيت الدولار للمالك فقط');
+ const buy=Number(document.getElementById('pinUsdBuyInp').value)||data.rate.buy;
+ const sell=Number(document.getElementById('pinUsdSellInp').value)||data.rate.sell;
+ if(buy<=0||sell<=0)return toast('أدخل سعر شراء ومبيع صحيح للدولار');
+ data.pinnedUsd={buy,sell};
+ data.rateMode='pinned';
+ data.pendingSync++;
+ log('تثبيت سعر الدولار',`شراء ${buy} / مبيع ${sell}`);
+ save(true);
+ toast('تم تثبيت سعر الدولار للحساب من ضبط المالك');
+}
+function pinCurrentRate(){
+ if(data.role!=='owner')return toast('تثبيت السعر للمالك فقط');
+ data.pinnedRate={...data.rate};
+ data.rateMode='pinned';
+ data.pendingSync++;
+ log('تثبيت سعر الصرف',`USD ${data.pinnedRate.buy}/${data.pinnedRate.sell}`);
+ save(true);
+ toast('تم تثبيت السعر الحالي واعتماده في الحساب مع إبقاء سعر السوق للعرض');
+}
+function switchRateMode(mode){
+ if(mode==='pinned'&&!data.pinnedRate){
+  if(data.role!=='owner')return toast('ثبّت السعر أولاً من حساب المالك');
+  data.pinnedRate={...data.rate};
+ }
+ data.rateMode=mode;
+ data.pendingSync++;
+ log('تبديل مرجع السعر',mode==='pinned'?'مثبت':'متزامن');
+ save(true);
+ toast(mode==='pinned'?'تم التحويل إلى الحساب على السعر المثبت':'تم التحويل إلى الحساب على السعر المتزامن');
+}
+async function syncMarketRates(manual=false){
+ const fallback={buy:148.5,sell:150,eurSell:165,sarSell:38.25,aedSell:40.02,trySell:2.98,jodSell:207.33,kwdSell:488};
+ let market={...fallback},source='الهرم + السوق المحلية (مرجع 21-12-2026)';
+ if(navigator.onLine&&data.cloud?.url){
+  try{
+   const base=data.cloud.url.replace(/\/$/,'');
+   const res=await fetch(base+'/rates',{headers:data.cloud.token?{Authorization:'Bearer '+data.cloud.token}:{}});
+   if(res.ok){
+    const json=await res.json();
+    if(json?.rate?.sell){market={...fallback,...json.rate};source=json.source||'مزامنة سحابية (الهرم/محلي)';}
+   }
+  }catch(_){}
+ }
+ data.marketRate=market;
+ data.rateSource=source;
+ data.rateUpdatedAt=new Date().toISOString();
+ if(data.rateMode!=='pinned'){data.rate={...market};}
+ save(true);
+ if(manual)toast(navigator.onLine?'تمت مزامنة أسعار السوق (الهرم/محلي)':'أوفلاين: تم الاعتماد على آخر سعر سوق محفوظ محلياً');
+}
 function convertUsdTo(usdAmount,targetCur,side='sell'){const inSyp=(Number(usdAmount)||0)*getRateToSyp('USD',side);return inSyp/getRateToSyp(targetCur,side)}
 function convertToUsd(amount,fromCur,side='sell'){const inSyp=(Number(amount)||0)*getRateToSyp(fromCur,side);return inSyp/getRateToSyp('USD',side)}
 function fmtCur(usdAmount,cur,side='sell'){return `${money(convertUsdTo(usdAmount,cur,side))} ${cur}`}
 function fmtDual(usdAmount,side='sell'){const a=c1(),b=c2();return `${fmtCur(usdAmount,a,side)} (${fmtCur(usdAmount,b,side)})`}
-function formatCurPill(code){if(code==='SYP')return `🇸🇾 1 USD = ${money(data.rate.sell)} SYP`;if(code==='USD')return `💵 USD: ${money(data.rate.buy)} / ${money(data.rate.sell)} ل.س`;return `${CURRENCIES[code].label}: ${money(getRateToSyp(code))} ل.س`}
+function formatCurPill(code){const r=getActiveRate();if(code==='SYP')return `🇸🇾 1 USD = ${money(r.sell)} SYP`;if(code==='USD')return `💵 USD: ${money(r.buy)} / ${money(r.sell)} ل.س`;return `${CURRENCIES[code].label}: ${money(getRateToSyp(code))} ل.س`}
 function initCurrencySelects(){
  const opts=Object.keys(CURRENCIES).map(c=>`<option value="${c}">${CURRENCIES[c].label} — ${CURRENCIES[c].name}</option>`).join('');
  ['cur1Sel','cur2Sel','cur1SelDrawer','cur2SelDrawer','convFrom','convTo'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=opts});
@@ -299,13 +408,14 @@ function syncCurrencySelectValues(){
  ['cur2Sel','cur2SelDrawer','convTo'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=b});
 }
 function setDisplayCurrenciesFrom(src){
- const a=document.getElementById(src==='drawer'?'cur1SelDrawer':'cur1Sel').value;
- const b=document.getElementById(src==='drawer'?'cur2SelDrawer':'cur2Sel').value;
+ const p=src==='drawer'?'Drawer':'';
+ const a=document.getElementById('cur1Sel'+p).value;
+ const b=document.getElementById('cur2Sel'+p).value;
  data.displayCur=[a,b];
  syncCurrencySelectValues();
- log('تغيير عملتي العرض والمعاملات',`${a} / ${b}`);
+ log('تغيير عملتي الواجهة',`${a} / ${b}`);
  save(true);
- toast(`تم اعتماد العملتين: ${a} و ${b} في جميع المعاملات`);
+ toast(`تم تحديث عملتي الواجهة: ${a} و ${b}`);
 }
 
 /* اللغات */
@@ -334,14 +444,47 @@ function stopCamera(){clearInterval(camTimer);camTimer=null;camStream?.getTracks
 function genBarcode(){document.getElementById('invCode').value='TP'+Math.floor(100000+Math.random()*900000);beep();toast('تم توليد باركود جديد')}
 
 /* البيع (مربوط بالعملتين من الضبط) */
-function addCart(){const q=document.getElementById('scanInput').value.trim().toLowerCase();if(!q)return;const it=data.inv.find(x=>x.code.toLowerCase()===q||x.name.toLowerCase().includes(q));if(!it)return toast('الصنف غير موجود');const inCart=data.cart.find(x=>x.code===it.code),qty=inCart?.qty||0;if(qty+1>it.qty)return toast('الكمية المطلوبة أكبر من المتوفر');if(inCart)inCart.qty++;else data.cart.push({code:it.code,name:it.name,qty:1,price:it.price,cost:it.cost||0,kind:it.kind||'مفرق'});document.getElementById('scanInput').value='';beep();renderCart()}
-function cartQty(i,v){const c=data.cart[i],it=data.inv.find(x=>x.code===c.code);if(!c||!it)return;c.qty=Math.max(0,Math.min(it.qty,Number(v)||0));if(!c.qty)data.cart.splice(i,1);renderCart()}
+function addCart(){
+ const raw=document.getElementById('scanInput').value.trim(),q=raw.toLowerCase();
+ if(!q)return;
+ const it=data.inv.find(x=>x.code.toLowerCase()===q||x.name.toLowerCase().includes(q));
+ if(!it){
+  const box=document.getElementById('manualItemBox');
+  box.classList.remove('hidden');
+  document.getElementById('manName').value=raw;
+  document.getElementById('lblManPrice').textContent=`السعر (${c1()})`;
+  document.getElementById('manPrice').focus();
+  toast('الصنف غير موجود بالمستودع — يمكنك كتابته وإضافته يدوياً أدناه');
+  return;
+ }
+ document.getElementById('manualItemBox').classList.add('hidden');
+ const inCart=data.cart.find(x=>!x.manual&&x.code===it.code),qty=inCart?.qty||0;
+ if(qty+1>it.qty)return toast('الكمية المطلوبة أكبر من المتوفر');
+ if(inCart)inCart.qty++;else data.cart.push({code:it.code,name:it.name,qty:1,price:it.price,cost:it.cost||0,kind:it.kind||'مفرق',manual:false});
+ document.getElementById('scanInput').value='';beep();renderCart();
+}
+function addManualCartItem(){
+ const a=c1(),name=document.getElementById('manName').value.trim(),rawPrice=Number(document.getElementById('manPrice').value),qty=Number(document.getElementById('manQty').value)||1;
+ if(!name||rawPrice<=0||qty<=0)return toast('أدخل اسم الصنف والسعر والكمية بصورة صحيحة');
+ const priceUsd=convertToUsd(rawPrice,a,'sell');
+ data.cart.push({code:'MAN-'+Date.now().toString(36).toUpperCase(),name,qty,price:priceUsd,cost:0,kind:'بيع مباشر',manual:true});
+ document.getElementById('manName').value='';document.getElementById('manPrice').value='';document.getElementById('manQty').value='1';
+ document.getElementById('scanInput').value='';document.getElementById('manualItemBox').classList.add('hidden');
+ beep();renderCart();toast('تمت إضافة الصنف اليدوي للفاتورة');
+}
+function cartQty(i,v){
+ const c=data.cart[i];if(!c)return;
+ if(c.manual){c.qty=Math.max(0,Number(v)||0)}
+ else{const it=data.inv.find(x=>x.code===c.code);if(!it)return;c.qty=Math.max(0,Math.min(it.qty,Number(v)||0))}
+ if(!c.qty)data.cart.splice(i,1);renderCart();
+}
 function renderCart(){
  const a=c1(),b=c2(),tb=document.getElementById('cartRows');let totalUsd=0;
  document.getElementById('thCartPrice').textContent=`السعر (${a})`;
  document.getElementById('thCartTotal').textContent=`الإجمالي (${a})`;
  document.getElementById('salesCurBadge').textContent=`العملتان: ${a} / ${b}`;
- tb.innerHTML=data.cart.map((c,i)=>{const line=c.qty*c.price;totalUsd+=line;return `<tr><td>${safe(c.name)}</td><td>${safe(c.kind)}</td><td><input style="width:76px;min-height:34px" type="number" min="1" max="${data.inv.find(x=>x.code===c.code)?.qty||c.qty}" value="${c.qty}" onchange="cartQty(${i},this.value)"></td><td>${money(convertUsdTo(c.price,a))}</td><td>${money(convertUsdTo(line,a))}</td><td><button class="btn btn-sm btn-soft" onclick="data.cart.splice(${i},1);renderCart()">حذف</button></td></tr>`}).join('');
+ const manLbl=document.getElementById('lblManPrice');if(manLbl)manLbl.textContent=`السعر (${a})`;
+ tb.innerHTML=data.cart.map((c,i)=>{const line=c.qty*c.price;totalUsd+=line;const maxAttr=c.manual?'':`max="${data.inv.find(x=>x.code===c.code)?.qty||c.qty}"`;return `<tr><td>${safe(c.name)}${c.manual?' <span class="muted">(يدوي)</span>':''}</td><td>${safe(c.kind)}</td><td><input style="width:76px;min-height:34px" type="number" min="0.001" step="any" ${maxAttr} value="${c.qty}" onchange="cartQty(${i},this.value)"></td><td>${money(convertUsdTo(c.price,a))}</td><td>${money(convertUsdTo(line,a))}</td><td><button class="btn btn-sm btn-soft" onclick="data.cart.splice(${i},1);renderCart()">حذف</button></td></tr>`}).join('');
  document.getElementById('cartTotal').textContent=`الإجمالي: ${fmtDual(totalUsd,'sell')}`;
 }
 function saveSale(){
@@ -350,8 +493,8 @@ function saveSale(){
  if(type==='credit'&&!cust)return toast('اسم الزبون مطلوب للدين');
  const total=data.cart.reduce((s,c)=>s+c.qty*c.price,0),cost=data.cart.reduce((s,c)=>s+c.qty*(c.cost||0),0);
  const id='INV-'+Date.now().toString(36).toUpperCase(),items=data.cart.map(c=>({...c}));
- for(const c of items){const it=data.inv.find(x=>x.code===c.code);if(!it||it.qty<c.qty)return toast('تغير المخزون؛ راجع الكميات')}
- items.forEach(c=>{data.inv.find(x=>x.code===c.code).qty-=c.qty});
+ for(const c of items){if(c.manual)continue;const it=data.inv.find(x=>x.code===c.code);if(!it||it.qty<c.qty)return toast('تغير المخزون؛ راجع الكميات')}
+ items.forEach(c=>{if(c.manual)return;data.inv.find(x=>x.code===c.code).qty-=c.qty});
  const sale={id,type,cust:cust||'نقدي',total,cost,profit:total-cost,date:new Date().toISOString(),items,rate:data.rate.sell,displayCur:[...data.displayCur],ratesSnapshot:{...data.rate},employee:data.activeStaffName||data.role};
  data.sales.push(sale);
  if(type==='credit')data.debts.push({id:'DBT-'+id,date:sale.date,cust,items,total,paid:0,rateAtSale:data.rate.sell,saleId:id});
@@ -363,7 +506,7 @@ function printReceipt(s){
  const w=window.open('','_blank','width=420,height=650');if(!w)return toast('اسمح بالنوافذ المنبثقة للطباعة');
  w.document.write(`<html lang="ar" dir="rtl"><meta charset="utf-8"><title>فاتورة ${safe(s.id)}</title><style>body{font-family:Tahoma,Arial;padding:18px}h2,p{text-align:center}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #aaa;padding:7px;text-align:center}.total{font-weight:bold;font-size:18px}</style><h2>🛍️ تاجر برو</h2><p>فاتورة بيع</p><p>${safe(s.id)}<br>${new Date(s.date).toLocaleString('ar')}<br>الزبون: ${safe(s.cust)}</p><table><tr><th>الصنف</th><th>عدد</th><th>سعر (${a})</th><th>مجموع (${a})</th></tr>${s.items.map(i=>`<tr><td>${safe(i.name)}</td><td>${i.qty}</td><td>${money(convertUsdTo(i.price,a))}</td><td>${money(convertUsdTo(i.qty*i.price,a))}</td></tr>`).join('')}</table><p class="total">الإجمالي: ${fmtCur(s.total,a,'sell')}</p><p>المقابل: ${fmtCur(s.total,b,'sell')}</p><script>window.onload=()=>window.print()<\/script></html>`);w.document.close();
 }
-function deleteSale(id){if(data.role!=='owner')return toast('الحذف للمالك فقط');if(!confirm('سيتم حذف الفاتورة واسترجاع الكمية للمخزون. متأكد؟'))return;const s=data.sales.find(x=>x.id===id);if(!s)return;s.items.forEach(c=>{const it=data.inv.find(x=>x.code===c.code);if(it)it.qty+=c.qty});data.sales=data.sales.filter(x=>x.id!==id);data.debts=data.debts.filter(d=>d.saleId!==id);log('حذف فاتورة',id);save(true);renderReports();toast('تم حذف الفاتورة')}
+function deleteSale(id){if(data.role!=='owner')return toast('الحذف للمالك فقط');if(!confirm('سيتم حذف الفاتورة واسترجاع الكمية للمخزون. متأكد؟'))return;const s=data.sales.find(x=>x.id===id);if(!s)return;s.items.forEach(c=>{if(c.manual)return;const it=data.inv.find(x=>x.code===c.code);if(it)it.qty+=c.qty});data.sales=data.sales.filter(x=>x.id!==id);data.debts=data.debts.filter(d=>d.saleId!==id);log('حذف فاتورة',id);save(true);renderReports();toast('تم حذف الفاتورة')}
 
 /* المخزون والجرد (مربوط بالعملتين من الضبط) */
 function addInv(){
@@ -429,8 +572,32 @@ function customerStatement(name){
 }
 
 /* العملات والحاسبة */
-function updateRates(){if(data.role!=='owner')return toast('للمالك فقط');const g=id=>Number(document.getElementById(id).value);const buy=g('rateBuyInp'),sell=g('rateSellInp'),eurSell=g('rateEurInp'),sarSell=g('rateSarInp'),aedSell=g('rateAedInp'),trySell=g('rateTryInp'),jodSell=g('rateJodInp'),kwdSell=g('rateKwdInp');if(buy<=0||sell<=0||eurSell<=0)return toast('الأسعار الأساسية يجب أن تكون أكبر من صفر');data.rate={buy,sell,eurSell,sarSell:sarSell||4000,aedSell:aedSell||4080,trySell:trySell||430,jodSell:jodSell||21150,kwdSell:kwdSell||48800};data.pendingSync++;log('تعديل أسعار الصرف');save(true);toast('تم تحديث الأسعار')}
-function calcConv(){const amt=Number(document.getElementById('convAmt').value)||0,from=document.getElementById('convFrom').value,to=document.getElementById('convTo').value,side=document.getElementById('convSide').value;const inSyp=amt*getRateToSyp(from,side),out=inSyp/getRateToSyp(to,side);document.getElementById('convOut').textContent=`النتيجة: ${money(amt)} ${from} = ${money(out)} ${to}`}
+function updateRates(){
+ if(data.role!=='owner')return toast('للمالك فقط');
+ const nextMap={...(data.ratesMap||{})};
+ Object.keys(CURRENCIES).forEach(code=>{
+  if(code==='SYP'){nextMap.SYP={buy:1,sell:1};return;}
+  const bEl=document.getElementById('rateBuy_'+code),sEl=document.getElementById('rateSell_'+code);
+  const buy=Number(bEl?.value),sell=Number(sEl?.value);
+  if(buy>0&&sell>0)nextMap[code]={buy,sell};
+ });
+ if(!nextMap.USD?.buy||!nextMap.USD?.sell)return toast('أسعار الدولار يجب أن تكون أكبر من صفر');
+ data.ratesMap=nextMap;
+ data.rate={
+  buy:nextMap.USD.buy,sell:nextMap.USD.sell,
+  eurSell:nextMap.EUR?.sell||165,sarSell:nextMap.SAR?.sell||38.25,
+  aedSell:nextMap.AED?.sell||40.02,trySell:nextMap.TRY?.sell||2.98,
+  jodSell:nextMap.JOD?.sell||207.33,kwdSell:nextMap.KWD?.sell||488
+ };
+ data.pendingSync++;log('تعديل أسعار المبيع والشراء');save(true);toast('تم تحديث أسعار المبيع والشراء');
+}
+function calcConv(){
+ const amt=Number(document.getElementById('convAmt').value)||0,from=document.getElementById('convFrom').value,to=document.getElementById('convTo').value,side=document.getElementById('convSide').value;
+ const inSyp=amt*getRateToSyp(from,side),out=inSyp/getRateToSyp(to,side);
+ const outBuy=(amt*getRateToSyp(from,'buy'))/getRateToSyp(to,'buy');
+ const outSell=(amt*getRateToSyp(from,'sell'))/getRateToSyp(to,'sell');
+ document.getElementById('convOut').textContent=`النتيجة (${side==='buy'?'شراء':'مبيع'}): ${money(amt)} ${from} = ${money(out)} ${to}  |  شراء: ${money(outBuy)} ${to} — مبيع: ${money(outSell)} ${to}`;
+}
 
 /* التقارير واللوحة (مربوطة بالعملتين من الضبط) */
 function renderDashboard(){
@@ -469,7 +636,23 @@ function inventoryCSV(){const a=c1();csv([['الباركود','الصنف','ال
 function exportSalesCSV(){const a=c1(),b=c2();csv([['التاريخ','الفاتورة','الزبون','النوع',`المبيعات (${a})`,`المبيعات (${b})`,`الربح (${a})`],...data.sales.map(s=>[s.date,s.id,s.cust,s.type,convertUsdTo(s.total,a).toFixed(2),convertUsdTo(s.total,b).toFixed(2),convertUsdTo(s.profit,a).toFixed(2)])],'tajer-sales-report.csv')}
 function exportExcel(){const a=c1(),b=c2(),mk=(name,rows)=>`<Worksheet ss:Name="${name}"><Table>`+rows.map(r=>'<Row>'+r.map(v=>`<Cell><Data ss:Type="${typeof v==='number'?'Number':'String'}">${safe(v)}</Data></Cell>`).join('')+'</Row>').join('')+'</Table></Worksheet>';const xml='<?xml version="1.0"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">'+mk('Sales',[['الفاتورة','الزبون','النوع',`الإجمالي (${a})`,`الإجمالي (${b})`],...data.sales.map(s=>[s.id,s.cust,s.type,+convertUsdTo(s.total,a).toFixed(2),+convertUsdTo(s.total,b).toFixed(2)])])+mk('Debts',[['الزبون','الفاتورة',`المتبقي (${a})`,`المتبقي (${b})`],...data.debts.map(d=>[d.cust,d.saleId,+convertUsdTo(d.total-d.paid,a).toFixed(2),+convertUsdTo(d.total-d.paid,b).toFixed(2)])])+mk('Inventory',[['الباركود','الصنف','الكمية',`السعر (${a})`],...data.inv.map(i=>[i.code,i.name,i.qty,+convertUsdTo(i.price,a).toFixed(2)])])+'</Workbook>';download('tajer-pro-all.xls',xml,'application/vnd.ms-excel')}
 async function saveCloudConfig(){if(data.role!=='owner')return toast('للمالك فقط');const url=document.getElementById('cloudUrl').value.trim(),token=document.getElementById('cloudToken').value.trim();if(url&&!/^https:\/\//i.test(url))return toast('استخدم HTTPS لخادم السحابة');data.cloud={url,token};save(true);toast(url?'تم حفظ إعدادات الخادم':'تم تعطيل إعداد السحابة')}
-async function syncNow(){if(!data.cloud?.url){toast('السحابة غير مهيأة؛ بياناتك محفوظة محلياً');return}try{const res=await fetch(data.cloud.url,{method:'POST',headers:{'Content-Type':'application/json',...(data.cloud.token?{Authorization:'Bearer '+data.cloud.token}:{})},body:JSON.stringify({app:'tajer-pro',deviceId:getDeviceId(),updatedAt:new Date().toISOString(),data})});if(!res.ok)throw Error('HTTP '+res.status);data.pendingSync=0;log('مزامنة سحابية ناجحة');localStorage.setItem(KEY,JSON.stringify(data));document.getElementById('cloudStatus').textContent='تمت المزامنة: '+new Date().toLocaleString('ar');render();toast('اكتملت المزامنة')}catch(e){document.getElementById('cloudStatus').textContent='فشلت المزامنة: '+e.message;toast('تعذرت المزامنة؛ البيانات المحلية محفوظة')}}
+async function syncNow(){
+ if(!data.cloud?.url){toast('Firebase غير مهيأ؛ بياناتك محفوظة محلياً');return}
+ try{
+  let target=data.cloud.url.trim().replace(/\/$/,'');
+  if(target.includes('firebaseio.com')&&!target.endsWith('.json'))target+='.json';
+  if(data.cloud.token&&target.includes('.json')&&!target.includes('auth='))target+=(target.includes('?')?'&':'?')+'auth='+encodeURIComponent(data.cloud.token);
+  const method=target.includes('firebaseio.com')?'PUT':'POST';
+  const res=await fetch(target,{method,headers:{'Content-Type':'application/json'},body:JSON.stringify({app:'tajer-pro',deviceId:getDeviceId(),updatedAt:new Date().toISOString(),data})});
+  if(!res.ok)throw Error('HTTP '+res.status);
+  data.pendingSync=0;log('مزامنة Firebase ناجحة');localStorage.setItem(KEY,JSON.stringify(data));
+  document.getElementById('cloudStatus').textContent='تمت مزامنة Firebase: '+new Date().toLocaleString('ar');
+  render();toast('اكتملت المزامنة مع Firebase');
+ }catch(e){
+  document.getElementById('cloudStatus').textContent='فشلت المزامنة (أوفلاين/خطأ): '+e.message;
+  toast('تعذرت المزامنة؛ البيانات المحلية محفوظة');
+ }
+}
 function getDeviceId(){let id=localStorage.getItem(KEY+'_device');if(!id){id='TP-'+crypto.randomUUID();localStorage.setItem(KEY+'_device',id)}return id}
 
 /* الموظفون وسجل التدقيق */
@@ -493,7 +676,23 @@ function render(){
  document.getElementById('soundToggle').checked=data.sound;
  document.getElementById('cur1Pill').textContent=formatCurPill(a);
  document.getElementById('cur2Pill').textContent=formatCurPill(b);
- ['rateBuyInp','rateSellInp','rateEurInp','rateSarInp','rateAedInp','rateTryInp','rateJodInp','rateKwdInp'].forEach((id,i)=>{const el=document.getElementById(id);if(el&&document.activeElement!==el)el.value=[data.rate.buy,data.rate.sell,data.rate.eurSell,data.rate.sarSell,data.rate.aedSell,data.rate.trySell,data.rate.jodSell,data.rate.kwdSell][i]});
+ const activeR=getActiveRate(),mktR=data.marketRate||data.rate,map=data.ratesMap||{};
+ const matrixEl=document.getElementById('ratesMatrixRows');
+ if(matrixEl&&document.activeElement?.closest('#ratesMatrixRows')===null){
+  matrixEl.innerHTML=Object.keys(CURRENCIES).filter(c=>c!=='SYP').map(code=>{
+   const curBuy=code==='USD'?activeR.buy:(map[code]?.buy??getRateToSyp(code,'buy'));
+   const curSell=code==='USD'?activeR.sell:(map[code]?.sell??getRateToSyp(code,'sell'));
+   return `<tr><td><b>${CURRENCIES[code].label}</b> — ${CURRENCIES[code].name}</td><td><input id="rateBuy_${code}" type="number" step="0.01" value="${curBuy}"></td><td><input id="rateSell_${code}" type="number" step="0.01" value="${curSell}"></td></tr>`;
+  }).join('');
+ }
+ const pinBuyEl=document.getElementById('pinUsdBuyInp'),pinSellEl=document.getElementById('pinUsdSellInp');
+ if(pinBuyEl&&document.activeElement!==pinBuyEl)pinBuyEl.value=(data.pinnedUsd?.buy??data.rate.buy);
+ if(pinSellEl&&document.activeElement!==pinSellEl)pinSellEl.value=(data.pinnedUsd?.sell??data.rate.sell);
+ const isPinned=data.rateMode==='pinned'&&data.pinnedUsd;
+ document.getElementById('rateModeBadge').textContent=isPinned?`📌 الحساب: دولار مثبت (${money(data.pinnedUsd.buy)}/${money(data.pinnedUsd.sell)})`:'🔄 الحساب: متزامن مع السوق';
+ document.getElementById('marketRefPill').textContent=`🌐 السوق (${data.rateSource||'الهرم/محلي'}): USD ${money(mktR.buy)} / ${money(mktR.sell)}`;
+ const lockEl=document.getElementById('rateLockStatus');
+ if(lockEl)lockEl.textContent=isPinned?`الدولار مثبت في ضبط المالك (${money(data.pinnedUsd.buy)} / ${money(data.pinnedUsd.sell)}) — سعر السوق للاطلاع: ${money(mktR.buy)} / ${money(mktR.sell)}`:`وضع متزامن مع السوق (${data.rateSource||'الهرم/محلي'}) — تثبيت الدولار متاح في ضبط المالك.`;
  document.getElementById('lowStockBanner').classList.toggle('hidden',!data.inv.some(i=>i.qty<=5));
  document.getElementById('lowStockBanner').textContent='⚠️ مخزون منخفض: '+data.inv.filter(i=>i.qty<=5).map(i=>i.name+' ('+i.qty+')').join('، ');
  renderCart();renderInventory();renderDebts();
@@ -511,6 +710,6 @@ function render(){
  renderDashboard();calcConv();
 }
 function updateNet(){const on=navigator.onLine;document.getElementById('netDot').classList.toggle('off',!on);document.getElementById('netLabel').textContent=on?'متصل — الحفظ محلي':'أوفلاين — محفوظ محلياً'}
-window.addEventListener('online',updateNet);window.addEventListener('offline',updateNet);setInterval(()=>document.getElementById('clockChip').textContent=new Date().toLocaleTimeString('ar',{hour:'2-digit',minute:'2-digit'}),1000);
+window.addEventListener('online',()=>{updateNet();if(data.cloud?.url&&data.pendingSync>0)syncNow();});window.addEventListener('offline',updateNet);setInterval(()=>document.getElementById('clockChip').textContent=new Date().toLocaleTimeString('ar',{hour:'2-digit',minute:'2-digit'}),1000);
 initCurrencySelects();applyLang();render();updateNet();
 </script></body></html>
