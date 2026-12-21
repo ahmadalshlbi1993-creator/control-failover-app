@@ -6,67 +6,69 @@
 <meta name="theme-color" content="#0a4a6e">
 <link id="favIcon" rel="icon" type="image/svg+xml">
 <link id="appleIcon" rel="apple-touch-icon">
-<title>تاجر برو — Tajer Pro</title>
+<title>تاجر برو — Tajer Pro (v2.0)</title>
 <style>
 :root{
   --blue-dark:#04324d;--blue-mid:#0a5d83;
   --gold-grad:linear-gradient(135deg,#f5b921,#d99100);--gold-border:#d4a017;
   --bg-grad:linear-gradient(180deg,#c9e6f3 0%,#e9f6fc 100%);
-  --card:#fff;--border:#9bcbe0;--text:#0d2e44;--radius-lg:20px;--h:54px
+  --card:#fff;--border:#9bcbe0;--text:#0d2e44;--radius-lg:20px;--h:52px
 }
 *{box-sizing:border-box;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
 body{margin:0;background:var(--bg-grad);color:var(--text);min-height:100vh;padding-bottom:60px}
 .header{background:linear-gradient(145deg,var(--blue-dark),var(--blue-mid) 58%,#857328);color:#fff;padding:12px 14px;border-bottom:3px solid var(--gold-border)}
 .header-top,.brand,.status-row,.rates-sub{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .brand{justify-content:flex-start}
-.brand-logo{width:48px;height:48px;border-radius:14px;background:#063957;border:2px solid #eab308;display:grid;place-items:center;overflow:hidden;padding:0;flex-shrink:0}
+.brand-logo{width:50px;height:50px;border-radius:14px;background:#063957;border:2px solid #eab308;display:grid;place-items:center;overflow:hidden;padding:0;flex-shrink:0}
 .brand-logo svg{width:100%;height:100%;display:block}
 .brand h1{font-size:19px;margin:0}.brand small{font-size:12px;color:#fde68a;font-weight:700}
-.menu-trigger,.act-btn{background:none;border:0;color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+.menu-trigger,.act-btn{background:none;border:0;color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative}
 .menu-circle,.act-icon{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:1px solid #ffffff70;background:#ffffff20;font-size:18px}
 .menu-circle{width:44px;height:44px}
-.menu-trigger span,.act-btn span{font-size:11px;font-weight:800}
-.actions-bar{display:grid;grid-template-columns:repeat(4,1fr) auto auto;gap:8px;align-items:center;margin:10px 0}
+.menu-trigger span,.act-btn span{font-size:11px;font-weight:800;white-space:nowrap}
+.badge-dot{position:absolute;top:-2px;right:2px;background:#ef4444;color:#fff;font-size:10px;font-weight:900;min-width:18px;height:18px;border-radius:99px;display:grid;place-items:center;padding:0 4px}
+.actions-bar{display:grid;grid-template-columns:repeat(5,1fr) auto auto;gap:6px;align-items:center;margin:10px 0}
 .pill-cta{height:42px;padding:0 12px;border-radius:99px;border:1px solid #ffffff70;font-weight:900;cursor:pointer;white-space:nowrap}
 .cta-worker{background:#266b78;color:#fff}.cta-owner{background:var(--gold-grad);color:#fff}
 .status-row{justify-content:flex-start;flex-wrap:wrap}
 .chip{height:29px;padding:0 11px;border-radius:99px;background:#eaf6fb;color:#0b3952;font-size:12px;font-weight:800;display:inline-flex;align-items:center;gap:6px}
 .chip.dark{background:#07293dcc;color:#fff;border:1px solid #ffffff40}
-.dot{width:8px;height:8px;border-radius:50%;background:#22c55e}.dot.off{background:#f59e0b}
+.chip.free{background:#dcfce7;color:#166534;border:1px solid #4ade80}
+.dot{width:8px;height:8px;border-radius:50%;background:#22c55e}
 .rates-bar{background:#09415f;color:#fff;padding:10px 14px;display:grid;gap:8px}
 .rates-pills{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .rate-pill{border:1.5px solid var(--gold-border);background:#052234d9;border-radius:99px;padding:5px 12px;font-size:12px;font-weight:800}
 .rates-select{width:auto;min-height:34px;padding:2px 8px;border-radius:99px;background:#052234;color:#fde68a;border:1px solid var(--gold-border);font-size:12px;font-weight:800}
 .rates-sub{flex-wrap:wrap;font-size:12px;font-weight:700}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px;background:#fff;border-bottom:2px solid var(--border)}
-.tab{width:100%;height:52px;padding:0 10px;border-radius:14px;border:2px solid #88bfd6;background:#f2fafe;color:#0d3a52;font-size:14px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px;background:#fff;border-bottom:2px solid var(--border)}
+.tab{width:100%;height:50px;padding:0 10px;border-radius:14px;border:2px solid #88bfd6;background:#f2fafe;color:#0d3a52;font-size:13.5px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
 .tab.active{background:linear-gradient(135deg,#6d8836,#4b6c34);color:#fff;border-color:#eab308}
 .wrap{width:100%;max-width:1080px;margin:12px auto;padding:0 12px}
 .panel{display:none}.panel.active{display:block}
 .card{background:var(--card);border:1.5px solid #88bfd6;border-radius:var(--radius-lg);padding:14px;margin-bottom:14px;box-shadow:0 6px 16px #09415f14}
 .card-title{font-size:16px;font-weight:900;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
-.row-2,.row-3,.row-4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px}
-.row-3{grid-template-columns:repeat(3,minmax(0,1fr))}.row-4{grid-template-columns:repeat(4,minmax(0,1fr))}
-.input-group{display:flex;gap:6px;align-items:center}.input-group input{flex:1}
+.row-2,.row-3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px}
+.row-3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .lbl{display:block;font-size:12px;font-weight:800;margin-bottom:5px}
 input,select,textarea{width:100%;min-height:var(--h);border:2px solid #b5dce9;border-radius:12px;padding:10px 13px;font-size:15px;font-weight:700;color:var(--text);background:#fff}
-textarea{min-height:80px}
-.btn{min-height:50px;padding:0 14px;border-radius:12px;border:0;font-size:13.5px;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+textarea{min-height:84px;resize:vertical}
+.btn{min-height:48px;padding:0 14px;border-radius:12px;border:0;font-size:13.5px;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
 .btn-sm{min-height:36px;padding:0 10px;font-size:12px}
 .btn-gold{background:var(--gold-grad);color:#fff}.btn-blue{background:linear-gradient(135deg,#0a6ea0,#06486b);color:#fff}
 .btn-wa{background:#16a34a;color:#fff}.btn-red{background:#dc2626;color:#fff}.btn-soft{background:#f0f9fd;color:var(--text);border:1.5px solid #88bfd6}
 .summary{background:#eaf6fb;border:1.5px solid #88bfd6;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:800;line-height:1.8;margin:10px 0}
 .warn-box{background:#fff8e4;border:1.5px solid #eab308;color:#6b4e00;border-radius:12px;padding:9px 12px;font-size:13px;font-weight:800;margin-bottom:10px}
 .tbl-wrap{overflow:auto;margin-top:10px}
-table{width:100%;border-collapse:collapse;min-width:620px;font-size:13px}
+table{width:100%;border-collapse:collapse;min-width:600px;font-size:13px}
 th,td{padding:9px 8px;border-bottom:1px solid #d9edf5;text-align:center;font-weight:750;white-space:nowrap}
 th{background:#eaf6fb;color:#0a3d58}
 .drawer-back{position:fixed;inset:0;background:#041c44b8;display:none;justify-content:center;align-items:flex-start;padding:12px;z-index:300;overflow:auto}
 .drawer-back.show{display:flex}
-.drawer{width:100%;max-width:720px;background:#fff;border:3px solid #eab308;border-radius:22px;padding:14px}
-.drawer-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.drawer{width:100%;max-width:740px;background:#fff;border:3px solid #eab308;border-radius:22px;padding:14px;max-height:94vh;overflow:auto}
+.drawer-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;position:sticky;top:0;background:#fff;padding-bottom:8px;border-bottom:1px solid #d9edf5;z-index:2}
 .close-btn{width:42px;height:42px;border-radius:12px;border:1px solid #96c7dc;background:#f0f9fd;font-size:18px;cursor:pointer}
-.sec{border:1.5px solid #9fd0e3;border-radius:16px;padding:12px;margin-bottom:12px}
+.sec{border:1.5px solid #9fd0e3;border-radius:16px;padding:12px;margin-bottom:12px;background:#f8fcfe}
+.sec h4{margin:0 0 8px;font-size:15px;color:#063957}
 .hidden{display:none!important}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .kpi{background:#f2fafe;border:1px solid #9bcbe0;border-radius:14px;padding:12px}
@@ -74,12 +76,22 @@ th{background:#eaf6fb;color:#0a3d58}
 .muted{color:#527184;font-size:12px}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#063859;color:#fff;border:2px solid #eab308;padding:10px 18px;border-radius:99px;font-size:13px;font-weight:900;display:none;z-index:999}
 video{width:100%;max-height:220px;border-radius:12px;background:#000;margin-bottom:8px}
-.owner-only,.sup-only{display:none}
-body.is-owner .owner-only,body.is-owner .sup-only,body.is-sup .sup-only{display:block}
+.owner-only,.admin-only{display:none}
+body.is-owner .owner-only,body.is-admin .owner-only,body.is-admin .admin-only{display:block}
+.shortcuts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px}
+.shortcut-btn{flex-direction:column;height:auto;min-height:86px;padding:10px;border-width:2px;white-space:normal;text-align:center}
+.chat-box{max-height:300px;overflow-y:auto;background:#eef6fa;border:1.5px solid #9bcbe0;border-radius:14px;padding:10px;display:grid;gap:8px;margin-bottom:10px}
+.chat-msg{background:#fff;border:1px solid #b5dce9;border-radius:12px;padding:8px 10px;font-size:13px}
+.chat-msg.owner{background:#fef9e7;border-color:#eab308}
+.chat-msg.admin{background:#e0f2fe;border-color:#0284c7}
+.chat-meta{font-size:11px;color:#527184;font-weight:800;margin-bottom:3px}
+.rights-box{text-align:center;background:linear-gradient(135deg,#04324d,#0a5d83);color:#fff;border-radius:16px;padding:14px;border:2px solid #eab308}
+.rights-box b{display:block;font-size:15px;color:#fde68a;margin-top:4px}
+.rights-box a{color:#7dd3fc;font-weight:800;text-decoration:none}
 @media(max-width:720px){
   .tabs{grid-template-columns:repeat(2,1fr)}
-  .actions-bar{grid-template-columns:repeat(4,1fr)}.actions-bar .pill-cta{grid-column:span 2}
-  .row-2,.row-3,.row-4{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}
+  .actions-bar{grid-template-columns:repeat(5,1fr)}.actions-bar .pill-cta{grid-column:span 2}
+  .row-2,.row-3{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}
 }
 </style>
 </head>
@@ -88,32 +100,34 @@ body.is-owner .owner-only,body.is-owner .sup-only,body.is-sup .sup-only{display:
  <div class="header-top">
   <button class="menu-trigger" onclick="toggleDrawer(true)"><div class="menu-circle">☰</div><span>القائمة</span></button>
   <div class="brand">
-   <div><h1>تاجر برو</h1><small id="hdrRoleSub">الوضع: عامل</small></div>
+   <div><h1>تاجر برو <small style="background:#ffffff22;padding:1px 6px;border-radius:6px;">v2.0</small></h1><small id="hdrRoleSub">الوضع: عامل</small></div>
    <div class="brand-logo" aria-label="أيقونة تاجر برو">
     <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
      <rect width="100" height="100" rx="24" fill="#063957"/>
-     <rect x="9" y="9" width="82" height="82" rx="20" fill="none" stroke="#e5b82b" stroke-width="5"/>
-     <rect x="17" y="17" width="66" height="66" rx="15" fill="none" stroke="#c89217" stroke-width="3"/>
-     <path d="M36 42 V30 A14 14 0 0 1 64 30 V42" fill="none" stroke="#e5b82b" stroke-width="6.5" stroke-linecap="round"/>
-     <polygon points="27,42 73,42 68,75 32,75" fill="#18a4e0" stroke="#e8fbcf" stroke-width="4.5" stroke-linejoin="round"/>
-     <polyline points="40,58 48,66 62,51" fill="none" stroke="#e8fbcf" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+     <rect x="8" y="8" width="84" height="84" rx="21" fill="none" stroke="#e5b82b" stroke-width="4.5"/>
+     <rect x="14" y="14" width="72" height="72" rx="17" fill="none" stroke="#f5b921" stroke-width="2.5"/>
+     <path d="M36 44 V30 A14 14 0 0 1 64 30 V44" fill="none" stroke="#f5b921" stroke-width="7" stroke-linecap="round"/>
+     <polygon points="26,43 74,43 69,76 31,76" fill="#18a4e0" stroke="#e8fbcf" stroke-width="4" stroke-linejoin="round"/>
+     <polyline points="40,59 48,67 63,51" fill="none" stroke="#84cc16" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
      <circle cx="76" cy="30" r="9.5" fill="#f5b921"/>
     </svg>
    </div>
   </div>
  </div>
  <div class="actions-bar">
-  <button class="act-btn" onclick="toggleAutoSync()"><div class="act-icon">🔄</div><span id="autoLabel">تلقائي: يعمل</span></button>
-  <button class="act-btn" onclick="syncNow()"><div class="act-icon">⚡</div><span id="queueLabel">مزامنة (0)</span></button>
+  <button class="act-btn" onclick="toggleAutoSync()"><div class="act-icon">🔄</div><span id="autoLabel">تلقائي</span></button>
+  <button class="act-btn" onclick="syncNow()"><div class="act-icon">⚡</div><span id="queueLabel">حفظ</span></button>
   <button class="act-btn" onclick="shareSummary()"><div class="act-icon">📤</div><span>مشاركة</span></button>
+  <button class="act-btn" id="chatShortcutBtn" onclick="openChat()"><div class="act-icon">💬</div><span>الدردشة</span><span id="chatBadge" class="badge-dot hidden">0</span></button>
   <button class="act-btn" onclick="lockWorker()"><div class="act-icon">🔒</div><span>قفل</span></button>
-  <button class="pill-cta cta-worker" onclick="activateByBarcode()">📷 تفعيل موظف</button>
+  <button class="pill-cta cta-worker" onclick="activateByBarcode()">📷 موظف</button>
   <button class="pill-cta cta-owner" onclick="openOwner()">🔑 المالك</button>
  </div>
  <div class="status-row">
   <span class="chip" id="roleChip">👷 عامل</span>
+  <span class="chip free" id="planChip">✨ النسخة: مجانية</span>
   <span class="chip dark" id="activeStaffChip">مستخدم: غير محدد</span>
-  <span class="chip dark"><i class="dot" id="netDot"></i><span id="netLabel">محلي</span></span>
+  <span class="chip dark"><i class="dot"></i><span id="netLabel">محلي</span></span>
   <span class="chip dark" id="clockChip">--:--</span>
  </div>
 </header>
@@ -128,13 +142,13 @@ body.is-owner .owner-only,body.is-owner .sup-only,body.is-sup .sup-only{display:
  <div class="rates-sub">
   <span id="syncTime">آخر حفظ: —</span>
   <label><input id="soundToggle" type="checkbox" checked style="width:auto;min-height:auto" onchange="data.sound=this.checked;save()"> صوت</label>
-  <button class="btn btn-blue btn-sm" onclick="syncMarketRates(true)">🌐 مزامنة السوق</button>
   <button class="btn btn-gold btn-sm" onclick="openTab('currencies')">💱 العملات</button>
  </div>
 </div>
 
 <nav class="tabs">
  <button class="tab active" data-tab="sales" onclick="openTab('sales')">🛒 1. البيع</button>
+ <button class="tab" data-tab="shortcuts" onclick="openTab('shortcuts')">⚡ اختصارات الأصناف</button>
  <button class="tab" data-tab="dashboard" onclick="openTab('dashboard')">📊 لوحة المتجر</button>
  <button class="tab" data-tab="debts" onclick="openTab('debts')">📒 2. الديون</button>
  <button class="tab" data-tab="inventory" onclick="openTab('inventory')">📦 3. المخزون</button>
@@ -151,8 +165,9 @@ body.is-owner .owner-only,body.is-owner .sup-only,body.is-sup .sup-only{display:
   <div class="card">
    <div class="card-title">📷 مسح الباركود وإضافة الأصناف
     <div style="display:flex;gap:8px;flex-wrap:wrap">
+     <button class="btn btn-sm btn-gold" onclick="openTab('shortcuts')">⚡ اختصارات</button>
      <button class="btn btn-sm btn-blue" onclick="toggleManualBox()">✏️ صنف يدوي</button>
-     <button class="btn btn-sm btn-gold" onclick="toggleCamera('scanInput')">📷 الكاميرا</button>
+     <button class="btn btn-sm btn-soft" onclick="toggleCamera('scanInput')">📷 الكاميرا</button>
     </div>
    </div>
    <video id="camVideo" class="hidden" playsinline></video>
@@ -179,6 +194,16 @@ body.is-owner .owner-only,body.is-owner .sup-only,body.is-sup .sup-only{display:
    <div class="tbl-wrap"><table><thead><tr><th>الصنف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th><th>إجراء</th></tr></thead><tbody id="cartRows"></tbody></table></div>
    <div class="summary" id="cartTotal">الإجمالي: 0</div>
    <button class="btn btn-blue" style="width:100%" onclick="saveSale()">💾 حفظ وإتمام الفاتورة</button>
+  </div>
+ </section>
+
+ <section id="panel-shortcuts" class="panel">
+  <div class="card">
+   <div class="card-title">
+    ⚡ اختصارات الأصناف (إضافة سريعة)
+    <input id="shortcutSearch" placeholder="بحث سريع..." style="max-width:240px;min-height:40px" oninput="renderShortcuts()">
+   </div>
+   <div id="shortcutsGrid" class="shortcuts-grid"></div>
   </div>
  </section>
 
@@ -265,12 +290,94 @@ body.is-owner .owner-only,body.is-owner .sup-only,body.is-sup .sup-only{display:
  </section>
 </main>
 
+<!-- نافذة القائمة الجانبية (الثلاث خطوط) -->
 <div class="drawer-back" id="drawerBack" onclick="if(event.target===this)toggleDrawer(false)">
  <div class="drawer">
-  <div class="drawer-head"><b>القائمة السريعة</b><button class="close-btn" onclick="toggleDrawer(false)">✕</button></div>
+  <div class="drawer-head"><b>☰ القائمة، التعليمات والتحكم</b><button class="close-btn" onclick="toggleDrawer(false)">✕</button></div>
+
+  <!-- ضبط الدور -->
   <div class="sec">
-   <button class="btn btn-blue" style="width:100%;margin-bottom:8px" onclick="openOwner();toggleDrawer(false)">🔑 دخول المالك (PIN: 1234)</button>
-   <button class="btn btn-soft" style="width:100%" onclick="lockWorker();toggleDrawer(false)">👷 العودة لوضع العامل</button>
+   <h4>👤 الصلاحيات والضبط</h4>
+   <div class="row-2">
+    <button class="btn btn-blue" onclick="openOwner();toggleDrawer(false)">🔑 دخول المالك (PIN)</button>
+    <button class="btn btn-soft" onclick="lockWorker();toggleDrawer(false)">👷 وضع العامل</button>
+   </div>
+   <div class="row-2" style="margin-top:8px">
+    <button class="btn btn-gold" onclick="openPlatformAdmin()">🛡️ دخول صاحب المنصة</button>
+    <label class="btn btn-soft" style="cursor:pointer">
+     <input type="checkbox" id="chatEnabledToggle" style="width:auto;min-height:auto" onchange="data.settings.chatEnabled=this.checked;save();applyChatVisibility()"> تفعيل الدردشة الداخلية
+    </label>
+   </div>
+  </div>
+
+  <!-- لوحة تحكم صاحب المنصة (تظهر بعد تسجيل الدخول بالبريد الإلكتروني) -->
+  <div class="sec admin-only" id="platformAdminBox" style="border-color:#d4a017;background:#fffdf4">
+   <h4>🛡️ لوحة تحكم صاحب المنصة</h4>
+   <div class="row-2">
+    <div><label class="lbl">البريد الإلكتروني لصاحب المنصة</label><input id="admEmail" placeholder="name@email.com"></div>
+    <div><label class="lbl">حالة النشر / الباقة</label>
+     <select id="admPlan">
+      <option value="free">مجاني حالياً</option>
+      <option value="paid">مدفوع (تفعيل الاشتراكات)</option>
+     </select>
+    </div>
+   </div>
+   <div class="row-2">
+    <div><label class="lbl">حساب شام كاش (مستقبلاً)</label><input id="admShamCash" placeholder="رقم / معرف شام كاش"></div>
+    <div><label class="lbl">حساب / بطاقة بنكية (مستقبلاً)</label><input id="admBankCard" placeholder="IBAN أو رقم البطاقة"></div>
+   </div>
+   <div class="row-2">
+    <div><label class="lbl">رمز PIN الافتراضي للمالك</label><input id="admPin" placeholder="1234"></div>
+    <button class="btn btn-gold" style="align-self:end" onclick="savePlatformSettings()">💾 حفظ إعدادات المنصة</button>
+   </div>
+   <h4 style="margin-top:12px">📬 ملاحظات التجار الواردة</h4>
+   <div id="feedbackListAdmin" class="summary" style="max-height:180px;overflow:auto"></div>
+  </div>
+
+  <!-- إرسال ملاحظة للمطور (للتجار والعمال) -->
+  <div class="sec">
+   <h4>💬 إرسال ملاحظة أو اقتراح للمطور</h4>
+   <div class="row-2">
+    <input id="fbMerchant" placeholder="اسم المتجر / التاجر">
+    <input id="fbContact" placeholder="واتساب أو بريد للتواصل (اختياري)">
+   </div>
+   <textarea id="fbText" placeholder="اكتب ملاحظتك أو اقتراحك لتطوير تاجر برو..."></textarea>
+   <button class="btn btn-blue" style="margin-top:8px;width:100%" onclick="sendFeedback()">📨 إرسال الملاحظة للمطور</button>
+  </div>
+
+  <!-- كامل التعليمات وميزات البرنامج -->
+  <div class="sec">
+   <h4>📖 دليل التعليمات وميزات البرنامج</h4>
+   <ul style="margin:0;padding-right:18px;font-size:13px;line-height:1.9">
+    <li><b>1. البيع السريع والباركود:</b> مسح الباركود بالكاميرا أو البحث بالاسم، مع خيار <b>صنف يدوي</b> للأصناف غير المسجلة بالمستودع، وبيع نقدي أو آجل.</li>
+    <li><b>2. اختصارات الأصناف:</b> شبكة أزرار سريعة تعرض كل أصناف المستودع مع البحث الفوري والإضافة بلمسة واحدة للفاتورة.</li>
+    <li><b>3. الديون والحسابات:</b> تسجيل الفواتير الآجلة باسم الزبون مع إمكانية التصفية والسداد.</li>
+    <li><b>4. المخزون والمشتريات:</b> إضافة الأصناف، تعديل الكميات والأسعار، وتنبيهات تلقائية عند انخفاض المخزون.</li>
+    <li><b>5. النفقات والتقارير:</b> تسجيل المصاريف اليومية وحساب صافي الربح مع مشاركة الملخص عبر واتساب.</li>
+    <li><b>6. تعدد العملات:</b> عرض الأسعار بعملتين في الشريط العلوي مع تعديل أسعار الصرف مقابل الليرة السورية.</li>
+    <li><b>7. الدردشة الداخلية:</b> اختصار الدردشة الدائري (💬) بجانب القفل في الرئيسية للتواصل الفوري بين المالكين والعمال.</li>
+    <li><b>8. النسخ الاحتياطي:</b> تصدير واستيراد البيانات بصيغة JSON، وتصدير الفواتير بصيغة CSV.</li>
+    <li><b>9. حالة النشر والدفع:</b> التطبيق متاح حالياً <b>مجاناً بالكامل</b>، مع جاهزية ربط الدفع عبر <b>شام كاش</b> أو <b>البطاقة البنكية</b> مستقبلاً.</li>
+   </ul>
+  </div>
+
+  <!-- حقوق الملكية الفكرية -->
+  <div class="rights-box">
+   <div>جميع حقوق الملكية محفوظة © <span id="copyYear">2026</span></div>
+   <b>احمد شحاده الشلبي</b>
+   <div style="margin-top:4px"><a id="rightsEmailLink" href="mailto:ahmadalshlabi@example.com">ahmadalshlabi@example.com</a></div>
+  </div>
+ </div>
+</div>
+
+<!-- نافذة الدردشة الداخلية -->
+<div class="drawer-back" id="chatBack" onclick="if(event.target===this)toggleChat(false)">
+ <div class="drawer" style="max-width:520px">
+  <div class="drawer-head"><b>💬 الدردشة الداخلية (المالك والعمال)</b><button class="close-btn" onclick="toggleChat(false)">✕</button></div>
+  <div class="chat-box" id="chatBox"></div>
+  <div class="row-2" style="grid-template-columns:1fr auto;margin-bottom:0">
+   <input id="chatInput" placeholder="اكتب رسالة للمالك أو العمال..." onkeydown="if(event.key==='Enter')sendChat()">
+   <button class="btn btn-blue" onclick="sendChat()">إرسال</button>
   </div>
  </div>
 </div>
@@ -278,79 +385,197 @@ body.is-owner .owner-only,body.is-owner .sup-only,body.is-sup .sup-only{display:
 <div id="toast"></div>
 
 <script>
-const ICON_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="24" fill="#063957"/><rect x="9" y="9" width="82" height="82" rx="20" fill="none" stroke="#e5b82b" stroke-width="5"/><path d="M36 42 V30 A14 14 0 0 1 64 30 V42" fill="none" stroke="#e5b82b" stroke-width="6.5" stroke-linecap="round"/><polygon points="27,42 73,42 68,75 32,75" fill="#18a4e0" stroke="#e8fbcf" stroke-width="4.5" stroke-linejoin="round"/><polyline points="40,58 48,66 62,51" fill="none" stroke="#e8fbcf" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="76" cy="30" r="9.5" fill="#f5b921"/></svg>';
+const ICON_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="24" fill="#063957"/><rect x="8" y="8" width="84" height="84" rx="21" fill="none" stroke="#e5b82b" stroke-width="4.5"/><path d="M36 44 V30 A14 14 0 0 1 64 30 V44" fill="none" stroke="#f5b921" stroke-width="7" stroke-linecap="round"/><polygon points="26,43 74,43 69,76 31,76" fill="#18a4e0" stroke="#e8fbcf" stroke-width="4" stroke-linejoin="round"/><polyline points="40,59 48,67 63,51" fill="none" stroke="#84cc16" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="76" cy="30" r="9.5" fill="#f5b921"/></svg>';
 const ICON_URI = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(ICON_SVG);
 document.getElementById('favIcon').href = ICON_URI;
 document.getElementById('appleIcon').href = ICON_URI;
+document.getElementById('copyYear').textContent = new Date().getFullYear();
 
-const KEY = 'tajer_pro_fixed_v1';
+const KEY = 'tajer_pro_v2_0';
 const CURRENCIES = ['SYP','USD','EUR','TRY','SAR','AED'];
 const DEFAULT_DATA = {
-  role: 'worker',
+  role: 'worker', // worker | owner | admin
   pin: '1234',
   sound: true,
   autoSync: true,
   cur1: 'SYP',
   cur2: 'USD',
   rates: { SYP: 1, USD: 15000, EUR: 16200, TRY: 430, SAR: 4000, AED: 4080 },
+  settings: {
+    adminEmail: 'ahmadalshlabi@example.com',
+    plan: 'free',
+    shamCash: '',
+    bankCard: '',
+    chatEnabled: true
+  },
   items: [
-    { code:'1001', name:'سكر 1 كغ', price:18500, cost:15000, qty:40 },
-    { code:'1002', name:'زيت نباتي 1 لتر', price:32000, cost:27000, qty:4 }
+    { code:'1001', name:'سكر أبيض 1 كغ', price:18500, cost:15000, qty:45 },
+    { code:'1002', name:'زيت عباد الشمس 1 لتر', price:32000, cost:27000, qty:4 },
+    { code:'1003', name:'أرز بسمتي 1 كغ', price:26000, cost:21500, qty:28 },
+    { code:'1004', name:'شاي أحمر 400 غ', price:14000, cost:11000, qty:15 }
   ],
   sales: [],
   debts: [],
-  expenses: []
+  expenses: [],
+  chats: [
+    { sender:'صاحب المنصة', role:'admin', time:'الآن', text:'أهلاً بكم في الدردشة الداخلية لتاجر برو. يمكنكم التواصل هنا بين المالك والعمال.' }
+  ],
+  feedback: []
 };
+
 let data = load();
 let cart = [];
 let camStream = null;
 
 function load(){
-  try{ return Object.assign(JSON.parse(JSON.stringify(DEFAULT_DATA)), JSON.parse(localStorage.getItem(KEY)||'{}')); }
-  catch{ return JSON.parse(JSON.stringify(DEFAULT_DATA)); }
+  try{
+    const parsed = JSON.parse(localStorage.getItem(KEY) || '{}');
+    const merged = Object.assign(JSON.parse(JSON.stringify(DEFAULT_DATA)), parsed);
+    merged.settings = Object.assign(JSON.parse(JSON.stringify(DEFAULT_DATA.settings)), parsed.settings || {});
+    return merged;
+  }catch{
+    return JSON.parse(JSON.stringify(DEFAULT_DATA));
+  }
 }
 function save(){
   localStorage.setItem(KEY, JSON.stringify(data));
   document.getElementById('syncTime').textContent = 'آخر حفظ: ' + new Date().toLocaleTimeString('ar-SY');
-  updateQueueLabel();
 }
 function toast(msg){
   const el = document.getElementById('toast');
   el.textContent = msg; el.style.display = 'block';
-  clearTimeout(toast._t); toast._t = setTimeout(()=>el.style.display='none', 2400);
+  clearTimeout(toast._t); toast._t = setTimeout(()=>el.style.display='none', 2500);
 }
 function fmt(n){ return Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2}); }
+function esc(s){ return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
 
 function applyRole(){
-  document.body.classList.toggle('is-owner', data.role === 'owner');
-  document.body.classList.toggle('is-sup', data.role === 'sup');
-  document.getElementById('roleChip').textContent = data.role === 'owner' ? '👑 مالك' : '👷 عامل';
-  document.getElementById('hdrRoleSub').textContent = 'الوضع: ' + (data.role === 'owner' ? 'المالك' : 'عامل');
+  document.body.classList.toggle('is-owner', data.role === 'owner' || data.role === 'admin');
+  document.body.classList.toggle('is-admin', data.role === 'admin');
+  const label = data.role === 'admin' ? '🛡️ صاحب المنصة' : (data.role === 'owner' ? '👑 مالك' : '👷 عامل');
+  document.getElementById('roleChip').textContent = label;
+  document.getElementById('hdrRoleSub').textContent = 'الوضع: ' + label;
+  const planChip = document.getElementById('planChip');
+  planChip.textContent = data.settings.plan === 'free' ? '✨ النسخة: مجانية' : '💎 النسخة: مدفوعة';
+  const mailLink = document.getElementById('rightsEmailLink');
+  mailLink.textContent = data.settings.adminEmail;
+  mailLink.href = 'mailto:' + data.settings.adminEmail;
+  document.getElementById('chatEnabledToggle').checked = !!data.settings.chatEnabled;
+  applyChatVisibility();
 }
+function applyChatVisibility(){
+  document.getElementById('chatShortcutBtn').classList.toggle('hidden', !data.settings.chatEnabled);
+}
+
 function openOwner(){
   const p = prompt('أدخل رمز PIN للمالك (الافتراضي 1234):');
-  if(p === data.pin){ data.role = 'owner'; save(); applyRole(); renderAll(); toast('تم تفعيل وضع المالك'); }
-  else toast('رمز PIN غير صحيح');
+  if(p === data.pin){
+    data.role = 'owner'; save(); applyRole(); renderAll(); toast('تم تفعيل وضع المالك');
+  } else if(p !== null){
+    toast('رمز PIN غير صحيح');
+  }
+}
+function openPlatformAdmin(){
+  const email = (prompt('أدخل البريد الإلكتروني لصاحب المنصة:') || '').trim().toLowerCase();
+  if(!email) return;
+  if(email === (data.settings.adminEmail || '').trim().toLowerCase()){
+    data.role = 'admin';
+    save();
+    applyRole();
+    loadPlatformFields();
+    renderAdminFeedback();
+    toast('تم الدخول إلى لوحة صاحب المنصة');
+  } else {
+    toast('البريد الإلكتروني غير مطابق لبريد صاحب المنصة');
+  }
+}
+function loadPlatformFields(){
+  document.getElementById('admEmail').value = data.settings.adminEmail || '';
+  document.getElementById('admPlan').value = data.settings.plan || 'free';
+  document.getElementById('admShamCash').value = data.settings.shamCash || '';
+  document.getElementById('admBankCard').value = data.settings.bankCard || '';
+  document.getElementById('admPin').value = data.pin || '1234';
+}
+function savePlatformSettings(){
+  const em = document.getElementById('admEmail').value.trim();
+  if(em) data.settings.adminEmail = em;
+  data.settings.plan = document.getElementById('admPlan').value;
+  data.settings.shamCash = document.getElementById('admShamCash').value.trim();
+  data.settings.bankCard = document.getElementById('admBankCard').value.trim();
+  const nextPin = document.getElementById('admPin').value.trim();
+  if(nextPin.length >= 4) data.pin = nextPin;
+  save(); applyRole(); toast('تم حفظ إعدادات صاحب المنصة');
 }
 function lockWorker(){ data.role = 'worker'; save(); applyRole(); renderAll(); toast('تم القفل على وضع العامل'); }
-function activateByBarcode(){ const code = prompt('أدخل رمز تفعيل الموظف:'); if(code){ document.getElementById('activeStaffChip').textContent = 'مستخدم: ' + code; toast('تم ربط الموظف'); } }
+function activateByBarcode(){
+  const code = prompt('أدخل رمز تفعيل الموظف:');
+  if(code){ document.getElementById('activeStaffChip').textContent = 'مستخدم: ' + code; toast('تم ربط الموظف'); }
+}
 
-function toggleDrawer(show){ document.getElementById('drawerBack').classList.toggle('show', !!show); }
+function toggleDrawer(show){
+  document.getElementById('drawerBack').classList.toggle('show', !!show);
+  if(show && data.role === 'admin'){ loadPlatformFields(); renderAdminFeedback(); }
+}
+function openChat(){
+  if(!data.settings.chatEnabled) return toast('الدردشة معطلة حالياً من الضبط');
+  toggleChat(true);
+  renderChat();
+}
+function toggleChat(show){ document.getElementById('chatBack').classList.toggle('show', !!show); }
+function renderChat(){
+  const box = document.getElementById('chatBox');
+  box.innerHTML = data.chats.map(m => `
+    <div class="chat-msg ${m.role === 'admin' ? 'admin' : (m.role === 'owner' ? 'owner' : '')}">
+      <div class="chat-meta">${esc(m.sender)} • ${esc(m.time)}</div>
+      <div>${esc(m.text)}</div>
+    </div>
+  `).join('');
+  box.scrollTop = box.scrollHeight;
+}
+function sendChat(){
+  const inp = document.getElementById('chatInput');
+  const txt = inp.value.trim();
+  if(!txt) return;
+  const sender = data.role === 'admin' ? 'صاحب المنصة' : (data.role === 'owner' ? 'المالك' : 'العامل');
+  data.chats.push({ sender, role: data.role, time: new Date().toLocaleTimeString('ar-SY',{hour:'2-digit',minute:'2-digit'}), text: txt });
+  inp.value = '';
+  save(); renderChat();
+}
+
+function sendFeedback(){
+  const merchant = document.getElementById('fbMerchant').value.trim() || 'تاجر';
+  const contact = document.getElementById('fbContact').value.trim();
+  const text = document.getElementById('fbText').value.trim();
+  if(!text) return toast('اكتب ملاحظتك أولاً');
+  data.feedback.unshift({ date: new Date().toLocaleDateString('ar-SY'), merchant, contact, text });
+  document.getElementById('fbText').value = '';
+  save();
+  if(data.role === 'admin') renderAdminFeedback();
+  toast('تم إرسال ملاحظتك للمطور');
+}
+function renderAdminFeedback(){
+  const box = document.getElementById('feedbackListAdmin');
+  if(!data.feedback.length){ box.textContent = 'لا توجد ملاحظات واردة بعد.'; return; }
+  box.innerHTML = data.feedback.map((f,i) => `
+    <div style="border-bottom:1px solid #d9edf5;padding:6px 0">
+      <b>${esc(f.merchant)}</b> <span class="muted">(${esc(f.date)}${f.contact ? ' • ' + esc(f.contact) : ''})</span>
+      <div>${esc(f.text)}</div>
+      <button class="btn btn-red btn-sm" style="margin-top:4px" onclick="data.feedback.splice(${i},1);save();renderAdminFeedback()">حذف</button>
+    </div>
+  `).join('');
+}
+
 function openTab(tab){
   document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active', b.dataset.tab===tab));
   document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active', p.id==='panel-'+tab));
   renderAll();
 }
-function toggleAutoSync(){ data.autoSync = !data.autoSync; document.getElementById('autoLabel').textContent = 'تلقائي: ' + (data.autoSync?'يعمل':'متوقف'); save(); }
-function syncNow(){ save(); toast('تمت المزامنة المحلية'); }
-function updateQueueLabel(){ document.getElementById('queueLabel').textContent = 'مزامنة (0)'; }
-function syncMarketRates(manual){ if(manual) toast('تم تحديث أسعار السوق المرجعية'); renderRatesBar(); }
+function toggleAutoSync(){ data.autoSync = !data.autoSync; document.getElementById('autoLabel').textContent = data.autoSync ? 'تلقائي' : 'متوقف'; save(); }
+function syncNow(){ save(); toast('تم الحفظ بنجاح'); }
 
 function renderRatesBar(){
   const s1 = document.getElementById('cur1Sel'), s2 = document.getElementById('cur2Sel');
-  if(!s1.options.length){
-    CURRENCIES.forEach(c=>{ s1.add(new Option(c,c)); s2.add(new Option(c,c)); });
-  }
+  if(!s1.options.length){ CURRENCIES.forEach(c=>{ s1.add(new Option(c,c)); s2.add(new Option(c,c)); }); }
   s1.value = data.cur1; s2.value = data.cur2;
   document.getElementById('cur1Pill').textContent = `${data.cur1}: ${fmt(data.rates[data.cur1])}`;
   document.getElementById('cur2Pill').textContent = `${data.cur2}: ${fmt(data.rates[data.cur2])}`;
@@ -364,6 +589,27 @@ function onCurrencyChange(){
   data.cur1 = document.getElementById('cur1Sel').value;
   data.cur2 = document.getElementById('cur2Sel').value;
   save(); renderRatesBar(); renderDashboard();
+}
+
+function renderShortcuts(){
+  const box = document.getElementById('shortcutsGrid');
+  if(!box) return;
+  const q = (document.getElementById('shortcutSearch')?.value || '').trim().toLowerCase();
+  const list = data.items.filter(i => !q || i.name.toLowerCase().includes(q) || i.code.toLowerCase().includes(q));
+  box.innerHTML = list.length ? list.map(item => `
+    <button type="button" class="btn btn-soft shortcut-btn" onclick="quickAddShortcut('${esc(item.code)}')">
+      <b style="font-size:14px;">${esc(item.name)}</b>
+      <span style="font-size:12px;color:#0a5d83;">${fmt(item.price)} ل.س</span>
+      <small style="font-size:11px;color:#527184;">المتوفر: ${item.qty}</small>
+    </button>
+  `).join('') : '<p class="muted">لا توجد أصناف مطابقة.</p>';
+}
+function quickAddShortcut(code){
+  const found = data.items.find(i => i.code === code);
+  if(!found) return toast('الصنف غير موجود');
+  const ex = cart.find(c => c.code === found.code);
+  if(ex) ex.qty += 1; else cart.push({ code:found.code, name:found.name, price:found.price, cost:found.cost||0, qty:1, track:true });
+  renderCart(); openTab('sales'); toast(`تمت إضافة: ${found.name}`);
 }
 
 function toggleManualBox(){ document.getElementById('manualItemBox').classList.toggle('hidden'); }
@@ -387,10 +633,8 @@ function addManualCartItem(){
   renderCart();
 }
 function renderCart(){
-  const tb = document.getElementById('cartRows');
-  tb.innerHTML = cart.map((c,i)=>`<tr><td>${c.name}</td><td>${c.qty}</td><td>${fmt(c.price)}</td><td>${fmt(c.price*c.qty)}</td><td><button class="btn btn-red btn-sm" onclick="cart.splice(${i},1);renderCart()">✕</button></td></tr>`).join('');
-  const total = cart.reduce((s,c)=>s+c.price*c.qty,0);
-  document.getElementById('cartTotal').textContent = `الإجمالي: ${fmt(total)} ل.س`;
+  document.getElementById('cartRows').innerHTML = cart.map((c,i)=>`<tr><td>${esc(c.name)}</td><td>${c.qty}</td><td>${fmt(c.price)}</td><td>${fmt(c.price*c.qty)}</td><td><button class="btn btn-red btn-sm" onclick="cart.splice(${i},1);renderCart()">✕</button></td></tr>`).join('');
+  document.getElementById('cartTotal').textContent = `الإجمالي: ${fmt(cart.reduce((s,c)=>s+c.price*c.qty,0))} ل.س`;
 }
 function saveSale(){
   if(!cart.length) return toast('الفاتورة فارغة');
@@ -400,9 +644,8 @@ function saveSale(){
   const total = cart.reduce((s,c)=>s+c.price*c.qty,0);
   const cost = cart.reduce((s,c)=>s+(c.cost||0)*c.qty,0);
   cart.forEach(c=>{ if(c.track){ const p = data.items.find(x=>x.code===c.code); if(p) p.qty = Math.max(0, p.qty - c.qty); } });
-  const sale = { time:new Date().toLocaleTimeString('ar-SY'), payType, cust:cust||'نقدي', total, cost };
-  data.sales.unshift(sale);
-  if(payType==='credit'){ data.debts.unshift({ date:new Date().toLocaleDateString('ar-SY'), cust, orig:total, rem:total }); }
+  data.sales.unshift({ time:new Date().toLocaleTimeString('ar-SY'), payType, cust:cust||'نقدي', total, cost });
+  if(payType==='credit') data.debts.unshift({ date:new Date().toLocaleDateString('ar-SY'), cust, orig:total, rem:total });
   cart = []; document.getElementById('custName').value='';
   save(); renderAll(); toast('تم حفظ الفاتورة');
 }
@@ -417,6 +660,7 @@ function addInv(){
   const ex = data.items.find(i=>i.code===code);
   if(ex){ ex.qty += qty; ex.price = price||ex.price; if(cost) ex.cost = cost; }
   else data.items.unshift({ code, name, price, cost, qty });
+  document.getElementById('invCode').value=''; document.getElementById('invName').value='';
   save(); renderAll(); toast('تم تحديث المخزون');
 }
 function addExpense(){
@@ -452,14 +696,14 @@ function renderDebts(){
   const q = (document.getElementById('debtSearch').value||'').trim().toLowerCase();
   const f = document.getElementById('debtFilter').value;
   const rows = data.debts.filter(d=>(!q||d.cust.toLowerCase().includes(q)) && (f==='all' || (f==='open'?d.rem>0:d.rem===0)));
-  document.getElementById('debtRows').innerHTML = rows.map((d,i)=>`<tr><td>${d.date}</td><td>${d.cust}</td><td>${fmt(d.orig)}</td><td>${fmt(d.rem)}</td><td>${d.rem>0?`<button class="btn btn-sm btn-gold" onclick="payDebt(${i})">سداد كامل</button>`:'مسدد'}</td></tr>`).join('');
+  document.getElementById('debtRows').innerHTML = rows.map((d,i)=>`<tr><td>${esc(d.date)}</td><td>${esc(d.cust)}</td><td>${fmt(d.orig)}</td><td>${fmt(d.rem)}</td><td>${d.rem>0?`<button class="btn btn-sm btn-gold" onclick="payDebt(${i})">سداد كامل</button>`:'مسدد'}</td></tr>`).join('');
   document.getElementById('debtSummary').textContent = 'إجمالي المتبقي: ' + fmt(rows.reduce((s,d)=>s+d.rem,0));
 }
 function payDebt(i){ data.debts[i].rem = 0; save(); renderAll(); toast('تم السداد'); }
 function renderInventory(){
-  document.getElementById('invRows').innerHTML = data.items.map((p,i)=>`<tr><td>${p.code}</td><td>${p.name}</td><td>${p.qty}</td><td>${fmt(p.price)}</td><td class="owner-only">${fmt(p.cost)}</td><td><button class="btn btn-red btn-sm" onclick="data.items.splice(${i},1);save();renderAll()">حذف</button></td></tr>`).join('');
-  document.getElementById('expRows').innerHTML = data.expenses.map((e,i)=>`<tr><td>${e.date}</td><td>${e.title}</td><td>${fmt(e.amt)}</td><td><button class="btn btn-red btn-sm" onclick="data.expenses.splice(${i},1);save();renderAll()">✕</button></td></tr>`).join('');
-  document.getElementById('salesRows').innerHTML = data.sales.map(s=>`<tr><td>${s.time}</td><td>${s.payType==='cash'?'كاش':'آجل'}</td><td>${s.cust}</td><td>${fmt(s.total)}</td></tr>`).join('');
+  document.getElementById('invRows').innerHTML = data.items.map((p,i)=>`<tr><td>${esc(p.code)}</td><td>${esc(p.name)}</td><td>${p.qty}</td><td>${fmt(p.price)}</td><td class="owner-only">${fmt(p.cost)}</td><td><button class="btn btn-red btn-sm" onclick="data.items.splice(${i},1);save();renderAll()">حذف</button></td></tr>`).join('');
+  document.getElementById('expRows').innerHTML = data.expenses.map((e,i)=>`<tr><td>${esc(e.date)}</td><td>${esc(e.title)}</td><td>${fmt(e.amt)}</td><td><button class="btn btn-red btn-sm" onclick="data.expenses.splice(${i},1);save();renderAll()">✕</button></td></tr>`).join('');
+  document.getElementById('salesRows').innerHTML = data.sales.map(s=>`<tr><td>${esc(s.time)}</td><td>${s.payType==='cash'?'كاش':'آجل'}</td><td>${esc(s.cust)}</td><td>${fmt(s.total)}</td></tr>`).join('');
 }
 
 async function toggleCamera(targetId){
@@ -497,7 +741,7 @@ function exportCSV(){
   a.download = 'sales.csv'; a.click();
 }
 
-function renderAll(){ applyRole(); renderRatesBar(); renderCart(); renderDashboard(); renderDebts(); renderInventory(); }
+function renderAll(){ applyRole(); renderRatesBar(); renderCart(); renderDashboard(); renderDebts(); renderInventory(); renderShortcuts(); }
 setInterval(()=>document.getElementById('clockChip').textContent = new Date().toLocaleTimeString('ar-SY',{hour:'2-digit',minute:'2-digit'}), 1000);
 renderAll();
 </script>
