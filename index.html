@@ -324,7 +324,7 @@ input,select,textarea{min-height:var(--h);font-size:15.5px;padding:10px 13px;bor
 <div id="toast"></div>
 <script>
 'use strict';
-const KEY='tajer_pro_complete_v9';
+const KEY='tajer_pro_complete_v10';
 const CURRENCIES={
  USD:{label:'USD $',name:'دولار أمريكي'},
  EUR:{label:'EUR €',name:'يورو'},
@@ -344,7 +344,7 @@ const I18N={
  es:{dir:'ltr',appName:'Tajer Pro',menu:'Menú',share:'Compartir',lock:'Bloquear',staffLogin:'Empleado',owner:'Dueño',sound:'Sonido',tabSales:'1. Ventas',tabHome:'Inicio',tabDebts:'2. Deudas',tabInv:'3. Inventario',tabExp:'4. Gastos',tabCurrencies:'5. Divisas',tabReports:'Informes',tabRestore:'6. Respaldo'}
 };
 const defaults=()=>({
- version:9,lang:'ar',role:'worker',activeStaffName:'',ownerPinHash:null,autoSync:true,sound:true,pendingSync:0,
+ version:10,lang:'ar',role:'worker',activeStaffName:'',ownerPinHash:null,autoSync:true,sound:true,pendingSync:0,
  displayCur:['USD','SYP','EUR','TRY'],
  rateMode:'synced',
  rateSource:'الهرم + السوق المحلية (21-12-2026)',
@@ -366,7 +366,7 @@ const defaults=()=>({
  cart:[],sales:[],debts:[],exp:[],staff:[],cloud:{url:'',token:''},audit:[]
 });
 let data=loadData(),camStream=null,camTimer=null,activeCamTarget='scanInput';
-function loadData(){try{const x=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('tajer_pro_complete_v8')||localStorage.getItem('tajer_pro_complete_v7')||localStorage.getItem('tajer_pro_complete_v6')||localStorage.getItem('tajer_pro_complete_v5')||localStorage.getItem('tajer_pro_complete_v4')||'null');return x?{...defaults(),...x,rate:{...defaults().rate,...(x.rate||{})},displayCur:(Array.isArray(x.displayCur)&&x.displayCur.length===2)?x.displayCur:['USD','SYP','EUR','TRY']}:defaults()}catch{return defaults()}}
+function loadData(){try{const x=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('tajer_pro_complete_v9')||localStorage.getItem('tajer_pro_complete_v8')||localStorage.getItem('tajer_pro_complete_v7')||localStorage.getItem('tajer_pro_complete_v6')||localStorage.getItem('tajer_pro_complete_v5')||localStorage.getItem('tajer_pro_complete_v4')||'null');return x?{...defaults(),...x,rate:{...defaults().rate,...(x.rate||{})},displayCur:(Array.isArray(x.displayCur)&&x.displayCur.length===2)?x.displayCur:['USD','SYP','EUR','TRY']}:defaults()}catch{return defaults()}}
 function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function money(n){return (Number(n)||0).toLocaleString(data.lang==='ar'?'ar':'en',{maximumFractionDigits:2})}
 function today(){return new Date().toISOString().slice(0,10)}
@@ -817,8 +817,7 @@ function exportStocktakeExcel(){
 function shareStocktakeText(){
  const txt=document.getElementById('stSummary').innerText;
  if(navigator.share){navigator.share({title:'تقرير جرد تاجر برو',text:txt}).catch(()=>{});}
- else{window.open('https://wa.me/?text='+encodeURIComponent('تقرير جرد تاجر برو ('+today()+')
-'+txt),'_blank','noopener');}
+ else{window.open('https://wa.me/?text='+encodeURIComponent('تقرير جرد تاجر برو ('+today()+')\n'+txt),'_blank','noopener');}
 }
 function printStocktake(){
  const w=window.open('','_blank','width=860,height=650');if(!w)return toast('اسمح بالنوافذ المنبثقة للطباعة');
