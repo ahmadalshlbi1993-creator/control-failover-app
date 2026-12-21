@@ -1,712 +1,123 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0a4a6e" />
-  <title>تاجر برو — Tajer Pro</title>
-  <style>
-    :root {
-      --blue-dark: #04324d;
-      --blue-mid: #0a5d83;
-      --gold-grad: linear-gradient(135deg, #f5b921, #d99100);
-      --gold-border: #d4a017;
-      --bg-grad: linear-gradient(180deg, #c9e6f3 0%, #e9f6fc 100%);
-      --card: #ffffff;
-      --card-soft: #f3fafe;
-      --border: #9bcbe0;
-      --text: #0d2e44;
-      --radius-lg: 20px;
-      --h: 48px;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif; }
-    body { background: var(--bg-grad); color: var(--text); min-height: 100vh; padding-bottom: 56px; }
-    .header { background: linear-gradient(145deg, var(--blue-dark) 0%, var(--blue-mid) 58%, #857328 100%); color: #fff; padding: 12px 14px; border-bottom: 3px solid var(--gold-border); }
-    .header-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand-logo { width: 46px; height: 46px; border-radius: 14px; background: #0c4b73; border: 2px solid #eab308; display: grid; place-items: center; font-size: 22px; flex-shrink: 0; }
-    .brand h1 { font-size: 19px; font-weight: 900; line-height: 1.15; }
-    .brand small { font-size: 12px; color: #fde68a; font-weight: 700; }
-    .menu-trigger { display: flex; flex-direction: column; align-items: center; gap: 3px; background: none; border: none; color: #fff; cursor: pointer; }
-    .menu-circle { width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.14); border: 1.5px solid rgba(255,255,255,.45); display: grid; place-items: center; font-size: 20px; }
-    .menu-trigger span { font-size: 11px; font-weight: 800; }
-    .actions-bar { display: grid; grid-template-columns: repeat(4, minmax(64px, 1fr)) auto auto; gap: 8px; align-items: center; margin-bottom: 10px; }
-    @media (max-width: 720px) { .actions-bar { grid-template-columns: repeat(4, 1fr); } .actions-bar .action-cta { grid-column: span 2; } }
-    .act-btn { display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: none; color: #fff; cursor: pointer; }
-    .act-icon { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-size: 17px; border: 1.5px solid rgba(255,255,255,.45); }
-    .act-btn span { font-size: 11px; font-weight: 800; white-space: nowrap; }
-    .pill-cta { height: 44px; padding: 0 14px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,.4); font-size: 13px; font-weight: 900; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; }
-    .cta-worker { background: #266b78; color: #fff; }
-    .cta-owner { background: var(--gold-grad); color: #fff; border-color: #fde68a; }
-    .status-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .chip { height: 30px; padding: 0 12px; border-radius: 999px; font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; gap: 6px; background: #eaf6fb; color: #0b3952; }
-    .chip.dark { background: rgba(7, 41, 61, .75); color: #fff; border: 1px solid rgba(255,255,255,.25); }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; }
-    .dot.off { background: #f59e0b; }
-    .rates-bar { background: #09415f; color: #fff; padding: 10px 14px; display: flex; flex-direction: column; gap: 8px; }
-    .rates-pills { display: flex; flex-wrap: wrap; gap: 8px; }
-    .rate-pill { border: 1.5px solid var(--gold-border); background: rgba(5, 34, 52, .85); border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 800; white-space: nowrap; }
-    .rates-sub { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 700; }
-    .tabs { display: flex; gap: 8px; padding: 10px 12px; background: #fff; border-bottom: 1.5px solid var(--border); overflow-x: auto; scrollbar-width: none; }
-    .tab { flex-shrink: 0; height: 40px; padding: 0 14px; border-radius: 999px; border: 1.5px solid #96c7dc; background: #f2fafe; color: #0d3a52; font-size: 13px; font-weight: 900; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
-    .tab.active { background: linear-gradient(135deg, #6d8836, #4b6c34); color: #fff; border-color: #eab308; }
-    .wrap { max-width: 860px; margin: 12px auto; padding: 0 12px; }
-    .panel { display: none; }
-    .panel.active { display: block; }
-    .card { background: var(--card); border: 1.5px solid #88bfd6; border-radius: var(--radius-lg); padding: 14px; margin-bottom: 14px; box-shadow: 0 6px 16px rgba(9, 65, 95, .08); }
-    .card-title { font-size: 16px; font-weight: 900; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-    .row-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
-    .row-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
-    @media (max-width: 640px) { .row-2, .row-3 { grid-template-columns: 1fr; } }
-    .lbl { display: block; font-size: 12px; font-weight: 800; margin-bottom: 5px; color: var(--text); }
-    input, select, textarea { width: 100%; min-height: var(--h); border: 1.5px solid #b5dce9; border-radius: 12px; padding: 0 12px; font-size: 14px; font-weight: 700; color: var(--text); background: #fff; outline: none; }
-    textarea { min-height: 84px; padding: 10px 12px; resize: vertical; }
-    input:focus, select:focus, textarea:focus { border-color: var(--blue-mid); }
-    .btn { min-height: var(--h); padding: 0 14px; border-radius: 12px; border: none; font-size: 13px; font-weight: 900; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-    .btn-sm { min-height: 36px; padding: 0 10px; font-size: 12px; border-radius: 10px; }
-    .btn-gold { background: var(--gold-grad); color: #fff; }
-    .btn-blue { background: linear-gradient(135deg, #0a6ea0, #06486b); color: #fff; }
-    .btn-wa { background: #16a34a; color: #fff; }
-    .btn-soft { background: #f0f9fd; color: var(--text); border: 1.5px solid #88bfd6; }
-    .summary { background: #eaf6fb; border: 1.5px solid #88bfd6; border-radius: 12px; padding: 10px 12px; font-size: 13px; font-weight: 800; line-height: 1.8; margin: 10px 0; }
-    .warn-box { background: #fff8e4; border: 1.5px solid #eab308; color: #6b4e00; border-radius: 12px; padding: 9px 12px; font-size: 13px; font-weight: 800; margin-bottom: 10px; }
-    .tbl-wrap { overflow-x: auto; margin-top: 10px; }
-    table { width: 100%; border-collapse: collapse; min-width: 580px; font-size: 13px; }
-    th, td { padding: 9px 8px; border-bottom: 1px solid #d9edf5; text-align: center; font-weight: 800; white-space: nowrap; }
-    th { background: #eaf6fb; color: #0a3d58; }
-    .drawer-back { position: fixed; inset: 0; background: rgba(4, 28, 44, .72); display: none; justify-content: center; align-items: flex-start; padding: 12px; z-index: 300; overflow-y: auto; }
-    .drawer-back.show { display: flex; }
-    .drawer { width: 100%; max-width: 680px; background: #fff; border: 3px solid #eab308; border-radius: 22px; padding: 14px; }
-    .drawer-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-    .close-btn { width: 42px; height: 42px; border-radius: 12px; border: 1.5px solid #96c7dc; background: #f0f9fd; font-size: 18px; font-weight: 900; cursor: pointer; }
-    .sec { border: 1.5px solid #9fd0e3; border-radius: 16px; padding: 12px; margin-bottom: 12px; background: #fff; }
-    .role-box { display: grid; grid-template-columns: 1fr 1.15fr; gap: 10px; align-items: center; }
-    @media (max-width: 560px) { .role-box { grid-template-columns: 1fr; } }
-    .barcode-card { background: var(--card-soft); border: 1.5px dashed #0a5d83; border-radius: 14px; padding: 12px; text-align: center; margin-top: 10px; }
-    .hidden { display: none !important; }
-    #toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: #063859; color: #fff; border: 2px solid #eab308; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 900; display: none; z-index: 999; }
-    video { width: 100%; max-height: 220px; border-radius: 12px; background: #000; margin-bottom: 10px; }
-  </style>
-</head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a4a6e"><title>تاجر برو — Tajer Pro</title>
+<style>
+:root{--blue-dark:#04324d;--blue-mid:#0a5d83;--gold-grad:linear-gradient(135deg,#f5b921,#d99100);--gold-border:#d4a017;--bg-grad:linear-gradient(180deg,#c9e6f3 0%,#e9f6fc 100%);--card:#fff;--card-soft:#f3fafe;--border:#9bcbe0;--text:#0d2e44;--radius-lg:20px;--h:46px}
+*{box-sizing:border-box;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}body{margin:0;background:var(--bg-grad);color:var(--text);min-height:100vh;padding-bottom:45px}.header{background:linear-gradient(145deg,var(--blue-dark),var(--blue-mid) 58%,#857328);color:#fff;padding:12px 14px;border-bottom:3px solid var(--gold-border)}.header-top,.brand,.status-row,.rates-sub{display:flex;align-items:center;justify-content:space-between;gap:10px}.brand{justify-content:flex-start}.brand-logo{width:46px;height:46px;border-radius:14px;background:#0c4b73;border:2px solid #eab308;display:grid;place-items:center;font-size:22px}.brand h1{font-size:19px;margin:0}.brand small{font-size:12px;color:#fde68a;font-weight:700}.menu-trigger,.act-btn{background:none;border:0;color:white;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}.menu-circle,.act-icon{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:1px solid #ffffff70;background:#ffffff20;font-size:18px}.menu-circle{width:44px;height:44px}.menu-trigger span,.act-btn span{font-size:11px;font-weight:800}.actions-bar{display:grid;grid-template-columns:repeat(4,1fr) auto auto;gap:8px;align-items:center;margin:10px 0}.pill-cta{height:42px;padding:0 12px;border-radius:99px;border:1px solid #ffffff70;font-weight:900;cursor:pointer;white-space:nowrap}.cta-worker{background:#266b78;color:#fff}.cta-owner{background:var(--gold-grad);color:white}.status-row{justify-content:flex-start;flex-wrap:wrap}.chip{height:29px;padding:0 11px;border-radius:99px;background:#eaf6fb;color:#0b3952;font-size:12px;font-weight:800;display:inline-flex;align-items:center;gap:6px}.chip.dark{background:#07293dcc;color:white;border:1px solid #ffffff40}.dot{width:8px;height:8px;border-radius:50%;background:#22c55e}.dot.off{background:#f59e0b}.rates-bar{background:#09415f;color:#fff;padding:10px 14px;display:grid;gap:8px}.rates-pills{display:flex;gap:8px;flex-wrap:wrap}.rate-pill{border:1.5px solid var(--gold-border);background:#052234d9;border-radius:99px;padding:5px 12px;font-size:12px;font-weight:800}.rates-sub{flex-wrap:wrap;font-size:12px;font-weight:700}.tabs{display:flex;gap:8px;padding:10px 12px;background:white;border-bottom:1.5px solid var(--border);overflow:auto}.tab{flex-shrink:0;height:40px;padding:0 14px;border-radius:99px;border:1.5px solid #96c7dc;background:#f2fafe;color:#0d3a52;font-size:13px;font-weight:900;cursor:pointer}.tab.active{background:linear-gradient(135deg,#6d8836,#4b6c34);color:#fff;border-color:#eab308}.wrap{max-width:980px;margin:12px auto;padding:0 12px}.panel{display:none}.panel.active{display:block}.card{background:var(--card);border:1.5px solid #88bfd6;border-radius:var(--radius-lg);padding:14px;margin-bottom:14px;box-shadow:0 6px 16px #09415f14}.card-title{font-size:16px;font-weight:900;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}.row-2,.row-3,.row-4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px}.row-3{grid-template-columns:repeat(3,minmax(0,1fr))}.row-4{grid-template-columns:repeat(4,minmax(0,1fr))}.lbl{display:block;font-size:12px;font-weight:800;margin-bottom:5px}input,select,textarea{width:100%;min-height:var(--h);border:1.5px solid #b5dce9;border-radius:12px;padding:8px 11px;font-size:14px;font-weight:700;color:var(--text);background:#fff}textarea{min-height:80px}.btn{min-height:var(--h);padding:0 14px;border-radius:12px;border:0;font-size:13px;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}.btn-sm{min-height:34px;padding:0 10px;font-size:12px}.btn-gold{background:var(--gold-grad);color:white}.btn-blue{background:linear-gradient(135deg,#0a6ea0,#06486b);color:white}.btn-wa{background:#16a34a;color:white}.btn-red{background:#dc2626;color:white}.btn-soft{background:#f0f9fd;color:var(--text);border:1.5px solid #88bfd6}.summary{background:#eaf6fb;border:1.5px solid #88bfd6;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:800;line-height:1.8;margin:10px 0}.warn-box{background:#fff8e4;border:1.5px solid #eab308;color:#6b4e00;border-radius:12px;padding:9px 12px;font-size:13px;font-weight:800;margin-bottom:10px}.tbl-wrap{overflow:auto;margin-top:10px}table{width:100%;border-collapse:collapse;min-width:600px;font-size:13px}th,td{padding:9px 8px;border-bottom:1px solid #d9edf5;text-align:center;font-weight:750;white-space:nowrap}th{background:#eaf6fb;color:#0a3d58}.drawer-back{position:fixed;inset:0;background:#041c44b8;display:none;justify-content:center;align-items:flex-start;padding:12px;z-index:300;overflow:auto}.drawer-back.show{display:flex}.drawer{width:100%;max-width:700px;background:white;border:3px solid #eab308;border-radius:22px;padding:14px}.drawer-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.close-btn{width:42px;height:42px;border-radius:12px;border:1px solid #96c7dc;background:#f0f9fd;font-size:18px;cursor:pointer}.sec{border:1.5px solid #9fd0e3;border-radius:16px;padding:12px;margin-bottom:12px}.hidden{display:none!important}.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.kpi{background:#f2fafe;border:1px solid #9bcbe0;border-radius:14px;padding:12px}.kpi b{display:block;font-size:19px;margin-top:5px}.muted{color:#527184;font-size:12px}#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#063859;color:white;border:2px solid #eab308;padding:10px 18px;border-radius:99px;font-size:13px;font-weight:900;display:none;z-index:999;max-width:90%;text-align:center}video{width:100%;max-height:220px;border-radius:12px;background:#000}.owner-only{display:none}.owner-only.visible{display:block}.sup-only{display:none}.sup-only.visible{display:block}@media(max-width:720px){.actions-bar{grid-template-columns:repeat(4,1fr)}.actions-bar .pill-cta{grid-column:span 2}.row-2,.row-3,.row-4{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}}@media print{body{background:white}.header,.tabs,.no-print,.drawer-back{display:none!important}.card{box-shadow:none;border:1px solid #aaa}.wrap{max-width:none}}
+</style></head>
 <body>
-  <header class="header">
-    <div class="header-top">
-      <button class="menu-trigger" onclick="toggleDrawer(true)">
-        <div class="menu-circle">☰</div>
-        <span>القائمة</span>
-      </button>
-      <div class="brand">
-        <div>
-          <h1>تاجر برو</h1>
-          <small id="hdrRoleSub">الوضع: عامل</small>
-        </div>
-        <div class="brand-logo">🛍️</div>
-      </div>
-    </div>
-
-    <div class="actions-bar">
-      <button class="act-btn" onclick="toggleAutoSync()">
-        <div class="act-icon" style="background:#3f9c4e;">🔄</div><span id="autoLabel">تلقائي: يعمل</span>
-      </button>
-      <button class="act-btn" onclick="syncNow()">
-        <div class="act-icon" style="background:#7aa647;">⚡</div><span id="queueLabel">مزامنة (0)</span>
-      </button>
-      <button class="act-btn" onclick="shareWhatsApp()">
-        <div class="act-icon" style="background:#417d9a;">📤</div><span>مشاركة</span>
-      </button>
-      <button class="act-btn" onclick="lockWorker()">
-        <div class="act-icon" style="background:#4c7f99;">🔒</div><span>قفل</span>
-      </button>
-      <button class="pill-cta cta-worker action-cta" onclick="openWorkerBarcodeModal()">📷 تفعيل عامل</button>
-      <button class="pill-cta cta-owner action-cta" onclick="openOwnerDrawer()">🔑 المالك</button>
-    </div>
-
-    <div class="status-row">
-      <span class="chip" id="roleChip">👷 عامل</span>
-      <span class="chip dark"><span class="dot" id="netDot"></span> <span id="netLabel">متصل — محلي</span></span>
-      <span class="chip dark" id="clockChip">--:--</span>
-    </div>
-  </header>
-
-  <div class="rates-bar">
-    <div class="rates-pills">
-      <span class="rate-pill" id="usdPill">💵 USD: 14,900 / 15,000 ل.س</span>
-      <span class="rate-pill" id="eurPill">💶 EUR: 16,050 / 16,200</span>
-      <span class="rate-pill" id="sypPill">🇱🇾 SYP مرجع: 14,900 / 15,000</span>
-    </div>
-    <div class="rates-sub">
-      <span id="syncTime">مزامنة: --:--:--</span>
-      <div style="display:flex;gap:8px;align-items:center;">
-        <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
-          <input type="checkbox" id="soundToggle" checked onchange="toggleSound(this.checked)" style="min-height:auto;width:auto;" /> صوت
-        </label>
-        <button class="btn btn-gold" style="min-height:34px;padding:0 12px;border-radius:999px;" onclick="openTab('currencies')">💱 العملات</button>
-      </div>
-    </div>
-  </div>
-
-  <nav class="tabs">
-    <button class="tab active" data-t="sales" onclick="openTab('sales')">🛒 1. البيع</button>
-    <button class="tab" data-t="debts" onclick="openTab('debts')">📒 2. الديون</button>
-    <button class="tab" data-t="inventory" onclick="openTab('inventory')">📦 3. المخزون</button>
-    <button class="tab" data-t="expenses" onclick="openTab('expenses')">💸 4. النفقات</button>
-    <button class="tab" data-t="currencies" onclick="openTab('currencies')">💱 5. العملات</button>
-    <button class="tab" data-t="restore" onclick="openTab('restore')">♻️ 6. الاستعادة</button>
-  </nav>
-
-  <main class="wrap">
-    <div class="warn-box hidden" id="lowStockBanner"></div>
-
-    <!-- 1. البيع -->
-    <section id="panel-sales" class="panel active">
-      <div class="card">
-        <div class="card-title">
-          <span>📷 مسح الباركود والبيع السريع</span>
-          <button class="btn btn-sm btn-gold" onclick="toggleCamera('sales')">📷 تشغيل/إيقاف الكاميرا</button>
-        </div>
-        <video id="camVideo" class="hidden" playsinline></video>
-        <div class="row-2" style="grid-template-columns:1fr auto;">
-          <input id="scanInput" placeholder="امسح الباركود بالكاميرا أو اكتبه هنا" onkeydown="if(event.key==='Enter') addCart()" />
-          <button class="btn btn-gold" onclick="addCart()">+ إضافة</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-title">🧾 فاتورة الزبون الحالية</div>
-        <div class="row-2">
-          <div><label class="lbl">طريقة الدفع</label><select id="payType"><option value="cash">بيع كاش (نقدي)</option><option value="credit">دين / آجل</option></select></div>
-          <div><label class="lbl">اسم الزبون</label><input id="custName" placeholder="اختياري في الكاش — مطلوب في الدين" /></div>
-        </div>
-        <div class="tbl-wrap">
-          <table><thead><tr><th>الصنف</th><th>النوع</th><th>المباع</th><th>سعر المبيع</th><th>الإجمالي</th><th>حذف</th></tr></thead><tbody id="cartRows"></tbody></table>
-        </div>
-        <div class="summary" id="cartTotal">الإجمالي النهائي: 0.00 USD</div>
-        <button class="btn btn-blue" style="width:100%" onclick="saveSale()">💾 حفظ وإتمام الفاتورة</button>
-      </div>
-    </section>
-
-    <!-- 2. الديون -->
-    <section id="panel-debts" class="panel">
-      <div class="card">
-        <div class="card-title">📒 البيع المؤجل والديون</div>
-        <div class="row-2">
-          <div><label class="lbl">آلية احتساب السعر</label><select id="debtCalc" onchange="renderDebts()"><option value="sale_rate">السعر وقت المبيع (محفوظ)</option><option value="fixed_usd">تثبيت بالدولار</option><option value="live_rate">حسب السعر الحالي</option></select></div>
-          <div><label class="lbl">بحث عن الزبون</label><input id="debtSearch" placeholder="اكتب اسم الزبون للبحث" oninput="renderDebts()" /></div>
-        </div>
-        <div class="tbl-wrap">
-          <table><thead><tr><th>التاريخ</th><th>الزبون</th><th>الأصناف المباعة</th><th>المجموع (USD)</th><th>المجموع (SYP)</th><th>دفعة / تسديد</th></tr></thead><tbody id="debtRows"></tbody></table>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. المخزون -->
-    <section id="panel-inventory" class="panel">
-      <div class="card">
-        <div class="card-title">📦 إضافة مشتريات وجرد الجملة والمخزون</div>
-        <div class="row-2">
-          <div><label class="lbl">الباركود</label><input id="invCode" placeholder="اختياري" /></div>
-          <div><label class="lbl">اسم الصنف</label><input id="invName" placeholder="اسم المادة" /></div>
-          <div><label class="lbl">العدد أو الوزن</label><input id="invQty" type="number" value="1" /></div>
-          <div><label class="lbl">سعر البيع (USD)</label><input id="invPrice" type="number" step="0.01" /></div>
-          <div class="owner-only"><label class="lbl">سعر الشراء (للمالك)</label><input id="invCost" type="number" step="0.01" /></div>
-          <div><label class="lbl">نوع الشراء</label><select id="invKind"><option>جملة</option><option>مفرق</option></select></div>
-        </div>
-        <button class="btn btn-blue" onclick="addInv()">+ ترحيل</button>
-        <div class="tbl-wrap">
-          <table><thead><tr><th>الباركود</th><th>الصنف</th><th>الكمية</th><th>سعر البيع</th><th class="owner-only">سعر الشراء</th><th>إجراء</th></tr></thead><tbody id="invRows"></tbody></table>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. النفقات -->
-    <section id="panel-expenses" class="panel">
-      <div class="card">
-        <div class="card-title">💸 أصناف نفقات المحل مع الجرد التلقائي</div>
-        <div class="row-2">
-          <div><label class="lbl">نوع النفقة</label><input id="expType" placeholder="مثال: كهرباء، إيجار، صيانة" /></div>
-          <div><label class="lbl">المبلغ (USD)</label><input id="expAmt" type="number" step="0.01" /></div>
-        </div>
-        <button class="btn btn-gold" onclick="addExp()">+ تسجيل وخصم تلقائي</button>
-        <div class="tbl-wrap">
-          <table><thead><tr><th>التاريخ</th><th>نوع النفقة</th><th>المبلغ</th><th>الحالة</th><th>حذف</th></tr></thead><tbody id="expRows"></tbody></table>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5. العملات -->
-    <section id="panel-currencies" class="panel">
-      <div class="card">
-        <div class="card-title">💱 حاسبة تحويل المبالغ وتحديث الأسعار</div>
-        <div class="row-3 owner-only">
-          <div><label class="lbl">شراء USD</label><input id="rateBuyInp" type="number" oninput="updateRatesLive()" /></div>
-          <div><label class="lbl">مبيع USD</label><input id="rateSellInp" type="number" oninput="updateRatesLive()" /></div>
-          <div><label class="lbl">مبيع EUR</label><input id="rateEurInp" type="number" oninput="updateRatesLive()" /></div>
-        </div>
-        <div class="row-2">
-          <div><label class="lbl">المبلغ المراد حسابه</label><input id="convAmt" type="number" value="100" oninput="calcConv()" /></div>
-          <div><label class="lbl">من عملة</label><select id="convFrom" onchange="calcConv()"><option value="USD">USD</option><option value="EUR">EUR</option><option value="SYP">SYP</option></select></div>
-          <div><label class="lbl">إلى عملة</label><select id="convTo" onchange="calcConv()"><option value="SYP">SYP</option><option value="USD">USD</option><option value="EUR">EUR</option></select></div>
-          <div><label class="lbl">نوع السعر</label><select id="convSide" onchange="calcConv()"><option value="sell">سعر المبيع</option><option value="buy">سعر الشراء</option></select></div>
-        </div>
-        <div class="summary" id="convOut">النتيجة: —</div>
-      </div>
-    </section>
-
-    <!-- 6. الاستعادة والتصدير -->
-    <section id="panel-restore" class="panel">
-      <div class="card">
-        <div class="card-title">♻️ تصدير ملفات CSV/XLS وواتساب</div>
-        <div class="row-3">
-          <button class="btn btn-gold" onclick="exportCSV('debts')">📊 الديون (CSV)</button>
-          <button class="btn btn-blue" onclick="exportCSV('inventory')">📦 المخزون (CSV)</button>
-          <button class="btn btn-wa" onclick="exportExcelXML()">📑 ملف إكسل (XLS)</button>
-        </div>
-        <div class="summary" id="salesStats">إجمالي الفواتير المنفذة: 0</div>
-      </div>
-    </section>
-  </main>
-
-  <!-- القائمة والإعدادات + باركود وترقية العامل -->
-  <div class="drawer-back" id="drawerBack" onclick="if(event.target===this)toggleDrawer(false)">
-    <div class="drawer">
-      <div class="drawer-head">
-        <div class="card-title" style="margin:0">☰ القائمة والإعدادات</div>
-        <button class="close-btn" onclick="toggleDrawer(false)">✕</button>
-      </div>
-
-      <div class="sec">
-        <div class="lbl">👤 اختيار الدور وإعدادات المالك</div>
-        <div class="role-box">
-          <button class="btn btn-gold" onclick="activateByBarcode()">📷 تفعيل/ترقية عبر الباركود</button>
-          <select id="roleSelect" onchange="changeRole(this.value)">
-            <option value="worker">عامل</option>
-            <option value="supervisor">مشرف</option>
-            <option value="owner">صاحب المتجر (المالك)</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="sec owner-only">
-        <div class="lbl">🏷️ توليد باركود للعامل وترقيته</div>
-        <div class="row-3">
-          <input id="stName" placeholder="اسم العامل" />
-          <select id="stRole">
-            <option value="worker">عامل</option>
-            <option value="supervisor">مشرف</option>
-            <option value="owner">مالك</option>
-          </select>
-          <button class="btn btn-gold" onclick="issueBarcode()">توليد باركود</button>
-        </div>
-        <div class="barcode-card">
-          <canvas id="barcodeCanvas" width="320" height="92"></canvas>
-          <div id="barcodeText" style="font-size:13px;font-weight:900;margin-top:4px;">TP-WRK-101</div>
-          <div style="display:flex;gap:8px;justify-content:center;margin-top:8px;flex-wrap:wrap;">
-            <button class="btn btn-sm btn-soft" onclick="copyBarcode()">📋 نسخ الكود</button>
-            <button class="btn btn-sm btn-soft" onclick="window.print()">🖨️ طباعة</button>
-            <button class="btn btn-sm btn-blue" onclick="activateByBarcode()">⬆️ تفعيل/ترقية</button>
-          </div>
-        </div>
-        <div class="tbl-wrap">
-          <table><thead><tr><th>العامل</th><th>الدور</th><th>الباركود</th><th>ترقية</th></tr></thead><tbody id="staffRows"></tbody></table>
-        </div>
-      </div>
-
-      <div class="row-2">
-        <button class="btn btn-blue" onclick="toggleAutoSync()">🔄 تبديل المزامنة التلقائية</button>
-        <button class="btn btn-blue" onclick="syncNow()">⚡ مزامنة يدوية الآن</button>
-      </div>
-      <button class="btn btn-wa" style="width:100%" onclick="shareWhatsApp()">📤 مشاركة ملخص واتساب</button>
-    </div>
-  </div>
-
-  <div id="toast"></div>
-
-  <script>
-    const DB_KEY = 'tajer_pro_ui_v4';
-    const data = Object.assign({
-      role: 'worker',
-      ownerPin: '1234',
-      autoSync: true,
-      sound: true,
-      pendingSync: 0,
-      failedPinAttempts: 0,
-      lockUntil: 0,
-      rate: { buy: 14900, sell: 15000, eurSell: 16200 },
-      inv: [
-        { code: '1001', name: 'سكر 1 كغ', qty: 20, price: 1.2, cost: 0.9, kind: 'مفرق' },
-        { code: '1002', name: 'زيت 1 لتر', qty: 4, price: 2.1, cost: 1.7, kind: 'جملة' }
-      ],
-      cart: [],
-      sales: [],
-      debts: [],
-      exp: [],
-      staff: [{ name: 'محمود', role: 'worker', code: 'TP-WRK-101' }]
-    }, JSON.parse(localStorage.getItem(DB_KEY) || '{}'));
-
-    let camStream = null;
-    let camTimer = null;
-
-    function beep(freq = 740, ms = 110) {
-      if (!data.sound) return;
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        osc.type = 'triangle'; osc.frequency.value = freq;
-        osc.connect(ctx.destination); osc.start();
-        setTimeout(() => { osc.stop(); ctx.close(); }, ms);
-      } catch {}
-    }
-
-    function persist() { localStorage.setItem(DB_KEY, JSON.stringify(data)); render(); }
-    function toast(m) {
-      const t = document.getElementById('toast');
-      t.textContent = m; t.style.display = 'block';
-      clearTimeout(window._tt); window._tt = setTimeout(() => t.style.display = 'none', 2400);
-    }
-    function toggleDrawer(show) { document.getElementById('drawerBack').classList.toggle('show', show); }
-    function toggleSound(v) { data.sound = v; persist(); toast(v ? 'تم تفعيل الصوت' : 'تم كتم الصوت'); }
-
-    function toggleAutoSync() {
-      data.autoSync = !data.autoSync;
-      persist(); beep(data.autoSync ? 880 : 420);
-      toast(data.autoSync ? 'المزامنة التلقائية مفعّلة' : 'المزامنة التلقائية متوقفة');
-    }
-
-    function syncNow() {
-      data.pendingSync = 0;
-      persist(); beep(920);
-      toast('تمت مزامنة جميع الحركات المحلية');
-    }
-
-    function verifyOwnerPin() {
-      if (Date.now() < data.lockUntil) {
-        toast('تم قفل الدخول مؤقتاً بسبب محاولات خاطئة');
-        return false;
-      }
-      const pin = prompt('أدخل رمز المالك (الافتراضي 1234):');
-      if (pin === data.ownerPin) {
-        data.failedPinAttempts = 0;
-        return true;
-      }
-      data.failedPinAttempts += 1;
-      if (data.failedPinAttempts >= 4) {
-        data.lockUntil = Date.now() + 60000;
-        data.failedPinAttempts = 0;
-      }
-      persist();
-      toast('رمز المالك غير صحيح');
-      return false;
-    }
-
-    function openOwnerDrawer() {
-      if (data.role !== 'owner' && !verifyOwnerPin()) return;
-      data.role = 'owner';
-      toggleDrawer(true); persist();
-    }
-
-    function changeRole(r) {
-      if (r === 'owner' && data.role !== 'owner' && !verifyOwnerPin()) {
-        document.getElementById('roleSelect').value = data.role;
-        return;
-      }
-      data.role = r; persist(); beep(760);
-    }
-
-    function lockWorker() { stopCamera(); data.role = 'worker'; persist(); toast('تم القفل على وضع عامل'); }
-
-    function openTab(name) {
-      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-      document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.t === name));
-      document.getElementById('panel-' + name).classList.add('active');
-    }
-
-    async function toggleCamera() {
-      const vid = document.getElementById('camVideo');
-      if (camStream) { stopCamera(); return; }
-      if (!navigator.mediaDevices?.getUserMedia) return toast('الكاميرا غير مدعومة في هذا المتصفح');
-      try {
-        camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-        vid.srcObject = camStream; vid.classList.remove('hidden'); await vid.play();
-        const detector = ('BarcodeDetector' in window) ? new BarcodeDetector() : null;
-        camTimer = setInterval(async () => {
-          if (!detector || vid.readyState < 2) return;
-          const codes = await detector.detect(vid);
-          if (codes[0]?.rawValue) {
-            document.getElementById('scanInput').value = codes[0].rawValue;
-            addCart(); stopCamera();
-          }
-        }, 500);
-      } catch { toast('تعذر فتح الكاميرا'); }
-    }
-
-    function stopCamera() {
-      clearInterval(camTimer); camTimer = null;
-      camStream?.getTracks().forEach(t => t.stop()); camStream = null;
-      const vid = document.getElementById('camVideo');
-      vid.classList.add('hidden'); vid.srcObject = null;
-    }
-
-    function addCart() {
-      const q = document.getElementById('scanInput').value.trim().toLowerCase();
-      if (!q) return;
-      const item = data.inv.find(i => i.code.toLowerCase() === q || i.name.toLowerCase().includes(q));
-      if (!item) return toast('الصنف غير موجود');
-      if (item.qty <= 0) return toast('الكمية نافدة في المخزون');
-      const ex = data.cart.find(c => c.code === item.code);
-      const curQty = ex ? ex.qty : 0;
-      if (curQty + 1 > item.qty) return toast('الكمية المطلوبة أكبر من المتوفر');
-      if (ex) ex.qty += 1; else data.cart.push({ code: item.code, name: item.name, qty: 1, price: item.price, kind: item.kind || 'مفرق' });
-      document.getElementById('scanInput').value = '';
-      beep(820, 70); renderCart();
-    }
-
-    function renderCart() {
-      const tb = document.getElementById('cartRows');
-      let sum = 0;
-      tb.innerHTML = data.cart.map((c, i) => {
-        const line = c.qty * c.price; sum += line;
-        return `<tr><td>${c.name}</td><td>${c.kind}</td><td>${c.qty}</td><td>${c.price.toFixed(2)}</td><td>${line.toFixed(2)}</td><td><button class="btn btn-sm btn-soft" onclick="data.cart.splice(${i},1);renderCart()">✕</button></td></tr>`;
-      }).join('');
-      document.getElementById('cartTotal').textContent = `الإجمالي النهائي: ${sum.toFixed(2)} USD (${(sum * data.rate.sell).toLocaleString('ar')} ل.س)`;
-    }
-
-    function saveSale() {
-      if (!data.cart.length) return toast('الفاتورة فارغة');
-      const type = document.getElementById('payType').value;
-      const cust = document.getElementById('custName').value.trim();
-      const total = data.cart.reduce((s, c) => s + c.qty * c.price, 0);
-      if (type === 'credit' && !cust) return toast('اكتب اسم الزبون للبيع الآجل');
-      data.cart.forEach(c => { const it = data.inv.find(x => x.code === c.code); if (it) it.qty = Math.max(0, it.qty - c.qty); });
-      const saleId = 'INV-' + Date.now().toString(36).toUpperCase();
-      data.sales.push({ id: saleId, type, cust: cust || 'نقدي', total, date: new Date().toLocaleString('ar') });
-      if (type === 'credit') {
-        data.debts.push({
-          id: 'DBT-' + Date.now().toString(36).toUpperCase(),
-          date: new Date().toLocaleDateString('ar'),
-          cust,
-          items: data.cart.map(c => `${c.name} (${c.qty})`).join('، '),
-          usd: total,
-          rateAtSale: data.rate.sell,
-          paid: false
-        });
-      }
-      data.pendingSync += 1;
-      data.cart = []; document.getElementById('custName').value = '';
-      persist(); beep(980, 140); toast(`تم حفظ الفاتورة ${saleId}`);
-    }
-
-    function addInv() {
-      const name = document.getElementById('invName').value.trim();
-      const price = parseFloat(document.getElementById('invPrice').value || 0);
-      const qty = parseFloat(document.getElementById('invQty').value || 1);
-      if (!name || price <= 0 || qty <= 0) return toast('أدخل اسم الصنف والكمية وسعر البيع');
-      const code = document.getElementById('invCode').value.trim() || String(Date.now()).slice(-4);
-      const cost = parseFloat(document.getElementById('invCost').value || 0);
-      const kind = document.getElementById('invKind').value;
-      const existing = data.inv.find(i => i.code === code);
-      if (existing) { existing.qty += qty; existing.price = price; if (cost) existing.cost = cost; }
-      else data.inv.push({ code, name, qty, price, cost, kind });
-      data.pendingSync += 1;
-      document.getElementById('invName').value = ''; document.getElementById('invCode').value = '';
-      persist(); beep(800); toast('تم الترحيل');
-    }
-
-    function adjustQty(code, delta) {
-      const it = data.inv.find(x => x.code === code);
-      if (!it) return;
-      it.qty = Math.max(0, it.qty + delta);
-      data.pendingSync += 1; persist();
-    }
-
-    function addExp() {
-      const type = document.getElementById('expType').value.trim();
-      const amt = parseFloat(document.getElementById('expAmt').value || 0);
-      if (!type || amt <= 0) return toast('أدخل نوع النفقة والمبلغ');
-      data.exp.push({ id: Date.now(), date: new Date().toLocaleDateString('ar'), type, amt, status: 'مخصوم' });
-      data.pendingSync += 1;
-      document.getElementById('expType').value = ''; document.getElementById('expAmt').value = '';
-      persist(); beep(660); toast('تم تسجيل النفقة');
-    }
-
-    function deleteExp(id) {
-      if (data.role !== 'owner') return toast('حذف النفقات للمالك فقط');
-      data.exp = data.exp.filter(e => e.id !== id);
-      persist();
-    }
-
-    function updateRatesLive() {
-      const buy = parseFloat(document.getElementById('rateBuyInp').value || data.rate.buy);
-      const sell = parseFloat(document.getElementById('rateSellInp').value || data.rate.sell);
-      const eurSell = parseFloat(document.getElementById('rateEurInp').value || data.rate.eurSell);
-      data.rate = { buy, sell, eurSell };
-      persist();
-    }
-
-    function calcConv() {
-      const amt = parseFloat(document.getElementById('convAmt').value || 0);
-      const from = document.getElementById('convFrom').value;
-      const to = document.getElementById('convTo').value;
-      const side = document.getElementById('convSide').value;
-      const usdRate = side === 'buy' ? data.rate.buy : data.rate.sell;
-      const eurRate = data.rate.eurSell || usdRate * 1.08;
-      const inUsd = from === 'USD' ? amt : (from === 'EUR' ? amt * (eurRate / usdRate) : (usdRate ? amt / usdRate : 0));
-      const out = to === 'USD' ? inUsd : (to === 'EUR' ? inUsd * (usdRate / eurRate) : inUsd * usdRate);
-      document.getElementById('convOut').textContent = `النتيجة: ${out.toLocaleString('ar', { maximumFractionDigits: 2 })} ${to}`;
-    }
-
-    function drawBarcode(text) {
-      const canvas = document.getElementById('barcodeCanvas');
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-      let x = 18;
-      ctx.fillStyle = '#063859';
-      for (let i = 0; i < text.length; i++) {
-        const c = text.charCodeAt(i);
-        const w = (c % 3) + 2;
-        ctx.fillRect(x, 12, w, 52);
-        x += w + ((c % 2) + 2);
-      }
-      ctx.fillStyle = '#063859'; ctx.font = 'bold 14px Tahoma'; ctx.textAlign = 'center';
-      ctx.fillText(text, canvas.width / 2, 82);
-      document.getElementById('barcodeText').textContent = text;
-    }
-
-    function copyBarcode() {
-      const txt = document.getElementById('barcodeText').textContent;
-      navigator.clipboard?.writeText(txt);
-      toast('تم نسخ كود الباركود');
-    }
-
-    function issueBarcode() {
-      if (data.role !== 'owner') return toast('للمالك فقط');
-      const name = document.getElementById('stName').value.trim() || 'عامل';
-      const role = document.getElementById('stRole').value;
-      const code = `TP-${role.slice(0,3).toUpperCase()}-${Math.floor(1000 + Math.random()*9000)}`;
-      data.staff.push({ name, role, code });
-      document.getElementById('stName').value = '';
-      drawBarcode(code); persist(); beep(880); toast('تم توليد الباركود');
-    }
-
-    function promoteStaff(i, role) {
-      if (data.role !== 'owner') return toast('للمالك فقط');
-      data.staff[i].role = role;
-      data.staff[i].code = `TP-${role.slice(0,3).toUpperCase()}-${Math.floor(1000 + Math.random()*9000)}`;
-      drawBarcode(data.staff[i].code); persist(); beep(960); toast('تمت ترقية العامل وتحديث الباركود');
-    }
-
-    function openWorkerBarcodeModal() {
-      toggleDrawer(true);
-      activateByBarcode();
-    }
-
-    function activateByBarcode() {
-      const code = (prompt('أدخل أو امسح باركود التفعيل/الترقية:') || '').trim();
-      if (!code) return;
-      const m = data.staff.find(s => s.code === code);
-      if (!m) return toast('الباركود غير مطابق');
-      data.role = m.role; persist(); beep(920); toast(`تم التفعيل كـ ${m.role}`);
-    }
-
-    function payDebtById(id) {
-      const d = data.debts.find(x => x.id === id);
-      if (!d) return;
-      d.paid = true; data.pendingSync += 1; persist(); beep(860); toast('تم تسديد الدين');
-    }
-
-    function exportCSV(kind) {
-      const rows = kind === 'debts'
-        ? [['التاريخ','الزبون','الأصناف','USD','سعر_وقت_الدين','الحالة'], ...data.debts.map(d => [d.date, d.cust, d.items, d.usd, d.rateAtSale, d.paid ? 'مسدد' : 'غير مسدد'])]
-        : [['الباركود','الصنف','الكمية','السعر','النوع'], ...data.inv.map(i => [i.code, i.name, i.qty, i.price, i.kind])];
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob(['\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' }));
-      a.download = `tajer-pro-${kind}.csv`; a.click();
-    }
-
-    function exportExcelXML() {
-      const xmlRows = data.debts.map(d => `<Row><Cell><Data ss:Type="String">${d.cust}</Data></Cell><Cell><Data ss:Type="Number">${d.usd}</Data></Cell><Cell><Data ss:Type="String">${d.paid?'مسدد':'غير مسدد'}</Data></Cell></Row>`).join('');
-      const xml = `<?xml version="1.0"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="Debts"><Table><Row><Cell><Data ss:Type="String">الزبون</Data></Cell><Cell><Data ss:Type="String">USD</Data></Cell><Cell><Data ss:Type="String">الحالة</Data></Cell></Row>${xmlRows}</Table></Worksheet></Workbook>`;
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([xml], { type: 'application/vnd.ms-excel' }));
-      a.download = 'tajer-pro-debts.xls'; a.click();
-    }
-
-    function shareWhatsApp() {
-      const txt = encodeURIComponent('ملخص ديون تاجر برو:\n' + (data.debts.filter(d => !d.paid).map(d => `${d.cust}: ${d.usd}$`).join('\n') || 'لا توجد ديون مستحقة'));
-      window.open(`https://wa.me/?text=${txt}`, '_blank');
-    }
-
-    function renderDebts() {
-      const q = (document.getElementById('debtSearch').value || '').trim().toLowerCase();
-      const mode = document.getElementById('debtCalc').value;
-      document.getElementById('debtRows').innerHTML = data.debts
-        .filter(d => !q || d.cust.toLowerCase().includes(q))
-        .map(d => {
-          const rate = mode === 'live_rate' ? data.rate.sell : (d.rateAtSale || data.rate.sell);
-          const syp = mode === 'fixed_usd' ? (d.usd * data.rate.sell) : (d.usd * rate);
-          return `<tr><td>${d.date}</td><td>${d.cust}</td><td>${d.items}</td><td>${d.usd.toFixed(2)}</td><td>${Math.round(syp).toLocaleString('ar')}</td><td>${d.paid ? 'مسدد' : `<button class="btn btn-sm btn-soft" onclick="payDebtById('${d.id}')">تسديد</button>`}</td></tr>`;
-        }).join('');
-    }
-
-    function render() {
-      const isOwner = data.role === 'owner';
-      document.querySelectorAll('.owner-only').forEach(el => el.classList.toggle('hidden', !isOwner));
-      document.getElementById('hdrRoleSub').textContent = `الوضع: ${isOwner ? 'صاحب المتجر' : (data.role === 'supervisor' ? 'مشرف' : 'عامل')}`;
-      document.getElementById('roleChip').textContent = isOwner ? '👑 مالك' : (data.role === 'supervisor' ? '🛡️ مشرف' : '👷 عامل');
-      document.getElementById('roleSelect').value = data.role;
-      document.getElementById('autoLabel').textContent = data.autoSync ? 'تلقائي: يعمل' : 'تلقائي: متوقف';
-      document.getElementById('queueLabel').textContent = `مزامنة (${data.pendingSync})`;
-      document.getElementById('soundToggle').checked = data.sound;
-
-      document.getElementById('usdPill').textContent = `💵 USD: ${data.rate.buy.toLocaleString('ar')} / ${data.rate.sell.toLocaleString('ar')} ل.س`;
-      document.getElementById('eurPill').textContent = `💶 EUR: ${Math.round(data.rate.eurSell * 0.99).toLocaleString('ar')} / ${data.rate.eurSell.toLocaleString('ar')}`;
-      document.getElementById('sypPill').textContent = `🇱🇾 SYP مرجع: ${data.rate.buy.toLocaleString('ar')} / ${data.rate.sell.toLocaleString('ar')}`;
-      document.getElementById('rateBuyInp').value = data.rate.buy;
-      document.getElementById('rateSellInp').value = data.rate.sell;
-      document.getElementById('rateEurInp').value = data.rate.eurSell;
-
-      const low = data.inv.filter(i => i.qty <= 5);
-      const banner = document.getElementById('lowStockBanner');
-      if (low.length) {
-        banner.classList.remove('hidden');
-        banner.textContent = `⚠️ أصناف قريبة من النفاد (≤ 5): ${low.map(i => `${i.name} (${i.qty})`).join('، ')}`;
-      } else banner.classList.add('hidden');
-
-      document.getElementById('invRows').innerHTML = data.inv.map(i => `
-        <tr><td>${i.code}</td><td>${i.name}</td><td>${i.qty}</td><td>${i.price.toFixed(2)}</td>
-        <td class="${isOwner?'':'hidden'}">${i.cost.toFixed(2)}</td>
-        <td><button class="btn btn-sm btn-soft" onclick="adjustQty('${i.code}',1)">+</button> <button class="btn btn-sm btn-soft" onclick="adjustQty('${i.code}',-1)">-</button></td></tr>
-      `).join('');
-
-      document.getElementById('expRows').innerHTML = data.exp.map(e => `
-        <tr><td>${e.date}</td><td>${e.type}</td><td>${e.amt.toFixed(2)}</td><td>${e.status}</td>
-        <td>${isOwner ? `<button class="btn btn-sm btn-soft" onclick="deleteExp(${e.id})">حذف</button>` : '—'}</td></tr>
-      `).join('');
-
-      document.getElementById('staffRows').innerHTML = data.staff.map((s, i) => `
-        <tr><td>${s.name}</td><td>${s.role}</td><td>${s.code}</td>
-        <td><button class="btn btn-sm btn-gold" onclick="promoteStaff(${i},'supervisor')">مشرف</button> <button class="btn btn-sm btn-blue" onclick="promoteStaff(${i},'owner')">مالك</button></td></tr>
-      `).join('');
-
-      document.getElementById('salesStats').textContent = `إجمالي الفواتير المنفذة: ${data.sales.length} | بانتظار المزامنة: ${data.pendingSync}`;
-      renderCart(); renderDebts(); calcConv();
-      if (data.staff[0]) drawBarcode(data.staff[0].code);
-    }
-
-    function updateNet() {
-      const online = navigator.onLine;
-      document.getElementById('netDot').classList.toggle('off', !online);
-      document.getElementById('netLabel').textContent = online ? 'متصل — محلي' : 'أوفلاين — محفوظ محلياً';
-    }
-
-    window.addEventListener('online', updateNet);
-    window.addEventListener('offline', updateNet);
-    setInterval(() => {
-      const now = new Date();
-      document.getElementById('clockChip').textContent = now.toLocaleTimeString('ar', { hour: '2-digit', minute: '2-digit' });
-      if (data.autoSync) document.getElementById('syncTime').textContent = 'مزامنة: ' + now.toLocaleTimeString('ar');
-    }, 1000);
-
-    updateNet(); render();
-  </script>
-</body>
-</html>
+<header class="header">
+ <div class="header-top">
+  <button class="menu-trigger" onclick="toggleDrawer(true)"><div class="menu-circle">☰</div><span>القائمة</span></button>
+  <div class="brand"><div><h1>تاجر برو</h1><small id="hdrRoleSub">الوضع: عامل</small></div><div class="brand-logo">🛍️</div></div>
+ </div>
+ <div class="actions-bar">
+  <button class="act-btn" onclick="toggleAutoSync()"><div class="act-icon">🔄</div><span id="autoLabel">تلقائي: يعمل</span></button>
+  <button class="act-btn" onclick="syncNow()"><div class="act-icon">⚡</div><span id="queueLabel">مزامنة (0)</span></button>
+  <button class="act-btn" onclick="shareWhatsApp()"><div class="act-icon">📤</div><span>مشاركة</span></button>
+  <button class="act-btn" onclick="lockWorker()"><div class="act-icon">🔒</div><span>قفل</span></button>
+  <button class="pill-cta cta-worker" onclick="activateByBarcode()">📷 تفعيل موظف</button><button class="pill-cta cta-owner" onclick="openOwner()">🔑 المالك</button>
+ </div>
+ <div class="status-row">
+  <span class="chip" id="roleChip">👷 عامل</span>
+  <span class="chip dark" id="activeStaffChip">مستخدم: غير محدد</span>
+  <span class="chip dark"><i class="dot" id="netDot"></i><span id="netLabel">محلي</span></span>
+  <span class="chip dark" id="clockChip">--:--</span>
+ </div>
+</header>
+<div class="rates-bar"><div class="rates-pills"><span class="rate-pill" id="usdPill"></span><span class="rate-pill" id="eurPill"></span><span class="rate-pill" id="sarPill"></span><span class="rate-pill" id="tryPill"></span></div><div class="rates-sub"><span id="syncTime">آخر حفظ: —</span><label><input id="soundToggle" type="checkbox" checked style="width:auto;min-height:auto" onchange="data.sound=this.checked;save()"> صوت</label><button class="btn btn-gold btn-sm" onclick="openTab('currencies')">💱 العملات</button></div></div>
+<nav class="tabs">
+ <button class="tab active" data-tab="sales" onclick="openTab('sales')">🛒 1. البيع</button>
+ <button class="tab" data-tab="dashboard" onclick="openTab('dashboard')">📊 الرئيسية</button>
+ <button class="tab" data-tab="debts" onclick="openTab('debts')">📒 2. الديون</button>
+ <button class="tab" data-tab="inventory" onclick="openTab('inventory')">📦 3. المخزون</button>
+ <button class="tab" data-tab="expenses" onclick="openTab('expenses')">💸 4. النفقات</button>
+ <button class="tab" data-tab="currencies" onclick="openTab('currencies')">💱 5. العملات</button>
+ <button class="tab" data-tab="reports" onclick="openTab('reports')">📈 التقارير</button>
+ <button class="tab" data-tab="restore" onclick="openTab('restore')">♻️ 6. النسخ والاستعادة</button>
+</nav>
+<main class="wrap">
+ <div id="lowStockBanner" class="warn-box hidden"></div>
+ <section id="panel-dashboard" class="panel"><div class="card"><div class="card-title">📊 لوحة المتجر</div><div class="kpis"><div class="kpi">مبيعات اليوم<b id="kSales">0</b><span class="muted">USD</span></div><div class="kpi">تكلفة البضاعة<b id="kCost">0</b><span class="muted">USD</span></div><div class="kpi">الربح الإجمالي<b id="kProfit">0</b><span class="muted">USD</span></div><div class="kpi">النفقات<b id="kExpense">0</b><span class="muted">USD</span></div><div class="kpi">ديون غير مسددة<b id="kDebt">0</b><span class="muted">USD</span></div><div class="kpi">عدد الأصناف<b id="kItems">0</b></div><div class="kpi">فواتير اليوم<b id="kCount">0</b></div><div class="kpi">صافي اليوم<b id="kNet">0</b><span class="muted">USD</span></div></div><div class="summary" id="dashNote"></div></div></section>
+ <section id="panel-sales" class="panel active">
+  <div class="card"><div class="card-title">📷 مسح الباركود والبيع السريع <button class="btn btn-sm btn-gold" onclick="toggleCamera()">📷 الكاميرا</button></div><video id="camVideo" class="hidden" playsinline></video><div class="row-2"><input id="scanInput" placeholder="امسح الباركود أو اكتب اسم الصنف" onkeydown="if(event.key==='Enter')addCart()"><button class="btn btn-gold" onclick="addCart()">+ إضافة</button></div></div>
+  <div class="card"><div class="card-title">🧾 فاتورة الزبون الحالية</div><div class="row-2"><div><label class="lbl">طريقة الدفع</label><select id="payType"><option value="cash">بيع كاش</option><option value="credit">دين / آجل</option></select></div><div><label class="lbl">اسم الزبون</label><input id="custName" placeholder="مطلوب عند البيع الآجل"></div></div><div class="tbl-wrap"><table><thead><tr><th>الصنف</th><th>النوع</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th><th>إجراء</th></tr></thead><tbody id="cartRows"></tbody></table></div><div class="summary" id="cartTotal">الإجمالي: 0 USD</div><button class="btn btn-blue" style="width:100%" onclick="saveSale()">💾 حفظ وإتمام الفاتورة</button></div>
+ </section>
+ <section id="panel-debts" class="panel"><div class="card"><div class="card-title">📒 حسابات الزبائن والديون</div><div class="row-2"><input id="debtSearch" placeholder="بحث باسم الزبون" oninput="renderDebts()"><select id="debtFilter" onchange="renderDebts()"><option value="all">كل الديون</option><option value="open">غير المسدد</option><option value="paid">المسدد</option></select></div><div class="tbl-wrap"><table><thead><tr><th>التاريخ</th><th>الزبون</th><th>الفاتورة</th><th>الأصل USD</th><th>المتبقي USD</th><th>المتبقي SYP</th><th>دفعة</th><th>كشف</th></tr></thead><tbody id="debtRows"></tbody></table></div><div class="summary" id="debtSummary"></div></div></section>
+ <section id="panel-inventory" class="panel"><div class="card"><div class="card-title">📦 المشتريات والمخزون</div><div class="row-3"><div><label class="lbl">الباركود</label><input id="invCode" placeholder="اختياري"></div><div><label class="lbl">اسم الصنف</label><input id="invName" placeholder="اسم المادة"></div><div><label class="lbl">الكمية</label><input id="invQty" type="number" min=".001" step=".001" value="1"></div><div><label class="lbl">سعر البيع USD</label><input id="invPrice" type="number" min=".001" step=".01"></div><div class="owner-only"><label class="lbl">تكلفة الوحدة USD</label><input id="invCost" type="number" min="0" step=".01"></div><div><label class="lbl">التصنيف</label><input id="invKind" value="مفرق"></div><div><label class="lbl">المورد</label><input id="invSupplier" placeholder="اختياري"></div><div><label class="lbl">تاريخ الصلاحية</label><input id="invExpiry" type="date"></div></div><button class="btn btn-blue sup-only" onclick="addInv()">+ إضافة / ترحيل مشتريات</button><div class="row-2" style="margin-top:12px"><input id="invSearch" placeholder="بحث في المخزون" oninput="renderInventory()"><button class="btn btn-soft" onclick="inventoryCSV()">تصدير المخزون</button></div><div class="tbl-wrap"><table><thead><tr><th>الباركود</th><th>الصنف</th><th>الكمية</th><th>سعر البيع</th><th class="owner-only">التكلفة</th><th>المورد</th><th>الصلاحية</th><th>إدارة</th></tr></thead><tbody id="invRows"></tbody></table></div></div></section>
+ <section id="panel-expenses" class="panel"><div class="card"><div class="card-title">💸 نفقات المتجر</div><div class="row-2"><input id="expType" placeholder="نوع النفقة: كهرباء، إيجار..."><input id="expAmt" type="number" min=".01" step=".01" placeholder="المبلغ USD"></div><button class="btn btn-gold sup-only" onclick="addExp()">+ تسجيل النفقة</button><div class="tbl-wrap"><table><thead><tr><th>التاريخ</th><th>النوع</th><th>المبلغ</th><th>حذف</th></tr></thead><tbody id="expRows"></tbody></table></div></div></section>
+ <section id="panel-currencies" class="panel"><div class="card"><div class="card-title">💱 أسعار الصرف والحاسبة</div><div class="row-3 owner-only"><div><label class="lbl">شراء USD</label><input id="rateBuyInp" type="number" min="0"></div><div><label class="lbl">مبيع USD</label><input id="rateSellInp" type="number" min="0"></div><div><label class="lbl">مبيع EUR</label><input id="rateEurInp" type="number" min="0"></div><div><label class="lbl">مبيع SAR</label><input id="rateSarInp" type="number" min="0"></div><div><label class="lbl">مبيع AED</label><input id="rateAedInp" type="number" min="0"></div><div><label class="lbl">مبيع TRY</label><input id="rateTryInp" type="number" min="0"></div></div><button class="btn btn-gold owner-only" onclick="updateRates()">حفظ الأسعار</button><div class="row-2" style="margin-top:10px"><input id="convAmt" type="number" value="100" oninput="calcConv()"><select id="convFrom" onchange="calcConv()"><option>USD</option><option>EUR</option><option>SAR</option><option>AED</option><option>TRY</option><option>SYP</option></select><select id="convTo" onchange="calcConv()"><option>SYP</option><option>USD</option><option>EUR</option><option>SAR</option><option>AED</option><option>TRY</option></select><select id="convSide" onchange="calcConv()"><option value="sell">سعر المبيع</option><option value="buy">سعر الشراء</option></select></div><div class="summary" id="convOut"></div><p class="muted">أسعار الصرف هنا يدوية ومحدثة من قبل المالك.</p></div></section>
+ <section id="panel-reports" class="panel">
+  <div class="card"><div class="card-title">📈 التقارير المالية</div><div class="row-2"><div><label class="lbl">من تاريخ</label><input id="reportFrom" type="date"></div><div><label class="lbl">إلى تاريخ</label><input id="reportTo" type="date"></div></div><button class="btn btn-blue" onclick="renderReports()">عرض التقرير</button><div class="summary" id="reportSummary"></div><div class="tbl-wrap"><table><thead><tr><th>التاريخ</th><th>الفواتير</th><th>المبيعات USD</th><th>تكلفة البضاعة</th><th>النفقات</th><th>الربح التقديري</th></tr></thead><tbody id="reportRows"></tbody></table></div><button class="btn btn-soft" onclick="exportSalesCSV()">تصدير تقرير المبيعات CSV</button></div>
+  <div class="card"><div class="card-title">🧾 سجل الفواتير السابقة</div><input id="salesSearch" placeholder="بحث برقم الفاتورة أو اسم الزبون" oninput="renderReports()"><div class="tbl-wrap"><table><thead><tr><th>التاريخ</th><th>الفاتورة</th><th>الزبون</th><th>النوع</th><th>الإجمالي USD</th><th>إجراء</th></tr></thead><tbody id="salesHistoryRows"></tbody></table></div></div>
+ </section>
+ <section id="panel-restore" class="panel"><div class="card"><div class="card-title">♻️ النسخ الاحتياطي والاستعادة والتصدير</div><div class="warn-box">احتفظ بنسخة احتياطية خارج الجهاز. النسخ المحلي وحده لا يحمي من فقدان الجهاز.</div><div class="row-3"><button class="btn btn-gold" onclick="backupJSON()">⬇️ نسخة احتياطية JSON</button><button class="btn btn-blue" onclick="exportDebtsCSV()">📒 الديون CSV</button><button class="btn btn-wa" onclick="inventoryCSV()">📦 المخزون CSV</button></div><div class="row-2"><label class="btn btn-soft">⬆️ استعادة نسخة JSON<input type="file" id="restoreFile" accept=".json,application/json" hidden onchange="restoreJSON(event)"></label><button class="btn btn-soft" onclick="exportExcel()">📑 Excel شامل XML</button></div><div class="sec owner-only"><b>المزامنة السحابية (اختيارية)</b><p class="muted">أدخل عنوان API لخادمك المتوافق مع REST.</p><input id="cloudUrl" placeholder="https://your-server.example/api/tajer-sync"><input id="cloudToken" type="password" placeholder="رمز وصول API" style="margin-top:8px"><button class="btn btn-blue" style="margin-top:8px" onclick="saveCloudConfig()">حفظ إعدادات السحابة</button><button class="btn btn-gold" style="margin:8px 0 0 8px" onclick="syncNow()">مزامنة الآن</button><div class="summary" id="cloudStatus">التخزين المحلي يعمل. السحابة غير مهيأة.</div></div><div class="summary" id="salesStats"></div></div></section>
+</main>
+<div class="drawer-back" id="drawerBack" onclick="if(event.target===this)toggleDrawer(false)"><div class="drawer"><div class="drawer-head"><b>☰ القائمة والإعدادات</b><button class="close-btn" onclick="toggleDrawer(false)">✕</button></div><div class="sec"><b>👤 الدور والصلاحيات</b><p class="muted">تغيير الدور إلى مالك يتطلب رمز المالك.</p><div class="row-2"><select id="roleSelect" onchange="changeRole(this.value)"><option value="worker">عامل</option><option value="supervisor">مشرف</option><option value="owner">مالك</option></select><button class="btn btn-blue" onclick="lockWorker()">قفل وضع العامل</button></div></div><div class="sec owner-only"><b>👥 الموظفون والرموز</b><div class="row-3"><input id="stName" placeholder="اسم الموظف"><select id="stRole"><option value="worker">عامل</option><option value="supervisor">مشرف</option></select><button class="btn btn-gold" onclick="issueStaff()">إضافة موظف</button></div><div class="tbl-wrap"><table><thead><tr><th>الموظف</th><th>الدور</th><th>رمز الدخول</th><th>الإجراء</th></tr></thead><tbody id="staffRows"></tbody></table></div></div><div class="sec owner-only"><b>📜 سجل التدقيق والعمليات</b><div class="tbl-wrap" style="max-height:180px"><table><thead><tr><th>الوقت</th><th>الدور</th><th>العملية</th><th>التفاصيل</th></tr></thead><tbody id="auditRows"></tbody></table></div><button class="btn btn-sm btn-soft" style="margin-top:8px" onclick="clearAudit()">مسح السجل</button></div><div class="sec owner-only"><b>🔐 أمان المالك</b><input id="newPin" type="password" inputmode="numeric" placeholder="رمز مالك جديد (6 أرقام على الأقل)"><button class="btn btn-gold" onclick="changePin()" style="margin-top:8px">تغيير الرمز</button></div><div class="row-2"><button class="btn btn-blue" onclick="toggleAutoSync()">تبديل الحفظ التلقائي</button><button class="btn btn-soft" onclick="backupJSON()">نسخة احتياطية</button></div><button class="btn btn-wa" style="width:100%;margin-top:10px" onclick="shareWhatsApp()">مشاركة ملخص واتساب</button></div></div>
+<div id="toast"></div>
+<script>
+'use strict';
+const KEY='tajer_pro_complete_v2';
+const defaults=()=>({version:2,role:'worker',activeStaffName:'',ownerPinHash:null,autoSync:true,sound:true,pendingSync:0,rate:{buy:14900,sell:15000,eurSell:16200,sarSell:4000,aedSell:4080,trySell:430},inv:[{code:'1001',name:'سكر 1 كغ',qty:20,price:1.2,cost:.9,kind:'مفرق',supplier:'',expiry:''},{code:'1002',name:'زيت 1 لتر',qty:4,price:2.1,cost:1.7,kind:'جملة',supplier:'',expiry:''}],cart:[],sales:[],debts:[],exp:[],staff:[],cloud:{url:'',token:''},audit:[]});
+let data=loadData(),camStream=null,camTimer=null;
+function loadData(){try{const x=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('tajer_pro_complete_v1')||'null');return x?{...defaults(),...x,rate:{...defaults().rate,...(x.rate||{})}}:defaults()}catch{return defaults()}}
+function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function money(n){return (Number(n)||0).toLocaleString('ar',{maximumFractionDigits:2})}
+function today(){return new Date().toISOString().slice(0,10)}
+function log(action,details=''){data.audit.unshift({at:new Date().toISOString(),role:data.role+(data.activeStaffName?` (${data.activeStaffName})`:''),action,details});data.audit=data.audit.slice(0,500)}
+function save(force=false){if(!data.autoSync&&!force){render();return}try{localStorage.setItem(KEY,JSON.stringify(data));document.getElementById('syncTime').textContent='آخر حفظ: '+new Date().toLocaleTimeString('ar');render()}catch(e){toast('تعذر الحفظ المحلي: مساحة التخزين ممتلئة')}}
+function toast(s){const t=document.getElementById('toast');t.textContent=s;t.style.display='block';clearTimeout(window._toastTimer);window._toastTimer=setTimeout(()=>t.style.display='none',2600)}
+function beep(){if(!data.sound)return;try{const c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator();o.connect(c.destination);o.frequency.value=760;o.start();setTimeout(()=>{o.stop();c.close()},90)}catch{}}
+function toggleDrawer(v){document.getElementById('drawerBack').classList.toggle('show',v)}
+function openTab(n){document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id==='panel-'+n));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===n));if(n==='reports')renderReports()}
+async function hashPin(pin){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(pin));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function ownerAuth(){if(data.role==='owner')return true;const p=prompt('أدخل رمز المالك:');if(!p)return false;if(!data.ownerPinHash){if(p!=='1234'){toast('الرمز غير صحيح');return false}data.ownerPinHash=await hashPin('1234');save(true)}if(await hashPin(p)!==data.ownerPinHash){toast('الرمز غير صحيح');return false}return true}
+async function openOwner(){if(await ownerAuth()){data.role='owner';data.activeStaffName='المالك';log('تفعيل وضع المالك');save(true);toggleDrawer(true)}}
+async function changeRole(r){if(r===data.role)return;if(r==='owner'){if(!await ownerAuth()){document.getElementById('roleSelect').value=data.role;return}data.activeStaffName='المالك'}else if(r==='supervisor'&&data.role==='worker'){if(!await ownerAuth()){document.getElementById('roleSelect').value=data.role;return}}data.role=r;log('تغيير الدور',r);save(true)}
+function lockWorker(){stopCamera();data.role='worker';data.activeStaffName='';log('قفل وضع العامل');save(true);toggleDrawer(false)}
+function toggleAutoSync(){data.autoSync=!data.autoSync;save(true);toast(data.autoSync?'الحفظ التلقائي يعمل':'الحفظ التلقائي متوقف')}
+async function toggleCamera(){const v=document.getElementById('camVideo');if(camStream){stopCamera();return}if(!navigator.mediaDevices?.getUserMedia)return toast('الكاميرا تحتاج متصفحاً داعماً واتصال HTTPS');try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});v.srcObject=camStream;v.classList.remove('hidden');await v.play();if(!('BarcodeDetector'in window)){toast('ماسح الباركود غير مدعوم؛ اكتب الرمز يدوياً');return}const detector=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128','code_39','qr_code']});camTimer=setInterval(async()=>{try{if(v.readyState<2)return;const found=await detector.detect(v);if(found[0]){document.getElementById('scanInput').value=found[0].rawValue;addCart();stopCamera()}}catch{}},500)}catch{toast('تعذر فتح الكاميرا')}}
+function stopCamera(){clearInterval(camTimer);camTimer=null;camStream?.getTracks().forEach(t=>t.stop());camStream=null;const v=document.getElementById('camVideo');v.srcObject=null;v.classList.add('hidden')}
+function addCart(){const q=document.getElementById('scanInput').value.trim().toLowerCase();if(!q)return;const it=data.inv.find(x=>x.code.toLowerCase()===q||x.name.toLowerCase().includes(q));if(!it)return toast('الصنف غير موجود');const inCart=data.cart.find(x=>x.code===it.code),qty=inCart?.qty||0;if(qty+1>it.qty)return toast('الكمية المطلوبة أكبر من المتوفر');if(inCart)inCart.qty++;else data.cart.push({code:it.code,name:it.name,qty:1,price:it.price,cost:it.cost||0,kind:it.kind||'مفرق'});document.getElementById('scanInput').value='';beep();renderCart()}
+function cartQty(i,v){const c=data.cart[i],it=data.inv.find(x=>x.code===c.code);if(!c||!it)return;c.qty=Math.max(0,Math.min(it.qty,Number(v)||0));if(!c.qty)data.cart.splice(i,1);renderCart()}
+function renderCart(){const tb=document.getElementById('cartRows');let total=0;tb.innerHTML=data.cart.map((c,i)=>{const line=c.qty*c.price;total+=line;return `<tr><td>${safe(c.name)}</td><td>${safe(c.kind)}</td><td><input style="width:76px;min-height:34px" type="number" min="1" max="${data.inv.find(x=>x.code===c.code)?.qty||c.qty}" value="${c.qty}" onchange="cartQty(${i},this.value)"></td><td>${money(c.price)}</td><td>${money(line)}</td><td><button class="btn btn-sm btn-soft" onclick="data.cart.splice(${i},1);renderCart()">حذف</button></td></tr>`}).join('');document.getElementById('cartTotal').textContent=`الإجمالي: ${money(total)} USD — ${money(total*data.rate.sell)} ل.س`}
+function saveSale(){if(!data.cart.length)return toast('الفاتورة فارغة');const type=document.getElementById('payType').value,cust=document.getElementById('custName').value.trim();if(type==='credit'&&!cust)return toast('اسم الزبون مطلوب للدين');const total=data.cart.reduce((s,c)=>s+c.qty*c.price,0),cost=data.cart.reduce((s,c)=>s+c.qty*(c.cost||0),0),id='INV-'+Date.now().toString(36).toUpperCase(),items=data.cart.map(c=>({...c}));for(const c of items){const it=data.inv.find(x=>x.code===c.code);if(!it||it.qty<c.qty)return toast('تغير المخزون؛ راجع الكميات')}items.forEach(c=>{data.inv.find(x=>x.code===c.code).qty-=c.qty});const sale={id,type,cust:cust||'نقدي',total,cost,profit:total-cost,date:new Date().toISOString(),items,rate:data.rate.sell,employee:data.activeStaffName||data.role};data.sales.push(sale);if(type==='credit')data.debts.push({id:'DBT-'+id,date:sale.date,cust,items,total,paid:0,rateAtSale:data.rate.sell,saleId:id});data.pendingSync++;log('بيع',`${id} — ${money(total)} USD`);data.cart=[];document.getElementById('custName').value='';save(true);beep();toast('تم حفظ '+id);if(confirm('تم حفظ الفاتورة. هل تريد طباعة الإيصال؟'))printReceipt(sale)}
+function printReceipt(s){const w=window.open('','_blank','width=420,height=650');if(!w)return toast('اسمح بالنوافذ المنبثقة للطباعة');w.document.write(`<html lang="ar" dir="rtl"><meta charset="utf-8"><title>فاتورة ${safe(s.id)}</title><style>body{font-family:Tahoma,Arial;padding:18px}h2,p{text-align:center}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #aaa;padding:7px;text-align:center}.total{font-weight:bold;font-size:18px}</style><h2>🛍️ تاجر برو</h2><p>فاتورة بيع</p><p>${safe(s.id)}<br>${new Date(s.date).toLocaleString('ar')}<br>الزبون: ${safe(s.cust)}</p><table><tr><th>الصنف</th><th>عدد</th><th>سعر</th><th>مجموع</th></tr>${s.items.map(i=>`<tr><td>${safe(i.name)}</td><td>${i.qty}</td><td>${money(i.price)}</td><td>${money(i.qty*i.price)}</td></tr>`).join('')}</table><p class="total">الإجمالي: ${money(s.total)} USD</p><p>يعادل ${money(s.total*s.rate)} ل.س</p><script>window.onload=()=>window.print()<\/script></html>`);w.document.close()}
+function deleteSale(id){if(data.role!=='owner')return toast('الحذف للمالك فقط');if(!confirm('سيتم حذف الفاتورة واسترجاع الكمية للمخزون. متأكد؟'))return;const s=data.sales.find(x=>x.id===id);if(!s)return;s.items.forEach(c=>{const it=data.inv.find(x=>x.code===c.code);if(it)it.qty+=c.qty});data.sales=data.sales.filter(x=>x.id!==id);data.debts=data.debts.filter(d=>d.saleId!==id);log('حذف فاتورة',id);save(true);renderReports();toast('تم حذف الفاتورة')}
+function addInv(){if(data.role==='worker')return toast('صلاحية المخزون للمشرف أو المالك');const name=document.getElementById('invName').value.trim(),price=Number(document.getElementById('invPrice').value),qty=Number(document.getElementById('invQty').value),code=document.getElementById('invCode').value.trim()||('SKU'+Date.now()),cost=Number(document.getElementById('invCost').value)||0,kind=document.getElementById('invKind').value,supplier=document.getElementById('invSupplier').value.trim(),expiry=document.getElementById('invExpiry').value;if(!name||price<=0||qty<=0)return toast('أدخل الاسم والكمية والسعر بصورة صحيحة');let it=data.inv.find(x=>x.code===code);if(it){it.qty+=qty;it.price=price;it.cost=cost||it.cost;it.supplier=supplier||it.supplier;it.expiry=expiry||it.expiry}else data.inv.push({code,name,qty,price,cost,kind,supplier,expiry});data.pendingSync++;log('إضافة مخزون',code);['invName','invCode','invPrice','invCost','invSupplier','invExpiry'].forEach(id=>document.getElementById(id).value='');save(true);toast('تم ترحيل المخزون')}
+function adjustQty(code,delta){if(data.role==='worker')return toast('صلاحية التعديل للمشرف أو المالك');const it=data.inv.find(x=>x.code===code);if(!it)return;const n=Number(prompt('أدخل مقدار التعديل الموجب أو السالب:',String(delta)));if(!Number.isFinite(n)||!n)return;if(it.qty+n<0)return toast('لا يمكن أن تصبح الكمية سالبة');it.qty+=n;data.pendingSync++;log('تعديل كمية',code+': '+n);save(true)}
+function deleteInv(code){if(data.role!=='owner')return toast('الحذف للمالك فقط');if(!confirm('حذف الصنف نهائياً من المخزون؟'))return;data.inv=data.inv.filter(x=>x.code!==code);log('حذف صنف',code);save(true)}
+function renderInventory(){const q=(document.getElementById('invSearch')?.value||'').toLowerCase();const owner=data.role==='owner';document.getElementById('invRows').innerHTML=data.inv.filter(i=>(i.name+' '+i.code).toLowerCase().includes(q)).map(i=>`<tr><td>${safe(i.code)}</td><td>${safe(i.name)}</td><td>${money(i.qty)}</td><td>${money(i.price)}</td><td class="${owner?'':'hidden'}">${money(i.cost)}</td><td>${safe(i.supplier||'—')}</td><td>${safe(i.expiry||'—')}</td><td><button class="btn btn-sm btn-soft" onclick="adjustQty('${safe(i.code)}',1)">±</button>${owner?` <button class="btn btn-sm btn-red" onclick="deleteInv('${safe(i.code)}')">🗑</button>`:''}</td></tr>`).join('')}
+function addExp(){if(data.role==='worker')return toast('تسجيل النفقات للمشرف أو المالك');const type=document.getElementById('expType').value.trim(),amt=Number(document.getElementById('expAmt').value);if(!type||amt<=0)return toast('أدخل النوع والمبلغ');data.exp.push({id:Date.now(),date:new Date().toISOString(),type,amt});data.pendingSync++;log('تسجيل نفقة',type);document.getElementById('expType').value='';document.getElementById('expAmt').value='';save(true)}
+function deleteExp(id){if(data.role!=='owner')return toast('للمالك فقط');if(!confirm('حذف النفقة؟'))return;data.exp=data.exp.filter(x=>x.id!==id);log('حذف نفقة',String(id));save(true)}
+function renderDebts(){const q=(document.getElementById('debtSearch').value||'').toLowerCase(),f=document.getElementById('debtFilter').value;let sum=0;const rows=data.debts.filter(d=>d.cust.toLowerCase().includes(q)).filter(d=>f==='all'||(f==='paid'?d.paid>=d.total:d.paid<d.total));document.getElementById('debtRows').innerHTML=rows.map(d=>{const rem=Math.max(0,d.total-d.paid);sum+=rem;return `<tr><td>${new Date(d.date).toLocaleDateString('ar')}</td><td>${safe(d.cust)}</td><td>${safe(d.saleId)}</td><td>${money(d.total)}</td><td>${money(rem)}</td><td>${money(rem*d.rateAtSale)}</td><td>${rem>0?`<button class="btn btn-sm btn-soft" onclick="payDebt('${d.id}')">دفعة</button>`:'مسدد'}</td><td><button class="btn btn-sm btn-blue" onclick="customerStatement('${safe(d.cust)}')">كشف</button></td></tr>`}).join('');document.getElementById('debtSummary').textContent='المتبقي في النتائج: '+money(sum)+' USD'}
+function payDebt(id){const d=data.debts.find(x=>x.id===id);if(!d)return;const rem=+(d.total-d.paid).toFixed(2),amt=Number(prompt('قيمة الدفعة بالدولار. المتبقي: '+money(rem),String(rem)));if(!Number.isFinite(amt)||amt<=0||amt>rem)return toast('قيمة الدفعة غير صحيحة');d.paid=+(d.paid+amt).toFixed(2);d.payments=d.payments||[];d.payments.push({date:new Date().toISOString(),amount:amt});data.pendingSync++;log('تسديد دين',d.cust+' '+amt);save(true);toast('تم تسجيل الدفعة')}
+function customerStatement(name){const ds=data.debts.filter(d=>d.cust===name);const remTotal=ds.reduce((s,d)=>s+d.total-d.paid,0);const lines=ds.map(d=>`${new Date(d.date).toLocaleDateString('ar')} | ${d.saleId} | ${money(d.total)} | مدفوع ${money(d.paid)} | متبقي ${money(d.total-d.paid)}`).join('\n');const txt=`كشف حساب: ${name}\n${lines}\nالإجمالي المتبقي: ${money(remTotal)} USD`;const w=window.open('','_blank');if(w){w.document.write(`<pre dir="rtl" style="font:16px Tahoma;white-space:pre-wrap">${safe(txt)}</pre><button onclick="print()">طباعة</button> <button onclick="window.open('https://wa.me/?text=${encodeURIComponent(txt)}','_blank')">واتساب</button>`)}}
+function updateRates(){if(data.role!=='owner')return toast('للمالك فقط');const buy=Number(document.getElementById('rateBuyInp').value),sell=Number(document.getElementById('rateSellInp').value),eurSell=Number(document.getElementById('rateEurInp').value),sarSell=Number(document.getElementById('rateSarInp').value),aedSell=Number(document.getElementById('rateAedInp').value),trySell=Number(document.getElementById('rateTryInp').value);if(buy<=0||sell<=0||eurSell<=0)return toast('الأسعار الأساسية يجب أن تكون أكبر من صفر');data.rate={buy,sell,eurSell,sarSell:sarSell||4000,aedSell:aedSell||4080,trySell:trySell||430};data.pendingSync++;log('تعديل أسعار الصرف');save(true);toast('تم تحديث الأسعار')}
+function calcConv(){const amt=Number(document.getElementById('convAmt').value)||0,from=document.getElementById('convFrom').value,to=document.getElementById('convTo').value,sypPerUsd=document.getElementById('convSide').value==='buy'?data.rate.buy:data.rate.sell;const map={USD:sypPerUsd,EUR:data.rate.eurSell,SAR:data.rate.sarSell,AED:data.rate.aedSell,TRY:data.rate.trySell,SYP:1};const inSyp=amt*(map[from]||1);const out=inSyp/(map[to]||1);document.getElementById('convOut').textContent=`النتيجة: ${money(out)} ${to}`}
+function renderDashboard(){const d=today(),sales=data.sales.filter(s=>s.date.slice(0,10)===d),expenses=data.exp.filter(e=>e.date.slice(0,10)===d),sum=a=>a.reduce((x,y)=>x+y,0),revenue=sum(sales.map(s=>s.total)),cost=sum(sales.map(s=>s.cost)),exp=sum(expenses.map(e=>e.amt)),debts=sum(data.debts.map(x=>x.total-x.paid));[['kSales',revenue],['kCost',cost],['kProfit',revenue-cost],['kExpense',exp],['kDebt',debts],['kItems',data.inv.length],['kCount',sales.length],['kNet',revenue-cost-exp]].forEach(([id,v])=>document.getElementById(id).textContent=money(v));document.getElementById('dashNote').textContent=`صافي اليوم التقديري: ${money(revenue-cost-exp)} USD. لا يشمل الضرائب أو التكاليف غير المسجلة.`}
+function renderReports(){const from=document.getElementById('reportFrom').value||'0000-01-01',to=document.getElementById('reportTo').value||'9999-12-31',sales=data.sales.filter(s=>s.date.slice(0,10)>=from&&s.date.slice(0,10)<=to),ex=data.exp.filter(e=>e.date.slice(0,10)>=from&&e.date.slice(0,10)<=to),revenue=sales.reduce((a,s)=>a+s.total,0),cost=sales.reduce((a,s)=>a+s.cost,0),expenses=ex.reduce((a,e)=>a+e.amt,0);document.getElementById('reportSummary').textContent=`المبيعات: ${money(revenue)} USD | تكلفة البضاعة: ${money(cost)} | النفقات: ${money(expenses)} | صافي تقديري: ${money(revenue-cost-expenses)} USD`;const days={};sales.forEach(s=>{const k=s.date.slice(0,10);days[k]??={count:0,sales:0,cost:0};days[k].count++;days[k].sales+=s.total;days[k].cost+=s.cost});ex.forEach(e=>{const k=e.date.slice(0,10);days[k]??={count:0,sales:0,cost:0,exp:0};days[k].exp=(days[k].exp||0)+e.amt});document.getElementById('reportRows').innerHTML=Object.entries(days).sort().map(([d,x])=>`<tr><td>${d}</td><td>${x.count}</td><td>${money(x.sales)}</td><td>${money(x.cost)}</td><td>${money(x.exp||0)}</td><td>${money(x.sales-x.cost-(x.exp||0))}</td></tr>`).join('');const sq=(document.getElementById('salesSearch')?.value||'').toLowerCase(),owner=data.role==='owner';document.getElementById('salesHistoryRows').innerHTML=data.sales.filter(s=>(s.id+' '+s.cust).toLowerCase().includes(sq)).slice().reverse().map(s=>`<tr><td>${new Date(s.date).toLocaleDateString('ar')}</td><td>${safe(s.id)}</td><td>${safe(s.cust)}</td><td>${s.type==='cash'?'نقدي':'دين'}</td><td>${money(s.total)}</td><td><button class="btn btn-sm btn-soft" onclick="printReceipt(data.sales.find(x=>x.id==='${s.id}'))">🖨</button>${owner?` <button class="btn btn-sm btn-red" onclick="deleteSale('${s.id}')">🗑</button>`:''}</td></tr>`).join('')}
+function download(name,content,type){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+function backupJSON(){download('tajer-pro-backup-'+today()+'.json',JSON.stringify({app:'Tajer Pro',exportedAt:new Date().toISOString(),data},null,2),'application/json');toast('تم تجهيز النسخة الاحتياطية')}
+function restoreJSON(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const obj=JSON.parse(r.result),incoming=obj.data;if(!incoming||!Array.isArray(incoming.inv)||!Array.isArray(incoming.sales)||!Array.isArray(incoming.debts))throw Error();if(!confirm('سيتم استبدال البيانات الحالية. هل لديك نسخة احتياطية؟'))return;data={...defaults(),...incoming,rate:{...defaults().rate,...(incoming.rate||{})}};save(true);toast('تمت الاستعادة')}catch{toast('ملف النسخة غير صالح')}finally{e.target.value=''}};r.readAsText(f)}
+function csv(rows,name){const txt='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');download(name,txt,'text/csv;charset=utf-8')}
+function exportDebtsCSV(){csv([['التاريخ','الزبون','الفاتورة','الإجمالي USD','المدفوع','المتبقي'],...data.debts.map(d=>[d.date,d.cust,d.saleId,d.total,d.paid,d.total-d.paid])],'tajer-debts.csv')}
+function inventoryCSV(){csv([['الباركود','الصنف','الكمية','السعر','التكلفة','المورد','الصلاحية'],...data.inv.map(i=>[i.code,i.name,i.qty,i.price,i.cost,i.supplier,i.expiry])],'tajer-inventory.csv')}
+function exportSalesCSV(){csv([['التاريخ','الفاتورة','الزبون','النوع','المبيعات','التكلفة','الربح'],...data.sales.map(s=>[s.date,s.id,s.cust,s.type,s.total,s.cost,s.profit])],'tajer-sales-report.csv')}
+function exportExcel(){const mk=(name,rows)=>`<Worksheet ss:Name="${name}"><Table>`+rows.map(r=>'<Row>'+r.map(v=>`<Cell><Data ss:Type="${typeof v==='number'?'Number':'String'}">${safe(v)}</Data></Cell>`).join('')+'</Row>').join('')+'</Table></Worksheet>';const xml='<?xml version="1.0"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">'+mk('Sales',[['الفاتورة','الزبون','النوع','الإجمالي USD'],...data.sales.map(s=>[s.id,s.cust,s.type,s.total])])+mk('Debts',[['الزبون','الفاتورة','الإجمالي','المدفوع','المتبقي'],...data.debts.map(d=>[d.cust,d.saleId,d.total,d.paid,d.total-d.paid])])+mk('Inventory',[['الباركود','الصنف','الكمية','السعر'],...data.inv.map(i=>[i.code,i.name,i.qty,i.price])])+'</Workbook>';download('tajer-pro-all.xls',xml,'application/vnd.ms-excel')}
+async function saveCloudConfig(){if(data.role!=='owner')return toast('للمالك فقط');const url=document.getElementById('cloudUrl').value.trim(),token=document.getElementById('cloudToken').value.trim();if(url&&!/^https:\/\//i.test(url))return toast('استخدم HTTPS لخادم السحابة');data.cloud={url,token};save(true);toast(url?'تم حفظ إعدادات الخادم':'تم تعطيل إعداد السحابة')}
+async function syncNow(){if(!data.cloud?.url){toast('السحابة غير مهيأة؛ بياناتك محفوظة محلياً');return}try{const res=await fetch(data.cloud.url,{method:'POST',headers:{'Content-Type':'application/json',...(data.cloud.token?{Authorization:'Bearer '+data.cloud.token}:{})},body:JSON.stringify({app:'tajer-pro',deviceId:getDeviceId(),updatedAt:new Date().toISOString(),data})});if(!res.ok)throw Error('HTTP '+res.status);data.pendingSync=0;log('مزامنة سحابية ناجحة');localStorage.setItem(KEY,JSON.stringify(data));document.getElementById('cloudStatus').textContent='تمت المزامنة: '+new Date().toLocaleString('ar');render();toast('اكتملت المزامنة')}catch(e){document.getElementById('cloudStatus').textContent='فشلت المزامنة: '+e.message;toast('تعذرت المزامنة؛ البيانات المحلية محفوظة')}}
+function getDeviceId(){let id=localStorage.getItem(KEY+'_device');if(!id){id='TP-'+crypto.randomUUID();localStorage.setItem(KEY+'_device',id)}return id}
+async function issueStaff(){if(data.role!=='owner')return toast('للمالك فقط');const name=document.getElementById('stName').value.trim()||'موظف',role=document.getElementById('stRole').value,code='TP-'+role.slice(0,3).toUpperCase()+'-'+Math.random().toString(36).slice(2,8).toUpperCase();data.staff.push({id:crypto.randomUUID(),name,role,code,active:true});log('إضافة موظف',name);save(true);document.getElementById('stName').value='';toast('تم إنشاء رمز الموظف: '+code)}
+function staffAction(id,action){if(data.role!=='owner')return;const s=data.staff.find(x=>x.id===id);if(!s)return;if(action==='disable')s.active=!s.active;else if(action==='toggleRole')s.role=s.role==='worker'?'supervisor':'worker';else if(action==='delete'){if(!confirm('حذف الموظف نهائياً؟'))return;data.staff=data.staff.filter(x=>x.id!==id)}else if(action==='copy'){navigator.clipboard?.writeText(s.code);toast('تم نسخ الرمز');return}log('تعديل موظف',s.name+' - '+action);save(true)}
+function activateByBarcode(){const code=(prompt('أدخل رمز الموظف:')||'').trim(),s=data.staff.find(x=>x.code===code&&x.active);if(!s)return toast('الرمز غير صالح أو موقوف');data.role=s.role;data.activeStaffName=s.name;log('دخول موظف',s.name);save(true);toast('تم الدخول: '+s.name)}
+function clearAudit(){if(data.role!=='owner')return;if(!confirm('مسح سجل التدقيق بالكامل؟'))return;data.audit=[];save(true)}
+async function changePin(){if(data.role!=='owner')return;const p=document.getElementById('newPin').value;if(p.length<6)return toast('استخدم 6 أحرف أو أرقام على الأقل');data.ownerPinHash=await hashPin(p);document.getElementById('newPin').value='';log('تغيير رمز المالك');save(true);toast('تم تغيير الرمز')}
+function shareWhatsApp(){const outstanding=data.debts.filter(d=>d.total>d.paid),txt='ملخص تاجر برو\nديون مستحقة: '+money(outstanding.reduce((a,d)=>a+d.total-d.paid,0))+' USD\nعدد الفواتير: '+data.sales.length;window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank')}
+function render(){const owner=data.role==='owner',sup=owner||data.role==='supervisor';document.querySelectorAll('.owner-only').forEach(x=>x.classList.toggle('visible',owner));document.querySelectorAll('.sup-only').forEach(x=>x.classList.toggle('visible',sup));document.getElementById('hdrRoleSub').textContent='الوضع: '+({owner:'مالك',supervisor:'مشرف',worker:'عامل'}[data.role]||'عامل');document.getElementById('roleChip').textContent=({owner:'👑 مالك',supervisor:'🛡️ مشرف',worker:'👷 عامل'}[data.role]);document.getElementById('activeStaffChip').textContent='مستخدم: '+(data.activeStaffName||'غير محدد');document.getElementById('roleSelect').value=data.role;document.getElementById('autoLabel').textContent=data.autoSync?'تلقائي: يعمل':'تلقائي: متوقف';document.getElementById('queueLabel').textContent='مزامنة ('+data.pendingSync+')';document.getElementById('soundToggle').checked=data.sound;document.getElementById('usdPill').textContent=`💵 USD: ${money(data.rate.buy)} / ${money(data.rate.sell)} ل.س`;document.getElementById('eurPill').textContent=`💶 EUR: ${money(data.rate.eurSell)} ل.س`;document.getElementById('sarPill').textContent=`🇸🇦 SAR: ${money(data.rate.sarSell)} ل.س`;document.getElementById('tryPill').textContent=`🇹🇷 TRY: ${money(data.rate.trySell)} ل.س`;['rateBuyInp','rateSellInp','rateEurInp','rateSarInp','rateAedInp','rateTryInp'].forEach((id,i)=>{const el=document.getElementById(id);if(el&&document.activeElement!==el)el.value=[data.rate.buy,data.rate.sell,data.rate.eurSell,data.rate.sarSell,data.rate.aedSell,data.rate.trySell][i]});document.getElementById('lowStockBanner').classList.toggle('hidden',!data.inv.some(i=>i.qty<=5));document.getElementById('lowStockBanner').textContent='⚠️ مخزون منخفض: '+data.inv.filter(i=>i.qty<=5).map(i=>i.name+' ('+i.qty+')').join('، ');renderCart();renderInventory();renderDebts();document.getElementById('expRows').innerHTML=data.exp.map(e=>`<tr><td>${new Date(e.date).toLocaleDateString('ar')}</td><td>${safe(e.type)}</td><td>${money(e.amt)}</td><td>${owner?`<button class="btn btn-sm btn-soft" onclick="deleteExp(${e.id})">حذف</button>`:'—'}</td></tr>`).join('');document.getElementById('staffRows').innerHTML=data.staff.map(s=>`<tr><td>${safe(s.name)}</td><td>${safe(s.role==='supervisor'?'مشرف':'عامل')}</td><td>${safe(s.code)}</td><td><button class="btn btn-sm btn-soft" onclick="staffAction('${s.id}','copy')">نسخ</button> <button class="btn btn-sm btn-soft" onclick="staffAction('${s.id}','disable')">${s.active?'إيقاف':'تفعيل'}</button> <button class="btn btn-sm btn-soft" onclick="staffAction('${s.id}','toggleRole')">تبديل دور</button> <button class="btn btn-sm btn-red" onclick="staffAction('${s.id}','delete')">حذف</button></td></tr>`).join('');document.getElementById('auditRows').innerHTML=data.audit.slice(0,50).map(a=>`<tr><td>${new Date(a.at).toLocaleTimeString('ar')}</td><td>${safe(a.role)}</td><td>${safe(a.action)}</td><td>${safe(a.details)}</td></tr>`).join('');document.getElementById('salesStats').textContent=`الفواتير: ${data.sales.length} | الديون: ${data.debts.length} | الحركات المعلقة: ${data.pendingSync}`;document.getElementById('cloudUrl').value=data.cloud?.url||'';document.getElementById('cloudToken').value=data.cloud?.token||'';renderDashboard();calcConv()}
+function updateNet(){const on=navigator.onLine;document.getElementById('netDot').classList.toggle('off',!on);document.getElementById('netLabel').textContent=on?'متصل — الحفظ محلي':'أوفلاين — محفوظ محلياً'}
+window.addEventListener('online',updateNet);window.addEventListener('offline',updateNet);setInterval(()=>document.getElementById('clockChip').textContent=new Date().toLocaleTimeString('ar',{hour:'2-digit',minute:'2-digit'}),1000);
+render();updateNet();
+</script></body></html>
