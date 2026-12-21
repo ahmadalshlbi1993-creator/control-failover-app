@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0a4a6e">
 <link id="favIcon" rel="icon" type="image/svg+xml">
 <link id="appleIcon" rel="apple-touch-icon">
-<title>تاجر برو — Tajer Pro (v2.1)</title>
+<title>تاجر برو — Tajer Pro (v2.2)</title>
 <style>
 :root{
   --blue-dark:#04324d;--blue-mid:#0a5d83;
@@ -16,34 +16,32 @@
 }
 *{box-sizing:border-box;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
 body{margin:0;background:var(--bg-grad);color:var(--text);min-height:100vh;padding-bottom:88px}
-.header{background:linear-gradient(145deg,var(--blue-dark),var(--blue-mid) 58%,#857328);color:#fff;padding:10px 14px;border-bottom:3px solid var(--gold-border)}
-.header-top,.brand,.status-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.header{background:linear-gradient(145deg,var(--blue-dark),var(--blue-mid) 58%,#857328);color:#fff;padding:10px 14px;border-bottom:3px solid var(--gold-border);position:relative;overflow:hidden}
+.header-top,.brand{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .brand{justify-content:flex-start}
-.brand-logo{width:48px;height:48px;border-radius:14px;background:#063957;border:2px solid #eab308;display:grid;place-items:center;overflow:hidden;padding:0;flex-shrink:0}
+.brand-logo{width:46px;height:46px;border-radius:14px;background:#063957;border:2px solid #eab308;display:grid;place-items:center;overflow:hidden;padding:0;flex-shrink:0}
 .brand-logo svg{width:100%;height:100%;display:block}
-.brand h1{font-size:19px;margin:0}.brand small{font-size:12px;color:#fde68a;font-weight:700}
-.menu-trigger,.act-btn{background:none;border:0;color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative}
-.menu-circle,.act-icon{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;border:1px solid #ffffff70;background:#ffffff20;font-size:17px}
+.brand h1{font-size:18px;margin:0}.brand small{font-size:11.5px;color:#fde68a;font-weight:700}
+.menu-trigger,.act-btn{background:none;border:0;color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative;padding:0}
+.menu-circle,.act-icon{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;border:1px solid #ffffff70;background:#ffffff20;font-size:16px}
 .menu-circle{width:42px;height:42px}
-.menu-trigger span,.act-btn span{font-size:11px;font-weight:800;white-space:nowrap}
-.actions-bar{display:grid;grid-template-columns:repeat(5,1fr) auto auto;gap:6px;align-items:center;margin:8px 0}
-.pill-cta{height:40px;padding:0 12px;border-radius:99px;border:1px solid #ffffff70;font-weight:900;cursor:pointer;white-space:nowrap}
-.cta-worker{background:#266b78;color:#fff}.cta-owner{background:var(--gold-grad);color:#fff}
-.status-row{justify-content:flex-start;flex-wrap:wrap}
-.chip{height:28px;padding:0 10px;border-radius:99px;background:#eaf6fb;color:#0b3952;font-size:12px;font-weight:800;display:inline-flex;align-items:center;gap:6px}
-.chip.dark{background:#07293dcc;color:#fff;border:1px solid #ffffff40}
-.chip.free{background:#dcfce7;color:#166534;border:1px solid #4ade80}
-.dot{width:8px;height:8px;border-radius:50%;background:#22c55e}
+.menu-trigger span,.act-btn span{font-size:10px;font-weight:800;white-space:nowrap}
+.actions-bar{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;margin:10px 0 6px;overflow-x:auto;padding-bottom:2px}
+.mini-stat .act-icon{font-size:11px;font-weight:900;background:#07293dcc;border-color:#ffffff50;width:38px;height:38px;line-height:1;text-align:center}
+.mini-stat .dot-inline{width:7px;height:7px;border-radius:50%;background:#22c55e;display:inline-block;margin-left:2px}
+.status-center-row{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:4px}
+.chip.free{background:#dcfce7;color:#166534;border:1px solid #4ade80;height:26px;padding:0 10px;border-radius:99px;font-size:11.5px;font-weight:800;display:inline-flex;align-items:center}
+.clock-watermark{font-size:15px;font-weight:900;color:rgba(255,255,255,0.45);letter-spacing:1px;pointer-events:none;user-select:none;background:none;border:0;padding:0 4px}
 
-.rates-bar{background:#09415f;color:#fff;padding:8px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.rates-pills{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.rate-pill{border:1.5px solid var(--gold-border);background:#052234d9;border-radius:99px;padding:4px 11px;font-size:12px;font-weight:800}
-.rates-select{width:auto;min-height:34px;padding:2px 10px;border-radius:99px;background:#052234;color:#fde68a;border:1px solid var(--gold-border);font-size:12.5px;font-weight:800}
-.cur-tab-btn{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:0 12px}
+.rates-bar{background:#09415f;color:#fff;padding:8px 12px;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:nowrap;overflow-x:auto}
+.rate-pair{display:inline-flex;align-items:center;gap:5px;flex-shrink:0}
+.rate-pill{border:1.5px solid var(--gold-border);background:#052234d9;border-radius:99px;padding:5px 10px;font-size:12px;font-weight:800;white-space:nowrap}
+.rates-select{width:auto;min-height:34px;padding:2px 8px;border-radius:99px;background:#052234;color:#fde68a;border:1.5px solid var(--gold-border);font-size:12px;font-weight:800}
 
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:10px 12px;background:#fff;border-bottom:2px solid var(--border)}
-.tab{width:100%;height:48px;padding:0 10px;border-radius:14px;border:2px solid #88bfd6;background:#f2fafe;color:#0d3a52;font-size:13.5px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;padding:10px 12px;background:#fff;border-bottom:2px solid var(--border)}
+.tab{width:100%;height:46px;padding:0 10px;border-radius:14px;border:2px solid #88bfd6;background:#f2fafe;color:#0d3a52;font-size:13.5px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
 .tab.active{background:linear-gradient(135deg,#6d8836,#4b6c34);color:#fff;border-color:#eab308}
+.tab-wide{grid-column:1 / -1}
 
 .wrap{width:100%;max-width:1080px;margin:8px auto;padding:0 12px}
 .panel{display:none}.panel.active{display:block}
@@ -65,6 +63,16 @@ table{width:100%;border-collapse:collapse;min-width:600px;font-size:13px}
 th,td{padding:8px;border-bottom:1px solid #d9edf5;text-align:center;font-weight:750;white-space:nowrap}
 th{background:#eaf6fb;color:#0a3d58}
 
+/* كاميرا الباركود بملء الشاشة مع خطوط وإطار مسح */
+.cam-overlay{position:fixed;inset:0;background:#021622;z-index:500;display:none;flex-direction:column;align-items:center;justify-content:center;padding:14px}
+.cam-overlay.show{display:flex}
+.cam-stage{position:relative;width:100%;max-width:520px;height:68vh;border-radius:20px;overflow:hidden;border:3px solid #eab308;background:#000}
+.cam-stage video{width:100%;height:100%;object-fit:cover;display:block}
+.cam-guide{position:absolute;inset:12%;border:2px dashed rgba(245,185,33,0.9);border-radius:16px;pointer-events:none;box-shadow:0 0 0 999px rgba(0,0,0,0.4)}
+.cam-line{position:absolute;left:14%;right:14%;top:50%;height:3px;background:#22c55e;box-shadow:0 0 12px #22c55e;border-radius:99px;animation:scanMove 2s linear infinite}
+.cam-icon-badge{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:rgba(6,57,87,0.85);color:#fde68a;border:1px solid #eab308;padding:6px 14px;border-radius:99px;font-size:13px;font-weight:900;white-space:nowrap}
+@keyframes scanMove{0%{top:18%}50%{top:82%}100%{top:18%}}
+
 .drawer-back{position:fixed;inset:0;background:#041c44b8;display:none;justify-content:center;align-items:flex-start;padding:12px;z-index:300;overflow:auto}
 .drawer-back.show{display:flex}
 .drawer{width:100%;max-width:740px;background:#fff;border:3px solid #eab308;border-radius:22px;padding:14px;max-height:94vh;overflow:auto}
@@ -78,7 +86,6 @@ th{background:#eaf6fb;color:#0a3d58}
 .kpi b{display:block;font-size:18px;margin-top:5px}.kpi small{display:block;font-size:12px;color:#0a5d83;font-weight:800;margin-top:2px}
 .muted{color:#527184;font-size:12px}
 #toast{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);background:#063859;color:#fff;border:2px solid #eab308;padding:9px 16px;border-radius:99px;font-size:13px;font-weight:900;display:none;z-index:999}
-video{width:100%;max-height:200px;border-radius:12px;background:#000;margin-bottom:8px}
 .owner-only,.admin-only{display:none}
 body.is-owner .owner-only,body.is-admin .owner-only,body.is-admin .admin-only{display:block}
 .shortcuts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px}
@@ -94,8 +101,6 @@ body.is-owner .owner-only,body.is-admin .owner-only,body.is-admin .admin-only{di
 .cart-float{position:fixed;bottom:10px;left:12px;right:12px;max-width:1040px;margin:0 auto;background:#063957;color:#fff;border:2px solid #eab308;border-radius:16px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:200;box-shadow:0 8px 24px rgba(0,0,0,.22)}
 .sound-pill{display:inline-flex;align-items:center;gap:6px;background:#f0f9fd;border:1.5px solid #88bfd6;border-radius:10px;padding:0 10px;height:36px;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap}
 @media(max-width:720px){
-  .tabs{grid-template-columns:repeat(2,1fr)}
-  .actions-bar{grid-template-columns:repeat(5,1fr)}.actions-bar .pill-cta{grid-column:span 2}
   .row-2,.row-3{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}
 }
 </style>
@@ -105,7 +110,7 @@ body.is-owner .owner-only,body.is-admin .owner-only,body.is-admin .admin-only{di
  <div class="header-top">
   <button class="menu-trigger" onclick="toggleDrawer(true)"><div class="menu-circle">☰</div><span>القائمة</span></button>
   <div class="brand">
-   <div><h1>تاجر برو <small style="background:#ffffff22;padding:1px 6px;border-radius:6px;">v2.1</small></h1><small id="hdrRoleSub">الوضع: عامل</small></div>
+   <div><h1>تاجر برو <small style="background:#ffffff22;padding:1px 6px;border-radius:6px;">v2.2</small></h1><small id="hdrRoleSub">لوحة التاجر</small></div>
    <div class="brand-logo" aria-label="أيقونة تاجر برو">
     <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
      <rect width="100" height="100" rx="24" fill="#063957"/>
@@ -119,30 +124,30 @@ body.is-owner .owner-only,body.is-admin .owner-only,body.is-admin .admin-only{di
    </div>
   </div>
  </div>
+
  <div class="actions-bar">
   <button class="act-btn" onclick="toggleAutoSync()"><div class="act-icon">🔄</div><span id="autoLabel">تلقائي</span></button>
-  <button class="act-btn" onclick="syncNow()"><div class="act-icon">⚡</div><span id="queueLabel">حفظ</span></button>
+  <button class="act-btn" onclick="syncNow()"><div class="act-icon">⚡</div><span>حفظ</span></button>
   <button class="act-btn" onclick="shareSummary()"><div class="act-icon">📤</div><span>مشاركة</span></button>
   <button class="act-btn" id="chatShortcutBtn" onclick="openChat()"><div class="act-icon">💬</div><span>الدردشة</span></button>
   <button class="act-btn" onclick="lockWorker()"><div class="act-icon">🔒</div><span>قفل</span></button>
-  <button class="pill-cta cta-worker" onclick="activateByBarcode()">📷 موظف</button>
-  <button class="pill-cta cta-owner" onclick="openOwner()">🔑 المالك</button>
+  <div class="act-btn mini-stat"><div class="act-icon"><i class="dot-inline"></i></div><span id="netLabel">محلي</span></div>
+  <div class="act-btn mini-stat"><div class="act-icon" id="syncTimeIcon">—</div><span>آخر حفظ</span></div>
+  <div class="act-btn mini-stat"><div class="act-icon" id="staffInitial">؟</div><span id="activeStaffLabel">غير محدد</span></div>
  </div>
- <div class="status-row">
-  <span class="chip" id="roleChip">👷 عامل</span>
+
+ <div class="status-center-row">
   <span class="chip free" id="planChip">✨ النسخة مجانية حالياً</span>
-  <span class="chip dark" id="activeStaffChip">مستخدم: غير محدد</span>
-  <span class="chip dark"><i class="dot"></i><span id="netLabel">محلي</span></span>
-  <span class="chip dark" id="clockChip">--:--</span>
-  <span class="chip dark" id="syncTime">آخر حفظ: —</span>
+  <span class="clock-watermark" id="clockChip">--:--</span>
  </div>
 </header>
 
 <div class="rates-bar">
- <div class="rates-pills">
-  <button class="btn btn-gold btn-sm cur-tab-btn" onclick="openTab('currencies')">💱 العملات</button>
+ <div class="rate-pair">
   <select id="cur1Sel" class="rates-select" onchange="onCurrencyChange()"></select>
   <span class="rate-pill" id="cur1Pill"></span>
+ </div>
+ <div class="rate-pair">
   <select id="cur2Sel" class="rates-select" onchange="onCurrencyChange()"></select>
   <span class="rate-pill" id="cur2Pill"></span>
  </div>
@@ -157,7 +162,7 @@ body.is-owner .owner-only,body.is-admin .owner-only,body.is-admin .admin-only{di
  <button class="tab" data-tab="expenses" onclick="openTab('expenses')">💸 4. النفقات</button>
  <button class="tab" data-tab="currencies" onclick="openTab('currencies')">💱 5. العملات</button>
  <button class="tab" data-tab="reports" onclick="openTab('reports')">📈 التقارير</button>
- <button class="tab" data-tab="restore" onclick="openTab('restore')">♻️ 6. النسخ والاستعادة</button>
+ <button class="tab tab-wide" data-tab="restore" onclick="openTab('restore')">♻️ 6. النسخ والاستعادة</button>
 </nav>
 
 <main class="wrap">
@@ -171,10 +176,9 @@ body.is-owner .owner-only,body.is-admin .owner-only,body.is-admin .admin-only{di
      <label class="sound-pill"><input id="soundToggle" type="checkbox" checked style="width:auto;min-height:auto" onchange="data.sound=this.checked;save()"> 🔊 صوت</label>
      <button class="btn btn-sm btn-gold" onclick="openTab('shortcuts')">⚡ اختصارات</button>
      <button class="btn btn-sm btn-blue" onclick="toggleManualBox()">✏️ صنف يدوي</button>
-     <button class="btn btn-sm btn-soft" onclick="toggleCamera('scanInput')">📷 الكاميرا</button>
+     <button class="btn btn-sm btn-soft" onclick="openCamera('scanInput')">📷 الكاميرا</button>
     </div>
    </div>
-   <video id="camVideo" class="hidden" playsinline></video>
    <div class="row-2">
     <input id="scanInput" placeholder="امسح الباركود أو اكتب اسم الصنف" onkeydown="if(event.key==='Enter')addCart()">
     <button class="btn btn-gold" onclick="addCart()">+ إضافة للفاتورة</button>
@@ -294,6 +298,20 @@ body.is-owner .owner-only,body.is-admin .owner-only,body.is-admin .admin-only{di
  </section>
 </main>
 
+<!-- نافذة كاميرا الباركود الكبيرة بخطوط المسح -->
+<div class="cam-overlay" id="camOverlay">
+ <div class="cam-stage">
+  <video id="camVideo" playsinline></video>
+  <div class="cam-guide"></div>
+  <div class="cam-line"></div>
+  <div class="cam-icon-badge">📷 وجّه الباركود داخل الإطار</div>
+ </div>
+ <div style="display:flex;gap:10px;margin-top:14px;width:100%;max-width:520px">
+  <label class="sound-pill" style="flex:0 0 auto"><input type="checkbox" id="camSoundMirror" onchange="data.sound=this.checked;document.getElementById('soundToggle').checked=this.checked;save()"> 🔊 صوت</label>
+  <button class="btn btn-red" style="flex:1" onclick="closeCamera()">✕ إغلاق الكاميرا</button>
+ </div>
+</div>
+
 <!-- شريط سلة سريع عند الإضافة من الاختصارات -->
 <div class="cart-float hidden" id="cartFloat">
  <div id="cartFloatText" style="font-size:13px;font-weight:800">السلة: 0</div>
@@ -303,20 +321,21 @@ body.is-owner .owner-only,body.is-admin .owner-only,body.is-admin .admin-only{di
 <!-- القائمة الجانبية (الثلاث خطوط) -->
 <div class="drawer-back" id="drawerBack" onclick="if(event.target===this)toggleDrawer(false)">
  <div class="drawer">
-  <div class="drawer-head"><b>☰ القائمة، التعليمات والتحكم</b><button class="close-btn" onclick="toggleDrawer(false)">✕</button></div>
+  <div class="drawer-head"><b>☰ القائمة، الضبط والتعليمات</b><button class="close-btn" onclick="toggleDrawer(false)">✕</button></div>
 
   <div class="sec">
-   <h4>👤 الصلاحيات وضبط الدردشة</h4>
-   <div class="row-2">
-    <button class="btn btn-blue" onclick="openOwner();toggleDrawer(false)">🔑 دخول المالك / الإعدادات</button>
-    <button class="btn btn-soft" onclick="lockWorker();toggleDrawer(false)">👷 وضع العامل</button>
+   <h4>👤 الصلاحيات والوضع (مقتصر بالضبط)</h4>
+   <div class="row-3">
+    <button class="btn btn-gold" onclick="openOwner()">🔑 المالك</button>
+    <button class="btn btn-blue" onclick="activateByBarcode()">📷 موظف</button>
+    <button class="btn btn-soft" onclick="lockWorker()">👷 عامل</button>
    </div>
    <label class="btn btn-soft" style="cursor:pointer;width:100%">
-    <input type="checkbox" id="chatEnabledToggle" style="width:auto;min-height:auto" onchange="data.settings.chatEnabled=this.checked;save();applyChatVisibility()"> تفعيل الدردشة الداخلية للمالكين والعمال
+    <input type="checkbox" id="chatEnabledToggle" style="width:auto;min-height:auto" onchange="data.settings.chatEnabled=this.checked;save();applyChatVisibility()"> تفعيل الدردشة الداخلية
    </label>
   </div>
 
-  <!-- لوحة إعدادات المنصة (تظهر سراً عند الدخول ببريدك الإلكتروني من زر المالك) -->
+  <!-- لوحة إعدادات المنصة السرية (تظهر عند إدخال البريد في دخول المالك) -->
   <div class="sec admin-only" id="platformAdminBox" style="border-color:#d4a017;background:#fffdf4">
    <h4>⚙️ إعدادات المنصة</h4>
    <div class="row-2">
@@ -353,14 +372,14 @@ body.is-owner .owner-only,body.is-admin .owner-only,body.is-admin .admin-only{di
   <div class="sec">
    <h4>📖 دليل التعليمات وميزات البرنامج</h4>
    <ul style="margin:0;padding-right:18px;font-size:13px;line-height:1.9">
-    <li><b>1. البيع السريع والباركود:</b> مسح الباركود بالكاميرا مع مفتاح الصوت المجاور، وإضافة صنف يدوي، وبيع كاش أو آجل.</li>
-    <li><b>2. اختصارات الأصناف:</b> إضافة سريعة للفاتورة بدون مغادرة التبويب مع شريط سلة سفلي.</li>
-    <li><b>3. الديون والحسابات:</b> تتبع الفواتير الآجلة وتصفيتها وسدادها.</li>
-    <li><b>4. المخزون والنفقات:</b> إدارة الأصناف والمصاريف اليومية مع تنبيهات انخفاض المخزون.</li>
-    <li><b>5. العملات:</b> عرض الأسعار بالاسم عند الفتح وبالرمز عند الاختيار مع تعديل أسعار الصرف.</li>
-    <li><b>6. الدردشة الداخلية:</b> تواصل فوري بين المالك والعمال عبر زر الدردشة الدائري.</li>
-    <li><b>7. النسخ الاحتياطي:</b> تصدير واستيراد JSON وتصدير CSV.</li>
-    <li><b>8. النشر والدفع:</b> النسخة مجانية حالياً مع جاهزية إضافة شام كاش والبطاقة البنكية مستقبلاً.</li>
+    <li><b>1. البيع والباركود:</b> شاشة كاميرا كبيرة مع خطوط مسح، ومفتاح صوت بجانب الباركود.</li>
+    <li><b>2. اختصارات الأصناف:</b> إضافة سريعة للفاتورة بدون مغادرة الصفحة مع شريط سلة سفلي.</li>
+    <li><b>3. الديون والحسابات:</b> تسجيل الفواتير الآجلة وسدادها بسهولة.</li>
+    <li><b>4. المخزون والنفقات:</b> إدارة الأصناف والمصاريف مع تنبيهات انخفاض الكمية.</li>
+    <li><b>5. العملات:</b> عملتان متجاورتان بسعر كل عملة، تظهر بالاسم عند الفتح وبالرمز عند الاختيار.</li>
+    <li><b>6. الصلاحيات:</b> اختيار وضع المالك أو الموظف أو العامل مقتصر من داخل القائمة.</li>
+    <li><b>7. النسخ والاستعادة:</b> تصدير واستيراد JSON وتصدير فواتير CSV.</li>
+    <li><b>8. النشر والدفع:</b> النسخة مجانية حالياً مع جاهزية شام كاش والبطاقة البنكية مستقبلاً.</li>
    </ul>
   </div>
 
@@ -393,18 +412,18 @@ document.getElementById('favIcon').href = ICON_URI;
 document.getElementById('appleIcon').href = ICON_URI;
 document.getElementById('copyYear').textContent = new Date().getFullYear();
 
-const KEY = 'tajer_pro_v2_1';
+const KEY = 'tajer_pro_v2_2';
 const CURRENCY_META = {
-  SYP: { code: 'SYP', name: 'الليرة السورية', rate: 1 },
-  USD: { code: 'USD', name: 'الدولار الأمريكي', rate: 15000 },
-  EUR: { code: 'EUR', name: 'اليورو', rate: 16200 },
-  TRY: { code: 'TRY', name: 'الليرة التركية', rate: 430 },
-  SAR: { code: 'SAR', name: 'الريال السعودي', rate: 4000 },
-  AED: { code: 'AED', name: 'الدرهم الإماراتي', rate: 4080 }
+  SYP: { code: 'SYP', name: 'الليرة السورية' },
+  USD: { code: 'USD', name: 'الدولار الأمريكي' },
+  EUR: { code: 'EUR', name: 'اليورو' },
+  TRY: { code: 'TRY', name: 'الليرة التركية' },
+  SAR: { code: 'SAR', name: 'الريال السعودي' },
+  AED: { code: 'AED', name: 'الدرهم الإماراتي' }
 };
 
 const DEFAULT_DATA = {
-  role: 'worker', // worker | owner | admin
+  role: 'worker',
   pin: '1234',
   sound: true,
   autoSync: true,
@@ -450,7 +469,8 @@ function load(){
 }
 function save(){
   localStorage.setItem(KEY, JSON.stringify(data));
-  document.getElementById('syncTime').textContent = 'آخر حفظ: ' + new Date().toLocaleTimeString('ar-SY',{hour:'2-digit',minute:'2-digit'});
+  const t = new Date().toLocaleTimeString('ar-SY',{hour:'2-digit',minute:'2-digit'});
+  document.getElementById('syncTimeIcon').textContent = t;
 }
 function beep(){
   if(!data.sound) return;
@@ -475,15 +495,14 @@ function applyRole(){
   const isOwner = data.role === 'owner' || isAdmin;
   document.body.classList.toggle('is-owner', isOwner);
   document.body.classList.toggle('is-admin', isAdmin);
-  const label = isOwner ? '👑 المالك' : '👷 عامل';
-  document.getElementById('roleChip').textContent = label;
-  document.getElementById('hdrRoleSub').textContent = 'الوضع: ' + (isOwner ? 'المالك' : 'عامل');
+  document.getElementById('hdrRoleSub').textContent = isOwner ? 'وضع المالك' : 'لوحة التاجر';
   document.getElementById('planChip').textContent = data.settings.plan === 'free' ? '✨ النسخة مجانية حالياً' : '💎 النسخة مدفوعة';
   const mailLink = document.getElementById('rightsEmailLink');
   mailLink.textContent = data.settings.adminEmail;
   mailLink.href = 'mailto:' + data.settings.adminEmail;
   document.getElementById('chatEnabledToggle').checked = !!data.settings.chatEnabled;
   document.getElementById('soundToggle').checked = !!data.sound;
+  document.getElementById('camSoundMirror').checked = !!data.sound;
   applyChatVisibility();
 }
 function applyChatVisibility(){
@@ -497,7 +516,6 @@ function openOwner(){
   if(clean.toLowerCase() === (data.settings.adminEmail || '').trim().toLowerCase()){
     data.role = 'admin';
     save(); applyRole(); renderAll();
-    toggleDrawer(true);
     loadPlatformFields();
     renderAdminFeedback();
     toast('تم فتح الإعدادات');
@@ -530,8 +548,12 @@ function savePlatformSettings(){
 }
 function lockWorker(){ data.role = 'worker'; save(); applyRole(); renderAll(); toast('تم القفل على وضع العامل'); }
 function activateByBarcode(){
-  const code = prompt('أدخل رمز تفعيل الموظف:');
-  if(code){ document.getElementById('activeStaffChip').textContent = 'مستخدم: ' + code; toast('تم ربط الموظف'); }
+  const code = prompt('أدخل اسم أو رمز الموظف:');
+  if(code){
+    document.getElementById('activeStaffLabel').textContent = code.slice(0, 8);
+    document.getElementById('staffInitial').textContent = code.trim()[0] || 'م';
+    toast('تم ربط الموظف');
+  }
 }
 
 function toggleDrawer(show){
@@ -593,7 +615,6 @@ function populateCurrencySelect(selectId, selectedCode){
     const opt = document.createElement('option');
     opt.value = code;
     opt.textContent = `${CURRENCY_META[code].name} (${code})`;
-    opt.dataset.code = code;
     if(code === selectedCode) opt.selected = true;
     sel.appendChild(opt);
   });
@@ -601,9 +622,7 @@ function populateCurrencySelect(selectId, selectedCode){
 }
 function updateSelectDisplayLabel(sel){
   const code = sel.value;
-  Array.from(sel.options).forEach(o => {
-    o.textContent = `${CURRENCY_META[o.value].name} (${o.value})`;
-  });
+  Array.from(sel.options).forEach(o => { o.textContent = `${CURRENCY_META[o.value].name} (${o.value})`; });
   const active = sel.options[sel.selectedIndex];
   if(active) active.textContent = code;
 }
@@ -654,9 +673,7 @@ function quickAddShortcut(code){
   if(!found) return toast('الصنف غير موجود');
   const ex = cart.find(c => c.code === found.code);
   if(ex) ex.qty += 1; else cart.push({ code:found.code, name:found.name, price:found.price, cost:found.cost||0, qty:1, track:true });
-  beep();
-  renderCart();
-  toast(`تمت إضافة ${found.name} للسلة`);
+  beep(); renderCart(); toast(`تمت إضافة ${found.name} للسلة`);
 }
 
 function toggleManualBox(){ document.getElementById('manualItemBox').classList.toggle('hidden'); }
@@ -668,8 +685,7 @@ function addCart(){
   const ex = cart.find(c=>c.code===found.code);
   if(ex) ex.qty += 1; else cart.push({ code:found.code, name:found.name, price:found.price, cost:found.cost||0, qty:1, track:true });
   document.getElementById('scanInput').value = '';
-  beep();
-  renderCart();
+  beep(); renderCart();
 }
 function addManualCartItem(){
   const name = document.getElementById('manName').value.trim();
@@ -678,8 +694,7 @@ function addManualCartItem(){
   if(!name || !price) return toast('أدخل الاسم والسعر');
   cart.push({ code:'MAN-'+Date.now(), name, price, cost:0, qty, track:false });
   document.getElementById('manName').value=''; document.getElementById('manPrice').value='';
-  beep();
-  renderCart();
+  beep(); renderCart();
 }
 function renderCart(){
   document.getElementById('cartRows').innerHTML = cart.map((c,i)=>`<tr><td>${esc(c.name)}</td><td>${c.qty}</td><td>${fmt(c.price)}</td><td>${fmt(c.price*c.qty)}</td><td><button class="btn btn-red btn-sm" onclick="cart.splice(${i},1);renderCart()">✕</button></td></tr>`).join('');
@@ -701,8 +716,7 @@ function saveSale(){
   data.sales.unshift({ time:new Date().toLocaleTimeString('ar-SY'), payType, cust:cust||'نقدي', total, cost });
   if(payType==='credit') data.debts.unshift({ date:new Date().toLocaleDateString('ar-SY'), cust, orig:total, rem:total });
   cart = []; document.getElementById('custName').value='';
-  beep();
-  save(); renderAll(); toast('تم حفظ الفاتورة');
+  beep(); save(); renderAll(); toast('تم حفظ الفاتورة');
 }
 
 function addInv(){
@@ -761,16 +775,23 @@ function renderInventory(){
   document.getElementById('salesRows').innerHTML = data.sales.map(s=>`<tr><td>${esc(s.time)}</td><td>${s.payType==='cash'?'كاش':'آجل'}</td><td>${esc(s.cust)}</td><td>${fmt(s.total)}</td></tr>`).join('');
 }
 
-async function toggleCamera(targetId){
+async function openCamera(targetId){
+  const overlay = document.getElementById('camOverlay');
   const v = document.getElementById('camVideo');
-  if(camStream){ camStream.getTracks().forEach(t=>t.stop()); camStream=null; v.classList.add('hidden'); return; }
+  overlay.classList.add('show');
   try{
     camStream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:'environment' } });
-    v.srcObject = camStream; v.classList.remove('hidden'); await v.play();
+    v.srcObject = camStream;
+    await v.play();
     beep();
-    toast('الكاميرا تعمل — امسح أو أدخل الرمز');
-    document.getElementById(targetId).focus();
-  }catch{ toast('تعذر الوصول للكاميرا'); }
+  }catch{
+    toast('تعذر الوصول للكاميرا');
+  }
+  document.getElementById(targetId).focus();
+}
+function closeCamera(){
+  if(camStream){ camStream.getTracks().forEach(t=>t.stop()); camStream = null; }
+  document.getElementById('camOverlay').classList.remove('show');
 }
 
 function shareSummary(){
