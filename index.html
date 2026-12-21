@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#04253a">
 <link id="favIcon" rel="icon" type="image/svg+xml">
 <link id="appleIcon" rel="apple-touch-icon">
-<title>تاجر برو — Tajer Pro (v4.4)</title>
+<title>تاجر برو — Tajer Pro (v4.5)</title>
 <style>
 :root{
   --navy-deep:#031c2e;--navy:#063957;--navy-light:#0b557f;--sky:#18a4e0;
@@ -132,6 +132,15 @@ th{background:#063957;color:#ffe066;font-weight:900}
 .sec{border:1.5px solid #c7dceb;border-radius:18px;padding:12px;margin-bottom:12px;background:#f8fbfe}
 .sec h4{margin:0 0 8px;font-size:15px;color:#063957}
 .plan-badge{background:#dcfce7;color:#166534;border:1.5px solid #4ade80;border-radius:12px;padding:9px 12px;font-size:13px;font-weight:900;text-align:center;margin-bottom:8px}
+
+/* Drawer Settings Hero & 3D Options */
+.settings-hero{display:flex;align-items:center;gap:10px;background:var(--navy-3d);color:#ffe066;border:2px solid var(--gold-2);border-radius:16px;padding:10px 12px;margin-bottom:10px;box-shadow:var(--shadow-dark-3d)}
+.settings-hero .gear-badge{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--gold-grad);color:#031c2e;font-size:21px;font-weight:900;box-shadow:var(--shadow-gold-3d);flex-shrink:0}
+.btn-3d-opt{min-height:48px;border-radius:15px;font-weight:900;border:2px solid var(--gold-2);box-shadow:var(--shadow-dark-3d);transition:transform .12s}
+.btn-3d-opt:active{transform:translateY(2px)}
+.btn-3d-gold{background:var(--gold-grad);color:#031c2e;border-color:#c98a00;box-shadow:var(--shadow-gold-3d)}
+.btn-3d-toggle{display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;background:var(--navy-3d);color:#fff;border:2px solid var(--gold-2);border-radius:15px;min-height:48px;padding:0 10px;font-size:13px;font-weight:900;box-shadow:var(--shadow-dark-3d)}
+
 .chat-box{max-height:300px;overflow-y:auto;background:#eef5fa;border:1.5px solid #c2d7e6;border-radius:14px;padding:10px;display:grid;gap:8px;margin-bottom:10px}
 .chat-msg{background:#fff;border:1.5px solid #c2d7e6;border-radius:13px;padding:8px 10px;font-size:13px}
 .chat-msg.owner{background:#fff9e6;border-color:var(--gold-2)}.chat-msg.admin{background:#e0f2fe;border-color:var(--sky)}
@@ -175,7 +184,7 @@ body.is-admin .admin-only{display:block}
    <select class="lang-select" data-lang-select aria-label="اللغة" onchange="setAppLanguage(this.value)"></select>
   </div>
   <div class="brand">
-   <div style="text-align:left"><h1>تاجر برو <small style="background:#ffffff22;padding:1px 5px;border-radius:5px;font-size:10px">v4.4</small></h1><small id="hdrRoleSub">لوحة التاجر</small></div>
+   <div style="text-align:left"><h1>تاجر برو <small style="background:#ffffff22;padding:1px 5px;border-radius:5px;font-size:10px">v4.5</small></h1><small id="hdrRoleSub">لوحة التاجر</small></div>
    <div class="brand-logo" aria-label="أيقونة تاجر برو">
     <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
      <rect width="100" height="100" rx="24" fill="#063957"/><rect x="8" y="8" width="84" height="84" rx="21" fill="none" stroke="#e5b82b" stroke-width="4.5"/>
@@ -188,7 +197,7 @@ body.is-admin .admin-only{display:block}
  </div>
  <div class="joined-bar">
   <button class="j-btn" id="syncBtn" onclick="smartSync()"><span class="ico">🔄</span><span class="lbl-t" id="syncBtnLabel">مزامنة ✓</span></button>
-  <button class="j-btn" onclick="shareAuditedReport()"><span class="ico">📤</span><span class="lbl-t">مشاركة</span></button>
+  <button class="j-btn" onclick="shareAppLink()"><span class="ico">🔗</span><span class="lbl-t">مشاركة</span></button>
   <div class="j-btn"><span class="ico"><i class="dot-inline"></i></span><span class="lbl-t">محلي</span></div>
   <div class="j-btn"><span class="sync-time" id="syncTimeIcon">—</span><span class="lbl-t">آخر حفظ</span></div>
   <button class="j-btn" onclick="activateByBarcode()"><span class="ico" id="staffInitial">؟</span><span class="lbl-t" id="activeStaffLabel">غير محدد</span></button>
@@ -361,8 +370,9 @@ body.is-admin .admin-only{display:block}
    <div class="card-title">
     <span>📈 سجل الفواتير والتقارير المحسوبة</span>
     <div style="display:flex;gap:6px;flex-wrap:wrap">
+     <button class="btn btn-sm btn-wa" onclick="shareTodayReport()">📤 مشاركة تقرير اليوم</button>
      <button class="btn btn-sm btn-soft" onclick="exportSectionCSV('sales')">تصدير الفواتير CSV</button>
-     <button class="btn btn-sm btn-wa" onclick="shareAuditedReport()">مشاركة التقرير</button>
+     <button class="btn btn-sm btn-blue" onclick="shareAuditedReport()">مشاركة التقرير</button>
      <button class="btn btn-sm btn-blue" onclick="window.print()">🖨️ طباعة</button>
     </div>
    </div>
@@ -431,46 +441,72 @@ body.is-admin .admin-only{display:block}
 <div class="drawer-back" id="drawerBack" onclick="if(event.target===this)toggleDrawer(false)">
  <div class="drawer">
   <div class="drawer-head"><b>☰ القائمة، الضبط والتعليمات</b><button class="close-btn" onclick="toggleDrawer(false)">✕</button></div>
+
+  <!-- 1. Free Plan + Editable Payment Methods + Platform Owner -->
   <div class="sec">
-   <h4>👤 الصلاحيات وضبط الدردشة</h4>
-   <div class="row-3">
-    <button class="btn btn-gold" onclick="openOwner()">🔑 المالك</button>
-    <button class="btn btn-blue" onclick="activateByBarcode()">📷 موظف</button>
-    <button class="btn btn-soft" onclick="lockWorker()">👷 عامل</button>
+   <div class="plan-badge" id="planChip">✨ التطبيق متاح مجانا حاليا</div>
+   <h4>💳 طرق وخيارات الدفع القابلة للتعديل</h4>
+   <div class="row-2">
+    <div><label class="lbl">شام كاش</label><input id="payShamCashEdit" placeholder="رقم أو حساب شام كاش"></div>
+    <div><label class="lbl">بطاقة / حساب بنكي</label><input id="payBankEdit" placeholder="رقم الحساب أو البطاقة"></div>
    </div>
-   <div class="row-2" style="margin-top:6px">
-    <label class="btn btn-soft" style="cursor:pointer"><input type="checkbox" id="chatEnabledToggle" style="width:auto;min-height:auto" onchange="data.settings.chatEnabled=this.checked;save();applyRole()"> تفعيل الدردشة</label>
-    <label class="btn btn-soft" style="cursor:pointer"><input type="checkbox" id="autoSyncToggle" style="width:auto;min-height:auto" onchange="data.autoSync=this.checked;save();updateSyncLabel()"> مزامنة تلقائية</label>
+   <div class="row-2" style="align-items:end">
+    <div><label class="lbl">ملاحظة الدفع للتجار</label><input id="payNoteEdit" placeholder="مثال: الدفع اختياري حالياً"></div>
+    <button class="btn btn-blue" onclick="savePaymentMethods()">💾 حفظ طرق الدفع</button>
+   </div>
+   <div class="muted" id="paymentInfoText" style="margin-top:6px"></div>
+
+   <div class="sec admin-only" id="platformAdminBox" style="margin-top:12px;margin-bottom:0;border-color:#e5b82b;background:#fff8dc">
+    <h4>👑 صاحب المنصة — إعدادات الإدارة</h4>
+    <div class="row-2">
+     <div><label class="lbl">رابط التطبيق للمشاركة</label><input id="admAppUrl" placeholder="https://..."></div>
+     <div><label class="lbl">البريد الإلكتروني للإعدادات</label><input id="admEmail"></div>
+    </div>
+    <div class="row-2">
+     <div><label class="lbl">حالة النشر / الباقة</label><select id="admPlan"><option value="free">التطبيق متاح مجانا حاليا</option><option value="paid">تفعيل الباقة المدفوعة</option></select></div>
+     <div><label class="lbl">رمز PIN للمالك</label><input id="admPin" type="password"></div>
+    </div>
+    <button class="btn btn-gold" style="width:100%" onclick="savePlatformSettings()">💾 حفظ إعدادات صاحب المنصة</button>
+    <h4 style="margin-top:12px">📬 ملاحظات التجار الواردة</h4>
+    <div id="feedbackListAdmin" class="summary" style="max-height:180px;overflow:auto"></div>
    </div>
   </div>
+
+  <!-- 2. Settings Hero (Owner icon + Gear) with 3D Options Inside -->
   <div class="sec">
-   <h4>💳 الاشتراك وطريقة الدفع</h4>
-   <div class="plan-badge" id="planChip">✨ النسخة مجانية حالياً</div>
-   <div class="muted" id="paymentInfoText"></div>
+   <div class="settings-hero">
+    <div class="gear-badge">⚙️</div>
+    <div>
+     <div style="font-size:16px;font-weight:900">🔑 الضبط</div>
+     <div style="font-size:12px;color:#fff3c4">الدخول، الصلاحيات، الدردشة، المزامنة واللغة</div>
+    </div>
+   </div>
+   <div class="row-2">
+    <button class="btn btn-3d-opt btn-3d-gold" onclick="openLoginEntry()">🪪 تسجيل الدخول</button>
+    <button class="btn btn-3d-opt btn-3d-gold" onclick="openOwner()">🔑 المالك</button>
+   </div>
+   <div class="row-2">
+    <button class="btn btn-3d-opt btn-blue" onclick="lockWorker()">👷 عامل</button>
+    <label class="btn-3d-toggle"><input type="checkbox" id="chatEnabledToggle" style="width:auto;min-height:auto" onchange="data.settings.chatEnabled=this.checked;save();applyRole()"> 💬 تفعيل الدردشة</label>
+   </div>
+   <div class="row-2" style="align-items:center">
+    <label class="btn-3d-toggle"><input type="checkbox" id="autoSyncToggle" style="width:auto;min-height:auto" onchange="data.autoSync=this.checked;save();updateSyncLabel()"> 🔄 مزامنة</label>
+    <div class="btn-3d-toggle" style="padding:0 8px">
+     <span>🌐</span>
+     <select id="drawerLangSel" data-lang-select style="min-height:36px;border:0;background:transparent;color:#ffe066;font-weight:900;padding:0" onchange="setAppLanguage(this.value)"></select>
+    </div>
+   </div>
   </div>
-  <div class="sec admin-only" id="platformAdminBox" style="border-color:#e5b82b;background:#fff8dc">
-   <h4>⚙️ إعدادات المنصة</h4>
-   <div class="row-2">
-    <div><label class="lbl">البريد الإلكتروني للإعدادات</label><input id="admEmail"></div>
-    <div><label class="lbl">حالة النشر / الباقة</label><select id="admPlan"><option value="free">النسخة مجانية حالياً</option><option value="paid">تفعيل الباقة المدفوعة</option></select></div>
-   </div>
-   <div class="row-2">
-    <div><label class="lbl">حساب شام كاش (مستقبلاً)</label><input id="admShamCash"></div>
-    <div><label class="lbl">حساب / بطاقة بنكية (مستقبلاً)</label><input id="admBankCard"></div>
-   </div>
-   <div class="row-2">
-    <div><label class="lbl">رمز PIN للمالك</label><input id="admPin" type="password"></div>
-    <button class="btn btn-gold" style="align-self:end" onclick="savePlatformSettings()">💾 حفظ الإعدادات</button>
-   </div>
-   <h4 style="margin-top:12px">📬 ملاحظات التجار الواردة</h4>
-   <div id="feedbackListAdmin" class="summary" style="max-height:180px;overflow:auto"></div>
-  </div>
+
+  <!-- 3. Send Feedback to Developer -->
   <div class="sec">
-   <h4>💬 إرسال ملاحظة أو اقتراح للمطور</h4>
+   <h4>📨 ارسال ملاحظة للمطور</h4>
    <div class="row-2"><input id="fbMerchant" placeholder="اسم المتجر / التاجر"><input id="fbContact" placeholder="واتساب أو بريد (اختياري)"></div>
    <textarea id="fbText" placeholder="اكتب ملاحظتك أو اقتراحك..."></textarea>
-   <button class="btn btn-blue" style="margin-top:8px;width:100%" onclick="sendFeedback()">📨 إرسال الملاحظة</button>
+   <button class="btn btn-blue" style="margin-top:8px;width:100%" onclick="sendFeedback()">📨 ارسال ملاحظة للمطور</button>
   </div>
+
+  <!-- 4. Copyright Box (unchanged size/style) -->
   <div class="rights-box">
    <div>جميع حقوق الملكية محفوظة © <span id="copyYear">2026</span></div>
    <b>احمد شحاده الشلبي</b>
@@ -492,7 +528,7 @@ body.is-admin .admin-only{display:block}
 
 <div class="drawer-back" id="shareBack" onclick="if(event.target===this)toggleShareModal(false)">
  <div class="drawer" style="max-width:460px">
-  <div class="drawer-head"><b>📤 مشاركة التقرير عبر التطبيقات</b><button class="close-btn" onclick="toggleShareModal(false)">✕</button></div>
+  <div class="drawer-head"><b id="shareModalTitle">📤 مشاركة</b><button class="close-btn" onclick="toggleShareModal(false)">✕</button></div>
   <div class="summary" id="sharePreviewTxt" style="max-height:130px;overflow:auto;font-size:12px"></div>
   <div class="share-grid">
    <button class="btn btn-wa share-app-btn" onclick="openExternalShare('whatsapp')">واتساب (تطبيق)</button>
@@ -511,46 +547,21 @@ const ICON_SVG='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><r
 const ICON_URI='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(ICON_SVG);
 document.getElementById('favIcon').href=ICON_URI;document.getElementById('appleIcon').href=ICON_URI;document.getElementById('copyYear').textContent=new Date().getFullYear();
 
-const KEY='tajer_pro_v4_4',CURRENCY_META={SYP:'الليرة السورية',USD:'الدولار الأمريكي',EUR:'اليورو',TRY:'الليرة التركية',SAR:'الريال السعودي',AED:'الدرهم الإماراتي'};
-const LANGS={
-  ar:{name:'العربية',dir:'rtl'},
-  en:{name:'English',dir:'ltr'},
-  fr:{name:'Français',dir:'ltr'},
-  es:{name:'Español',dir:'ltr'},
-  de:{name:'Deutsch',dir:'ltr'},
-  tr:{name:'Türkçe',dir:'ltr'},
-  ru:{name:'Русский',dir:'ltr'},
-  zh:{name:'中文',dir:'ltr'}
-};
+const KEY='tajer_pro_v4_5',CURRENCY_META={SYP:'الليرة السورية',USD:'الدولار الأمريكي',EUR:'اليورو',TRY:'الليرة التركية',SAR:'الريال السعودي',AED:'الدرهم الإماراتي'};
+const LANGS={ar:{name:'العربية',dir:'rtl'},en:{name:'English',dir:'ltr'},fr:{name:'Français',dir:'ltr'},es:{name:'Español',dir:'ltr'},de:{name:'Deutsch',dir:'ltr'},tr:{name:'Türkçe',dir:'ltr'},ru:{name:'Русский',dir:'ltr'},zh:{name:'中文',dir:'ltr'}};
 const I18N={
-  en:{
-    'لوحة التاجر':'Merchant Panel','وضع المالك':'Owner Mode','مزامنة ✓':'Sync ✓','مزامنة':'Sync','مشاركة':'Share','محلي':'Local','آخر حفظ':'Last Save','غير محدد':'Unset',
-    '🛒 1. البيع':'🛒 1. Sales','⚡ اختصارات الأصناف':'⚡ Shortcuts','📊 لوحة المتجر':'📊 Dashboard','📒 2. الديون':'📒 2. Debts','📦 3. المخزون':'📦 3. Inventory','💸 4. النفقات':'💸 4. Expenses','💱 5. العملات':'💱 5. Currencies','📈 التقارير':'📈 Reports','♻️ 6. النسخ والاستعادة':'♻️ 6. Backup & Restore','💬 الدردشة':'💬 Chat','← الرئيسية':'← Home',
-    '📷 مسح الباركود وإضافة الأصناف':'📷 Barcode Scan & Add Items','🔊 صوت':'🔊 Sound','⚡ اختصارات':'⚡ Shortcuts','✏️ صنف يدوي':'✏️ Manual Item','📷 الكاميرا':'📷 Camera','امسح الباركود أو اكتب اسم الصنف':'Scan barcode or type item name','+ إضافة للفاتورة':'+ Add to Invoice','✏️ إضافة صنف يدوي للفاتورة':'✏️ Add Manual Item to Invoice','اسم المادة':'Item name','السعر (ل.س)':'Price (SYP)','+ إدراج بالفاتورة':'+ Insert into Invoice','🧾 فاتورة الزبون الحالية':'🧾 Current Customer Invoice','طريقة الدفع':'Payment Method','بيع كاش':'Cash Sale','دين / آجل':'Credit / Debt','اسم الزبون':'Customer Name','مطلوب عند البيع الآجل':'Required for credit sales','الصنف':'Item','الكمية':'Qty','السعر':'Price','الإجمالي':'Total','إجراء':'Action','💾 حفظ وإتمام الفاتورة':'💾 Save & Complete Invoice',
-    '📊 لوحة المتجر (محسوبة بالعملتين المختارتين)':'📊 Store Dashboard (in selected currencies)','مبيعات الكاش':'Cash Sales','مبيعات الآجل':'Credit Sales','النفقات':'Expenses','ديون غير مسددة':'Unpaid Debts','تكلفة البضاعة المباعة':'COGS','الربح الإجمالي':'Gross Profit','عدد الأصناف / الفواتير':'Items / Invoices','صافي اليوم (كاش - تكلفة - نفقات)':'Daily Net (Cash - COGS - Expenses)',
-    '📒 حسابات الزبائن والديون':'📒 Customer Accounts & Debts','تصدير جرد الديون CSV':'Export Debts CSV','مشاركة كشف الديون':'Share Debts Report','بحث باسم الزبون':'Search customer','الكل':'All','غير المسدد':'Open','المسدد':'Paid','التاريخ':'Date','الزبون':'Customer','الأصل':'Original','المتبقي':'Remaining','سداد':'Pay',
-    '📦 المخزون والمشتريات':'📦 Inventory & Purchases','تصدير الجرد CSV':'Export Stock CSV','مشاركة الجرد':'Share Stock','الباركود':'Barcode','اسم الصنف':'Item Name','سعر البيع':'Sell Price','التكلفة':'Cost','+ إضافة / تحديث':'+ Add / Update','إدارة':'Manage',
-    '💸 النفقات اليومية':'💸 Daily Expenses','تصدير النفقات CSV':'Export Expenses CSV','البيان (إيجار، كهرباء...)':'Description (rent, power...)','المبلغ':'Amount','+ تسجيل نفقة':'+ Record Expense','البيان':'Description',
-    '💱 أسعار الصرف مقابل الليرة السورية':'💱 Exchange Rates vs SYP','📈 سجل الفواتير والتقارير المحسوبة':'📈 Invoices & Audited Reports','تصدير الفواتير CSV':'Export Sales CSV','مشاركة التقرير':'Share Report','🖨️ طباعة':'🖨️ Print','بحث باسم الزبون أو الموظف':'Search customer or staff','كل الأنواع':'All Types','كاش':'Cash','آجل':'Credit','كل الفترة':'All Time','اليوم فقط':'Today Only','التاريخ/الوقت':'Date/Time','النوع':'Type','الموظف':'Staff',
-    '♻️ حفظ وتصدير ومشاركة الملفات المجرودة والمحسوبة':'♻️ Save, Export & Share Audited Files','💾 حفظ نسخة JSON':'💾 Save JSON','📥 استيراد JSON':'📥 Import JSON','📊 تصدير جرد وحسابات CSV':'📊 Export Audit CSV','📤 مشاركة ملف/تقرير الجرد':'📤 Share Audit Report','📄 حفظ تقرير نصي (.txt)':'📄 Save Text (.txt)',
-    '☰ القائمة، الضبط والتعليمات':'☰ Menu, Settings & Info','👤 الصلاحيات وضبط الدردشة':'👤 Roles & Chat Settings','🔑 المالك':'🔑 Owner','📷 موظف':'📷 Staff','👷 عامل':'👷 Worker','تفعيل الدردشة':'Enable Chat','مزامنة تلقائية':'Auto Sync','💳 الاشتراك وطريقة الدفع':'💳 Subscription & Payment','✨ النسخة مجانية حالياً':'✨ Free Plan Active','💬 إرسال ملاحظة أو اقتراح للمطور':'💬 Send Feedback to Developer','اسم المتجر / التاجر':'Store / Merchant Name','واتساب أو بريد (اختياري)':'WhatsApp or email (optional)','اكتب ملاحظتك أو اقتراحك...':'Write your note or suggestion...','📨 إرسال الملاحظة':'📨 Send Feedback','جميع حقوق الملكية محفوظة ©':'All rights reserved ©','تواصل مع المطور':'Contact Developer',
-    '💬 الدردشة الداخلية':'💬 Internal Chat','اكتب رسالة...':'Type a message...','إرسال':'Send','📤 مشاركة التقرير عبر التطبيقات':'📤 Share Report via Apps','واتساب (تطبيق)':'WhatsApp','تلغرام':'Telegram','رسالة SMS':'SMS','البريد الإلكتروني':'Email','📋 نسخ النص للمشاركة في أي تطبيق':'📋 Copy text to share anywhere','✕ إغلاق الكاميرا':'✕ Close Camera','الإجمالي:':'Total:','فاتورة':'invoices','صنف':'items'
-  },
-  fr:{
-    'لوحة التاجر':'Tableau marchand','وضع المالك':'Mode propriétaire','مزامنة ✓':'Synchro ✓','مزامنة':'Synchro','مشاركة':'Partager','محلي':'Local','آخر حفظ':'Dernière sauv.','غير محدد':'Non défini',
-    '🛒 1. البيع':'🛒 1. Ventes','⚡ اختصارات الأصناف':'⚡ Raccourcis','📊 لوحة المتجر':'📊 Tableau de bord','📒 2. الديون':'📒 2. Dettes','📦 3. المخزون':'📦 3. Stock','💸 4. النفقات':'💸 4. Dépenses','💱 5. العملات':'💱 5. Devises','📈 التقارير':'📈 Rapports','♻️ 6. النسخ والاستعادة':'♻️ 6. Sauvegarde','💬 الدردشة':'💬 Chat','← الرئيسية':'← Accueil',
-    'الإجمالي:':'Total :','فاتورة':'factures','صنف':'articles','إرسال':'Envoyer','✕ إغلاق الكاميرا':'✕ Fermer caméra'
-  },
-  es:{'لوحة التاجر':'Panel comercial','مزامنة ✓':'Sinc ✓','مشاركة':'Compartir','محلي':'Local','آخر حفظ':'Últ. guardado','غير محدد':'Sin definir','🛒 1. البيع':'🛒 1. Ventas','⚡ اختصارات الأصناف':'⚡ Atajos','📊 لوحة المتجر':'📊 Panel','📒 2. الديون':'📒 2. Deudas','📦 3. المخزون':'📦 3. Inventario','💸 4. النفقات':'💸 4. Gastos','💱 5. العملات':'💱 5. Monedas','📈 التقارير':'📈 Reportes','♻️ 6. النسخ والاستعادة':'♻️ 6. Respaldo','💬 الدردشة':'💬 Chat','← الرئيسية':'← Inicio','الإجمالي:':'Total:'},
-  de:{'لوحة التاجر':'Händlerpanel','مزامنة ✓':'Sync ✓','مشاركة':'Teilen','محلي':'Lokal','آخر حفظ':'Letzter Speich.','غير محدد':'Nicht gesetzt','🛒 1. البيع':'🛒 1. Verkauf','⚡ اختصارات الأصناف':'⚡ Kürzel','📊 لوحة المتجر':'📊 Übersicht','📒 2. الديون':'📒 2. Schulden','📦 3. المخزون':'📦 3. Lager','💸 4. النفقات':'💸 4. Ausgaben','💱 5. العملات':'💱 5. Währungen','📈 التقارير':'📈 Berichte','♻️ 6. النسخ والاستعادة':'♻️ 6. Backup','💬 الدردشة':'💬 Chat','← الرئيسية':'← Start','الإجمالي:':'Gesamt:'},
-  tr:{'لوحة التاجر':'Satıcı Paneli','مزامنة ✓':'Senk ✓','مشاركة':'Paylaş','محلي':'Yerel','آخر حفظ':'Son Kayıt','غير محدد':'Belirsiz','🛒 1. البيع':'🛒 1. Satış','⚡ اختصارات الأصناف':'⚡ Kısayollar','📊 لوحة المتجر':'📊 Panel','📒 2. الديون':'📒 2. Borçlar','📦 3. المخزون':'📦 3. Stok','💸 4. النفقات':'💸 4. Giderler','💱 5. العملات':'💱 5. Kurlar','📈 التقارير':'📈 Raporlar','♻️ 6. النسخ والاستعادة':'♻️ 6. Yedek','💬 الدردشة':'💬 Sohbet','← الرئيسية':'← Ana Sayfa','الإجمالي:':'Toplam:'},
-  ru:{'لوحة التاجر':'Панель продавца','مزامنة ✓':'Синхр ✓','مشاركة':'Поделиться','محلي':'Локально','آخر حفظ':'Сохранено','غير محدد':'Не задано','🛒 1. البيع':'🛒 1. Продажи','⚡ اختصارات الأصناف':'⚡ Ярлыки','📊 لوحة المتجر':'📊 Панель','📒 2. الديون':'📒 2. Долги','📦 3. المخزون':'📦 3. Склад','💸 4. النفقات':'💸 4. Расходы','💱 5. العملات':'💱 5. Валюты','📈 التقارير':'📈 Отчёты','♻️ 6. النسخ والاستعادة':'♻️ 6. Бэкап','💬 الدردشة':'💬 Чат','← الرئيسية':'← Главная','الإجمالي:':'Итого:'},
-  zh:{'لوحة التاجر':'商家面板','مزامنة ✓':'同步 ✓','مشاركة':'分享','محلي':'本地','آخر حفظ':'上次保存','غير محدد':'未设置','🛒 1. البيع':'🛒 1. 销售','⚡ اختصارات الأصناف':'⚡ 快捷项','📊 لوحة المتجر':'📊 仪表盘','📒 2. الديون':'📒 2. 欠款','📦 3. المخزون':'📦 3. 库存','💸 4. النفقات':'💸 4. 支出','💱 5. العملات':'💱 5. 汇率','📈 التقارير':'📈 报表','♻️ 6. النسخ والاستعادة':'♻️ 6. 备份恢复','💬 الدردشة':'💬 聊天','← الرئيسية':'← 主页','الإجمالي:':'合计：'}
+  en:{'لوحة التاجر':'Merchant Panel','وضع المالك':'Owner Mode','مزامنة ✓':'Sync ✓','مزامنة':'Sync','مشاركة':'Share','محلي':'Local','آخر حفظ':'Last Save','غير محدد':'Unset','🛒 1. البيع':'🛒 1. Sales','⚡ اختصارات الأصناف':'⚡ Shortcuts','📊 لوحة المتجر':'📊 Dashboard','📒 2. الديون':'📒 2. Debts','📦 3. المخزون':'📦 3. Inventory','💸 4. النفقات':'💸 4. Expenses','💱 5. العملات':'💱 5. Currencies','📈 التقارير':'📈 Reports','♻️ 6. النسخ والاستعادة':'♻️ 6. Backup & Restore','💬 الدردشة':'💬 Chat','← الرئيسية':'← Home','مشاركة تقرير اليوم':'Share Today Report','تسجيل الدخول':'Login','الضبط':'Settings','ارسال ملاحظة للمطور':'Send Feedback to Developer','التطبيق متاح مجانا حاليا':'App is currently free','صاحب المنصة':'Platform Owner','الإجمالي:':'Total:'},
+  fr:{'لوحة التاجر':'Tableau marchand','مزامنة ✓':'Synchro ✓','مزامنة':'Synchro','مشاركة':'Partager','محلي':'Local','آخر حفظ':'Dernière sauv.','غير محدد':'Non défini','🛒 1. البيع':'🛒 1. Ventes','📈 التقارير':'📈 Rapports','← الرئيسية':'← Accueil','الضبط':'Paramètres','الإجمالي:':'Total :'},
+  es:{'لوحة التاجر':'Panel comercial','مزامنة ✓':'Sinc ✓','مشاركة':'Compartir','محلي':'Local','آخر حفظ':'Últ. guardado','غير محدد':'Sin definir','🛒 1. البيع':'🛒 1. Ventas','📈 التقارير':'📈 Reportes','← الرئيسية':'← Inicio','الضبط':'Ajustes','الإجمالي:':'Total:'},
+  de:{'لوحة التاجر':'Händlerpanel','مزامنة ✓':'Sync ✓','مشاركة':'Teilen','محلي':'Lokal','آخر حفظ':'Letzter Speich.','غير محدد':'Nicht gesetzt','🛒 1. البيع':'🛒 1. Verkauf','📈 التقارير':'📈 Berichte','← الرئيسية':'← Start','الضبط':'Einstellungen','الإجمالي:':'Gesamt:'},
+  tr:{'لوحة التاجر':'Satıcı Paneli','مزامنة ✓':'Senk ✓','مشاركة':'Paylaş','محلي':'Yerel','آخر حفظ':'Son Kayıt','غير محدد':'Belirsiz','🛒 1. البيع':'🛒 1. Satış','📈 التقارير':'📈 Raporlar','← الرئيسية':'← Ana Sayfa','الضبط':'Ayarlar','الإجمالي:':'Toplam:'},
+  ru:{'لوحة التاجر':'Панель продавца','مزامنة ✓':'Синхр ✓','مشاركة':'Поделиться','محلي':'Локально','آخر حفظ':'Сохранено','غير محدد':'Не задано','🛒 1. البيع':'🛒 1. Продажи','📈 التقارير':'📈 Отчёты','← الرئيسية':'← Главная','الضبط':'Настройки','الإجمالي:':'Итого:'},
+  zh:{'لوحة التاجر':'商家面板','مزامنة ✓':'同步 ✓','مشاركة':'分享','محلي':'本地','آخر حفظ':'上次保存','غير محدد':'未设置','🛒 1. البيع':'🛒 1. 销售','📈 التقارير':'📈 报表','← الرئيسية':'← 主页','الضبط':'设置','الإجمالي:':'合计：'}
 };
 const DEFAULT_DATA={
   role:'worker',lang:'ar',pin:'1234',sound:true,autoSync:true,staffName:'',cur1:'SYP',cur2:'USD',
   rates:{SYP:1,USD:15000,EUR:16200,TRY:430,SAR:4000,AED:4080},
-  settings:{adminEmail:'',plan:'free',shamCash:'',bankCard:'',chatEnabled:true},
+  settings:{adminEmail:'',plan:'free',shamCash:'',bankCard:'',paymentNote:'',appUrl:'',chatEnabled:true},
   items:[
     {id:'i1',code:'1001',name:'سكر أبيض 1 كغ',price:18500,cost:15000,qty:45},
     {id:'i2',code:'1002',name:'زيت عباد الشمس 1 لتر',price:32000,cost:27000,qty:4},
@@ -594,51 +605,11 @@ function csvCell(v){return `"${String(v??'').replace(/"/g,'""')}"`}
 function isOwnerRole(){return data.role==='owner'||data.role==='admin'}
 function convertRate(syp,code){const r=data.rates[code]||1;return code==='SYP'?fmt(syp):`${fmt(syp/r)} ${code}`}
 
-function translatePhrase(txt){
-  if(data.lang==='ar'||!txt)return txt;
-  const dict=I18N[data.lang]||I18N.en;
-  if(dict[txt])return dict[txt];
-  let out=txt;
-  Object.keys(dict).sort((a,b)=>b.length-a.length).forEach(k=>{if(out.includes(k))out=out.split(k).join(dict[k])});
-  return out.replace(/[٠-٩]/g,d=>'0123456789'['٠١٢٣٤٥٦٧٨٩'.indexOf(d)]);
-}
-function populateLangSelects(){
-  document.querySelectorAll('[data-lang-select]').forEach(sel=>{
-    if(!sel.options.length){Object.entries(LANGS).forEach(([code,info])=>{const o=document.createElement('option');o.value=code;o.textContent=info.name;sel.appendChild(o)})}
-    sel.value=data.lang;
-  });
-}
-function applyLanguageDirection(){
-  const info=LANGS[data.lang]||LANGS.ar;
-  document.documentElement.lang=data.lang;
-  document.documentElement.dir=info.dir;
-  document.body.classList.toggle('lang-non-ar',data.lang!=='ar');
-  populateLangSelects();
-}
-function setAppLanguage(lang){
-  if(!LANGS[lang])return;
-  data.lang=lang;
-  save();
-  applyLanguageDirection();
-  renderAll();
-  translatePageDeep();
-}
-function translatePageDeep(){
-  if(data.lang==='ar')return;
-  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
-  const skipTags=new Set(['SCRIPT','STYLE','OPTION']);
-  let n;
-  while((n=walker.nextNode())){
-    const p=n.parentElement;
-    if(!p||skipTags.has(p.tagName)||p.closest('#verseStrip'))continue;
-    const raw=n.nodeValue;
-    if(raw&&raw.trim()){const tr=translatePhrase(raw);if(tr!==raw)n.nodeValue=tr}
-  }
-  document.querySelectorAll('input[placeholder],textarea[placeholder]').forEach(el=>{
-    if(!el.dataset.arPh)el.dataset.arPh=el.placeholder;
-    el.placeholder=translatePhrase(el.dataset.arPh);
-  });
-}
+function translatePhrase(txt){if(data.lang==='ar'||!txt)return txt;const dict=I18N[data.lang]||I18N.en;if(dict[txt])return dict[txt];let out=txt;Object.keys(dict).sort((a,b)=>b.length-a.length).forEach(k=>{if(out.includes(k))out=out.split(k).join(dict[k])});return out.replace(/[٠-٩]/g,d=>'0123456789'['٠١٢٣٤٥٦٧٨٩'.indexOf(d)])}
+function populateLangSelects(){document.querySelectorAll('[data-lang-select]').forEach(sel=>{if(!sel.options.length){Object.entries(LANGS).forEach(([code,info])=>{const o=document.createElement('option');o.value=code;o.textContent=info.name;sel.appendChild(o)})}sel.value=data.lang})}
+function applyLanguageDirection(){const info=LANGS[data.lang]||LANGS.ar;document.documentElement.lang=data.lang;document.documentElement.dir=info.dir;document.body.classList.toggle('lang-non-ar',data.lang!=='ar');populateLangSelects()}
+function setAppLanguage(lang){if(!LANGS[lang])return;data.lang=lang;save();applyLanguageDirection();renderAll();translatePageDeep()}
+function translatePageDeep(){if(data.lang==='ar')return;const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);const skipTags=new Set(['SCRIPT','STYLE','OPTION']);let n;while((n=walker.nextNode())){const p=n.parentElement;if(!p||skipTags.has(p.tagName)||p.closest('#verseStrip'))continue;const raw=n.nodeValue;if(raw&&raw.trim()){const tr=translatePhrase(raw);if(tr!==raw)n.nodeValue=tr}}document.querySelectorAll('input[placeholder],textarea[placeholder]').forEach(el=>{if(!el.dataset.arPh)el.dataset.arPh=el.placeholder;el.placeholder=translatePhrase(el.dataset.arPh)})}
 
 function applyRole(){
   const isAdmin=data.role==='admin',isOwner=isOwnerRole();
@@ -646,72 +617,75 @@ function applyRole(){
   document.getElementById('hdrRoleSub').textContent=isOwner?'وضع المالك':'لوحة التاجر';
   document.getElementById('activeStaffLabel').textContent=data.staffName||'غير محدد';
   document.getElementById('staffInitial').textContent=data.staffName?data.staffName[0]:'؟';
-  document.getElementById('planChip').textContent=data.settings.plan==='free'?'✨ النسخة مجانية حالياً':'💎 النسخة مدفوعة';
-  const pay=document.getElementById('paymentInfoText');
-  if(data.settings.plan==='paid'){const p=[];if(data.settings.shamCash)p.push('شام كاش: '+data.settings.shamCash);if(data.settings.bankCard)p.push('بطاقة: '+data.settings.bankCard);pay.textContent=p.length?p.join(' | '):'تواصل مع الإدارة لتفاصيل الدفع.';}
-  else pay.textContent='لا يلزم الدفع حالياً. سيتم تفعيل شام كاش والبطاقة البنكية مستقبلاً.';
+  document.getElementById('planChip').textContent=data.settings.plan==='free'?'✨ التطبيق متاح مجانا حاليا':'💎 النسخة مدفوعة';
+  const p=[];if(data.settings.shamCash)p.push('شام كاش: '+data.settings.shamCash);if(data.settings.bankCard)p.push('بطاقة/حساب: '+data.settings.bankCard);if(data.settings.paymentNote)p.push(data.settings.paymentNote);
+  document.getElementById('paymentInfoText').textContent=p.length?p.join(' | '):'يمكنك تعديل طرق وخيارات الدفع بالأعلى وحفظها.';
   const ml=document.getElementById('rightsEmailLink');
   if(data.settings.adminEmail){ml.textContent=data.settings.adminEmail;ml.href='mailto:'+data.settings.adminEmail}else{ml.textContent='غير محدد (اضبطه من الإعدادات)';ml.href='#'}
   document.getElementById('chatEnabledToggle').checked=!!data.settings.chatEnabled;
   document.getElementById('soundToggle').checked=!!data.sound;document.getElementById('camSoundMirror').checked=!!data.sound;
   updateSyncLabel();document.getElementById('chatTabBtn').classList.toggle('hidden',!data.settings.chatEnabled);
 }
-function openOwner(){const entry=prompt('أدخل رمز PIN للمالك (أو بريد الإدارة المُهيّأ لفتح الإعدادات):');if(entry===null)return;const c=entry.trim();const em=(data.settings.adminEmail||'').trim().toLowerCase();if(em&&c.toLowerCase()===em){data.role='admin';save();applyRole();renderAll();loadPlatformFields();renderAdminFeedback();toast('تم فتح الإعدادات');return}if(c===data.pin){data.role='owner';save();applyRole();renderAll();toast('تم تفعيل وضع المالك')}else toast('الرمز أو البريد غير صحيح')}
-function loadPlatformFields(){document.getElementById('admEmail').value=data.settings.adminEmail||'';document.getElementById('admPlan').value=data.settings.plan||'free';document.getElementById('admShamCash').value=data.settings.shamCash||'';document.getElementById('admBankCard').value=data.settings.bankCard||'';document.getElementById('admPin').value=data.pin||'1234'}
-function savePlatformSettings(){data.settings.adminEmail=document.getElementById('admEmail').value.trim();data.settings.plan=document.getElementById('admPlan').value;data.settings.shamCash=document.getElementById('admShamCash').value.trim();data.settings.bankCard=document.getElementById('admBankCard').value.trim();const np=document.getElementById('admPin').value.trim();if(np.length>=4)data.pin=np;save();applyRole();toast('تم حفظ الإعدادات')}
+function openLoginEntry(){
+  const name=prompt('تسجيل الدخول — أدخل اسم الموظف أو المستخدم:',data.staffName||'');
+  if(name===null)return;
+  data.staffName=name.trim().slice(0,20);
+  const code=prompt('أدخل رمز PIN للمالك (أو اتركه فارغاً للدخول كعامل):','');
+  if(code&&code.trim()===data.pin)data.role='owner';
+  save();applyRole();renderAll();toast('تم تسجيل الدخول');
+}
+function openOwner(){const entry=prompt('أدخل رمز PIN للمالك (أو بريد الإدارة المُهيّأ لفتح إعدادات صاحب المنصة):');if(entry===null)return;const c=entry.trim();const em=(data.settings.adminEmail||'').trim().toLowerCase();if(em&&c.toLowerCase()===em){data.role='admin';save();applyRole();renderAll();loadPlatformFields();renderAdminFeedback();toast('تم فتح إعدادات صاحب المنصة');return}if(c===data.pin){data.role='owner';save();applyRole();renderAll();toast('تم تفعيل وضع المالك')}else toast('الرمز أو البريد غير صحيح')}
+function loadDrawerPaymentFields(){
+  document.getElementById('payShamCashEdit').value=data.settings.shamCash||'';
+  document.getElementById('payBankEdit').value=data.settings.bankCard||'';
+  document.getElementById('payNoteEdit').value=data.settings.paymentNote||'';
+}
+function savePaymentMethods(){
+  data.settings.shamCash=document.getElementById('payShamCashEdit').value.trim();
+  data.settings.bankCard=document.getElementById('payBankEdit').value.trim();
+  data.settings.paymentNote=document.getElementById('payNoteEdit').value.trim();
+  save();applyRole();toast('تم حفظ طرق الدفع');
+}
+function loadPlatformFields(){
+  document.getElementById('admAppUrl').value=data.settings.appUrl||'';
+  document.getElementById('admEmail').value=data.settings.adminEmail||'';
+  document.getElementById('admPlan').value=data.settings.plan||'free';
+  document.getElementById('admPin').value=data.pin||'1234';
+}
+function savePlatformSettings(){
+  data.settings.appUrl=document.getElementById('admAppUrl').value.trim();
+  data.settings.adminEmail=document.getElementById('admEmail').value.trim();
+  data.settings.plan=document.getElementById('admPlan').value;
+  const np=document.getElementById('admPin').value.trim();if(np.length>=4)data.pin=np;
+  save();applyRole();toast('تم حفظ إعدادات صاحب المنصة');
+}
 function lockWorker(){data.role='worker';save();applyRole();renderAll();toast('تم التحويل إلى وضع العامل')}
-function activateByBarcode(){const n=prompt('أدخل اسم أو رمز الموظف:',data.staffName||'');if(n!==null){data.staffName=n.trim().slice(0,16);save();applyRole();toast('تم حفظ الموظف')}}
-function toggleDrawer(s){document.getElementById('drawerBack').classList.toggle('show',!!s);if(s&&data.role==='admin'){loadPlatformFields();renderAdminFeedback()}translatePageDeep()}
+function activateByBarcode(){openLoginEntry()}
+function toggleDrawer(s){
+  document.getElementById('drawerBack').classList.toggle('show',!!s);
+  if(s){loadDrawerPaymentFields();if(data.role==='admin'){loadPlatformFields();renderAdminFeedback()}}
+  translatePageDeep();
+}
 function openChat(){if(!data.settings.chatEnabled)return toast('الدردشة معطلة');toggleChat(true);renderChat()}
 function toggleChat(s){document.getElementById('chatBack').classList.toggle('show',!!s)}
 function renderChat(){const b=document.getElementById('chatBox');b.innerHTML=data.chats.map(m=>`<div class="chat-msg ${m.role==='admin'?'admin':(m.role==='owner'?'owner':'')}"><div class="chat-meta">${esc(m.sender)} • ${esc(m.time)}</div><div>${esc(m.text)}</div></div>`).join('');b.scrollTop=b.scrollHeight}
 function sendChat(){const i=document.getElementById('chatInput'),t=i.value.trim();if(!t)return;data.chats.push({sender:isOwnerRole()?'المالك':(data.staffName||'عامل'),role:data.role,time:new Date().toLocaleTimeString('ar-SY',{hour:'2-digit',minute:'2-digit'}),text:t});i.value='';save();renderChat()}
-function sendFeedback(){const m=document.getElementById('fbMerchant').value.trim()||'تاجر',c=document.getElementById('fbContact').value.trim(),t=document.getElementById('fbText').value.trim();if(!t)return toast('اكتب ملاحظتك أولاً');data.feedback.unshift({date:new Date().toLocaleDateString('ar-SY'),merchant:m,contact:c,text:t});document.getElementById('fbText').value='';save();if(data.role==='admin')renderAdminFeedback();toast('تم إرسال الملاحظة')}
+function sendFeedback(){const m=document.getElementById('fbMerchant').value.trim()||'تاجر',c=document.getElementById('fbContact').value.trim(),t=document.getElementById('fbText').value.trim();if(!t)return toast('اكتب ملاحظتك أولاً');data.feedback.unshift({date:new Date().toLocaleDateString('ar-SY'),merchant:m,contact:c,text:t});document.getElementById('fbText').value='';save();if(data.role==='admin')renderAdminFeedback();toast('تم إرسال الملاحظة للمطور')}
 function renderAdminFeedback(){const b=document.getElementById('feedbackListAdmin');b.innerHTML=data.feedback.length?data.feedback.map((f,i)=>`<div style="border-bottom:1px solid #d9edf5;padding:6px 0"><b>${esc(f.merchant)}</b> <span class="muted">(${esc(f.date)})</span><div>${esc(f.text)}</div><button class="btn btn-red btn-sm" style="margin-top:4px" onclick="data.feedback.splice(${i},1);save();renderAdminFeedback()">حذف</button></div>`).join(''):'لا توجد ملاحظات واردة بعد.'}
 
 function populateCurrencySelect(id,selCode){const sel=document.getElementById(id);if(sel.options.length!==Object.keys(CURRENCY_META).length){sel.innerHTML='';Object.keys(CURRENCY_META).forEach(code=>{const o=document.createElement('option');o.value=code;o.textContent=code;sel.appendChild(o)})}sel.value=selCode}
 function renderRatesBar(){populateCurrencySelect('cur1Sel',data.cur1);populateCurrencySelect('cur2Sel',data.cur2);document.getElementById('cur1Pill').textContent=`${data.cur1}: ${fmt(data.rates[data.cur1])}`;document.getElementById('cur2Pill').textContent=`${data.cur2}: ${fmt(data.rates[data.cur2])}`;document.getElementById('ratesEditor').innerHTML=Object.keys(CURRENCY_META).filter(c=>c!=='SYP').map(c=>`<div class="row-2" style="align-items:center"><b>${CURRENCY_META[c]} (${c}) = ل.س</b><input type="number" value="${data.rates[c]}" onchange="data.rates['${c}']=Number(this.value)||data.rates['${c}'];save();renderRatesBar()"></div>`).join('')}
 function onCurrencyChange(){data.cur1=document.getElementById('cur1Sel').value;data.cur2=document.getElementById('cur2Sel').value;save();renderRatesBar();renderDashboard()}
 
-function openTab(tab){
-  const btn=document.querySelector(`.tab[data-tab="${tab}"]`);
-  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
-  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+tab));
-  document.getElementById('pageTitle').textContent=btn?.dataset.label||tab;
-  document.body.classList.add('in-tab');
-  renderAll();
-}
-function goHome(){
-  document.body.classList.remove('in-tab');
-  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
-  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
-  renderCart();
-}
+function openTab(tab){const btn=document.querySelector(`.tab[data-tab="${tab}"]`);document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+tab));document.getElementById('pageTitle').textContent=btn?.dataset.label||tab;document.body.classList.add('in-tab');renderAll()}
+function goHome(){document.body.classList.remove('in-tab');document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));renderCart()}
 
 function getLowStockItems(){return data.items.filter(i=>Number(i.qty)<=5)}
-function renderStockAlerts(){
-  const low=getLowStockItems();
-  const preview=low.slice(0,2).map(i=>`${i.name} (${i.qty})`).join('، ');
-  document.querySelectorAll('[data-stock-alert]').forEach(btn=>{
-    btn.classList.toggle('hidden',!low.length);
-    if(low.length){
-      btn.querySelector('[data-stock-alert-txt]').textContent=`⚠️ تنبيه انخفاض المخزون: ${preview}${low.length>2?' ...':''}`;
-      btn.querySelector('[data-stock-alert-badge]').textContent=`${low.length} أصناف • اضغط`;
-    }
-  });
-}
+function renderStockAlerts(){const low=getLowStockItems();const preview=low.slice(0,2).map(i=>`${i.name} (${i.qty})`).join('، ');document.querySelectorAll('[data-stock-alert]').forEach(btn=>{btn.classList.toggle('hidden',!low.length);if(low.length){btn.querySelector('[data-stock-alert-txt]').textContent=`⚠️ تنبيه انخفاض المخزون: ${preview}${low.length>2?' ...':''}`;btn.querySelector('[data-stock-alert-badge]').textContent=`${low.length} أصناف • اضغط`}})}
 function toggleStockAlertModal(s){document.getElementById('stockAlertBack').classList.toggle('show',!!s);if(s)renderStockAlertModal()}
 function openStockAlertModal(){if(!getLowStockItems().length)return toast('لا توجد أصناف منخفضة حالياً');toggleStockAlertModal(true)}
-function buildLowStockText(){
-  const low=getLowStockItems();
-  const lines=['تنبيه انخفاض المخزون (≤ 5) — '+new Date().toLocaleString('ar-SY'),...low.map((i,idx)=>`${idx+1}. ${i.name} [${i.code}] — المتبقي: ${i.qty} | السعر: ${fmt(i.price)} ل.س`)];
-  return lines.join('\n');
-}
-function renderStockAlertModal(){
-  const low=getLowStockItems();
-  document.getElementById('stockAlertRows').innerHTML=low.map(i=>`<tr><td>${esc(i.code)}</td><td>${esc(i.name)}</td><td><b>${i.qty}</b></td><td>${fmt(i.price)}</td></tr>`).join('');
-  document.getElementById('stockAlertSummary').textContent=`إجمالي الأصناف المنخفضة: ${low.length} صنف`;
-}
+function buildLowStockText(){const low=getLowStockItems();return ['تنبيه انخفاض المخزون (≤ 5) — '+new Date().toLocaleString('ar-SY'),...low.map((i,idx)=>`${idx+1}. ${i.name} [${i.code}] — المتبقي: ${i.qty} | السعر: ${fmt(i.price)} ل.س`)].join('\n')}
+function renderStockAlertModal(){const low=getLowStockItems();document.getElementById('stockAlertRows').innerHTML=low.map(i=>`<tr><td>${esc(i.code)}</td><td>${esc(i.name)}</td><td><b>${i.qty}</b></td><td>${fmt(i.price)}</td></tr>`).join('');document.getElementById('stockAlertSummary').textContent=`إجمالي الأصناف المنخفضة: ${low.length} صنف`}
 function exportLowStockCSV(){const low=getLowStockItems();const rows=['الباركود,الصنف,الكمية,سعر البيع',...low.map(i=>[csvCell(i.code),csvCell(i.name),i.qty,i.price].join(','))];downloadFile('tajer-pro-low-stock.csv','\uFEFF'+rows.join('\n'),'text/csv;charset=utf-8');toast('تم تصدير CSV للأصناف المنخفضة')}
 function downloadLowStockTXT(){downloadFile('tajer-pro-low-stock.txt',buildLowStockText(),'text/plain;charset=utf-8');toast('تم حفظ ملف التنبيه')}
 function shareLowStockWhatsApp(){const enc=encodeURIComponent(buildLowStockText());window.location.href='whatsapp://send?text='+enc;setTimeout(()=>window.open('https://api.whatsapp.com/send?text='+enc,'_blank'),800)}
@@ -740,10 +714,11 @@ function deleteInv(id){data.items=data.items.filter(x=>x.id!==id);save();renderA
 function deleteExp(id){data.expenses=data.expenses.filter(x=>x.id!==id);save();renderAll()}
 function renderReports(){const q=(document.getElementById('repSearch')?.value||'').trim().toLowerCase(),p=document.getElementById('repPayFilter')?.value||'all',r=document.getElementById('repRange')?.value||'all',today=localIsoDate(),rows=data.sales.filter(s=>(!q||s.cust.toLowerCase().includes(q)||(s.staff||'').toLowerCase().includes(q))&&(p==='all'||s.payType===p)&&(r==='all'||s.isoDate===today));document.getElementById('salesRows').innerHTML=rows.map(s=>`<tr><td>${esc(s.time)}</td><td>${s.payType==='cash'?'كاش':'آجل'}</td><td>${esc(s.cust)}</td><td>${esc(s.staff||'—')}</td><td>${fmt(s.total)}</td></tr>`).join('');document.getElementById('reportSummary').textContent=`عدد الفواتير: ${rows.length} | إجمالي العرض: ${fmt(rows.reduce((a,b)=>a+b.total,0))} ل.س`}
 
-async function openCamera(targetId){closeCamera();camTarget=targetId;const overlay=document.getElementById('camOverlay'),stage=document.getElementById('camStage'),v=document.getElementById('camVideo'),badge=document.getElementById('camStatusBadge');overlay.classList.add('show');badge.textContent='📷 وجّه الباركود داخل الإطار';stage.onpointermove=(ev)=>{const rect=stage.getBoundingClientRect(),rx=((ev.clientX-rect.left)/rect.width-.5)*14,ry=(.5-(ev.clientY-rect.top)/rect.height)*14;stage.style.transform=`translate3d(0,0,48px) rotateX(${ry.toFixed(1)}deg) rotateY(${rx.toFixed(1)}deg) scale(1.01)`};stage.onpointerleave=()=>{stage.style.transform=''};try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});v.srcObject=camStream;await v.play();beep();if('BarcodeDetector' in window){const det=new BarcodeDetector({formats:['ean_13','ean_8','code_128','code_39','qr_code']});scanTimer=setInterval(async()=>{try{const codes=await det.detect(v);if(codes&&codes.length){const val=codes[0].rawValue;document.getElementById(camTarget).value=val;beep();closeCamera();if(camTarget==='scanInput')addCart();toast('تم قراءة الباركود: '+val)}}catch{}},450)}else badge.textContent='📷 الكاميرا مفتوحة (أدخل الرمز يدوياً إن لم يدعم المتصفح القراءة)'}catch{toast('تعذر الوصول للكاميرا')}}
-function closeCamera(){clearInterval(scanTimer);scanTimer=null;if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}const overlay=document.getElementById('camOverlay'),stage=document.getElementById('camStage');stage.onpointermove=null;stage.onpointerleave=null;stage.style.transform='';overlay.classList.remove('show')}
+async function openCamera(targetId){closeCamera();camTarget=targetId;const overlay=document.getElementById('camOverlay'),stage=document.getElementById('camStage'),v=document.getElementById('camVideo'),badge=document.getElementById('camStatusBadge');overlay.classList.add('show');badge.textContent='📷 وجّه الباركود داخل الإطار';try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});v.srcObject=camStream;await v.play();beep();if('BarcodeDetector' in window){const det=new BarcodeDetector({formats:['ean_13','ean_8','code_128','code_39','qr_code']});scanTimer=setInterval(async()=>{try{const codes=await det.detect(v);if(codes&&codes.length){const val=codes[0].rawValue;document.getElementById(camTarget).value=val;beep();closeCamera();if(camTarget==='scanInput')addCart();toast('تم قراءة الباركود: '+val)}}catch{}},450)}else badge.textContent='📷 الكاميرا مفتوحة'}catch{toast('تعذر الوصول للكاميرا')}}
+function closeCamera(){clearInterval(scanTimer);scanTimer=null;if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}document.getElementById('camOverlay').classList.remove('show')}
 
-function buildAuditedReportText(scope='all'){const m=getMetrics(),lines=['تقرير تاجر برو (v4.4) — '+new Date().toLocaleString('ar-SY')];if(scope==='all'||scope==='sales')lines.push(`مبيعات الكاش: ${fmt(m.cashSales)} ل.س | الآجل: ${fmt(m.creditSales)} ل.س | الفواتير: ${data.sales.length}`);if(scope==='all'||scope==='expenses')lines.push(`النفقات: ${fmt(m.exp)} ل.س`);if(scope==='all'||scope==='debts')lines.push(`الديون المتبقية: ${fmt(m.debt)} ل.س (${data.debts.filter(d=>d.rem>0).length} حساب)`);if(scope==='all'||scope==='inventory')lines.push(`جرد المخزون: ${data.items.length} صنف | القيمة بالبيع: ${fmt(m.invRetail)} ل.س`+(isOwnerRole()?` | التكلفة: ${fmt(m.invCost)} ل.س`:''));if(scope==='all'&&isOwnerRole())lines.push(`الربح الإجمالي (كاش): ${fmt(m.profit)} ل.س | الصافي: ${fmt(m.net)} ل.س`);return lines.join('\n')}
+function buildAuditedReportText(scope='all'){const m=getMetrics(),lines=['تقرير تاجر برو (v4.5) — '+new Date().toLocaleString('ar-SY')];if(scope==='all'||scope==='sales')lines.push(`مبيعات الكاش: ${fmt(m.cashSales)} ل.س | الآجل: ${fmt(m.creditSales)} ل.س | الفواتير: ${data.sales.length}`);if(scope==='all'||scope==='expenses')lines.push(`النفقات: ${fmt(m.exp)} ل.س`);if(scope==='all'||scope==='debts')lines.push(`الديون المتبقية: ${fmt(m.debt)} ل.س (${data.debts.filter(d=>d.rem>0).length} حساب)`);if(scope==='all'||scope==='inventory')lines.push(`جرد المخزون: ${data.items.length} صنف | القيمة بالبيع: ${fmt(m.invRetail)} ل.س`+(isOwnerRole()?` | التكلفة: ${fmt(m.invCost)} ل.س`:''));if(scope==='all'&&isOwnerRole())lines.push(`الربح الإجمالي (كاش): ${fmt(m.profit)} ل.س | الصافي: ${fmt(m.net)} ل.س`);return lines.join('\n')}
+function buildTodayReportText(){const today=localIsoDate(),rows=data.sales.filter(s=>s.isoDate===today),cash=rows.filter(s=>s.payType==='cash').reduce((a,b)=>a+b.total,0),credit=rows.filter(s=>s.payType==='credit').reduce((a,b)=>a+b.total,0);return[`تقرير اليوم (${today}) — تاجر برو`,`عدد الفواتير: ${rows.length}`,`مبيعات الكاش: ${fmt(cash)} ل.س`,`مبيعات الآجل: ${fmt(credit)} ل.س`,`إجمالي اليوم: ${fmt(cash+credit)} ل.س`].join('\n')}
 function downloadFile(filename,content,mime){const b=new Blob([content],{type:mime}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)}
 function exportJSON(){downloadFile('tajer-pro-backup.json',JSON.stringify(data,null,2),'application/json');toast('تم حفظ نسخة JSON')}
 function importJSON(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{data=mergeDataSafe(JSON.parse(r.result));save();applyLanguageDirection();renderAll();toast('تم الاستيراد بنجاح')}catch{toast('ملف JSON غير صالح')}};r.readAsText(f)}
@@ -752,11 +727,13 @@ function exportAuditedBundleCSV(){const m=getMetrics();const summary=['القس�
 function downloadTextReport(){downloadFile('tajer-pro-report.txt',buildAuditedReportText('all'),'text/plain;charset=utf-8');toast('تم حفظ التقرير النصي')}
 
 function toggleShareModal(s){document.getElementById('shareBack').classList.toggle('show',!!s)}
-async function shareTextWithFallback(txt,filename='tajer-pro-report.txt'){lastShareText=txt;lastShareFileName=filename;if(navigator.share){try{const file=new File([txt],filename,{type:'text/plain;charset=utf-8'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({title:'تقرير تاجر برو',text:txt,files:[file]});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.share({title:'تقرير تاجر برو',text:txt});return}catch(e){if(e&&e.name==='AbortError')return}}document.getElementById('sharePreviewTxt').textContent=txt;toggleShareModal(true)}
-function openExternalShare(app){const enc=encodeURIComponent(lastShareText);if(app==='whatsapp'){window.location.href='whatsapp://send?text='+enc;setTimeout(()=>window.open('https://api.whatsapp.com/send?text='+enc,'_blank'),800)}else if(app==='telegram')window.open('https://t.me/share/url?url=&text='+enc,'_blank');else if(app==='sms')window.location.href='sms:?body='+enc;else if(app==='email')window.location.href='mailto:?subject='+encodeURIComponent('تقرير تاجر برو')+'&body='+enc}
-async function copyShareText(){try{await navigator.clipboard.writeText(lastShareText);toast('تم نسخ التقرير — الصقه في أي تطبيق')}catch{const ta=document.createElement('textarea');ta.value=lastShareText;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast('تم نسخ التقرير')}}
-function shareAuditedReport(){shareTextWithFallback(buildAuditedReportText('all'),'tajer-pro-audit.txt')}
-function shareSectionReport(section){shareTextWithFallback(buildAuditedReportText(section),`tajer-pro-${section}.txt`)}
+async function shareTextWithFallback(txt,filename='tajer-pro-report.txt',title='📤 مشاركة التقرير عبر التطبيقات'){lastShareText=txt;lastShareFileName=filename;document.getElementById('shareModalTitle').textContent=title;if(navigator.share){try{await navigator.share({title,text:txt});return}catch(e){if(e&&e.name==='AbortError')return}}document.getElementById('sharePreviewTxt').textContent=txt;toggleShareModal(true)}
+function openExternalShare(app){const enc=encodeURIComponent(lastShareText);if(app==='whatsapp'){window.location.href='whatsapp://send?text='+enc;setTimeout(()=>window.open('https://api.whatsapp.com/send?text='+enc,'_blank'),800)}else if(app==='telegram')window.open('https://t.me/share/url?url=&text='+enc,'_blank');else if(app==='sms')window.location.href='sms:?body='+enc;else if(app==='email')window.location.href='mailto:?subject='+encodeURIComponent('تاجر برو')+'&body='+enc}
+async function copyShareText(){try{await navigator.clipboard.writeText(lastShareText);toast('تم النسخ للمشاركة في أي تطبيق')}catch{const ta=document.createElement('textarea');ta.value=lastShareText;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast('تم النسخ')}}
+function shareAppLink(){const url=(data.settings.appUrl||'').trim()||(location.href.startsWith('http')?location.href:'https://ahmadalshlabi.neocities.org/tajer-pro');shareTextWithFallback(`جرّب تطبيق تاجر برو (Tajer Pro):\n${url}`,'tajer-pro-link.txt','🔗 مشاركة رابط التطبيق')}
+function shareTodayReport(){shareTextWithFallback(buildTodayReportText(),'tajer-pro-today.txt','📤 مشاركة تقرير اليوم')}
+function shareAuditedReport(){shareTextWithFallback(buildAuditedReportText('all'),'tajer-pro-audit.txt','📤 مشاركة التقرير')}
+function shareSectionReport(section){shareTextWithFallback(buildAuditedReportText(section),`tajer-pro-${section}.txt`,`📤 مشاركة ${section}`)}
 
 function renderAuditPreview(){const el=document.getElementById('auditPreviewBox');if(el)el.textContent=buildAuditedReportText('all')}
 function renderAll(){applyLanguageDirection();applyRole();renderRatesBar();renderStockAlerts();renderCart();renderDashboard();renderDebts();renderInventory();renderReports();renderShortcuts();renderAuditPreview();translatePageDeep()}
