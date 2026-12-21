@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0a4a6e" />
-  <title>تاجر برو — Tajer Pro (مع الدردشة الداخلية)</title>
+  <title>تاجر برو — Tajer Pro (الإصدار الأول — مجاني)</title>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <style>
@@ -27,7 +27,7 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background: linear-gradient(180deg, #cbe7f4 0%, #e7f5fb 100%); color: var(--text-dark); min-height: 100vh; padding-bottom: 56px; direction: rtl; }
+    body { background: linear-gradient(180deg, #cbe7f4 0%, #e7f5fb 100%); color: var(--text-dark); min-height: 100vh; padding-bottom: 64px; direction: rtl; }
 
     input, select, textarea {
       width: 100%;
@@ -48,7 +48,6 @@
     textarea { height: auto; min-height: 108px; padding: 12px 14px; line-height: 1.5; resize: vertical; }
     input:focus, select:focus, textarea:focus { border-color: #0a587e; box-shadow: 0 0 0 3px rgba(10, 88, 126, 0.14); }
 
-    /* ===== HEADER ===== */
     .top-header { background: linear-gradient(145deg, #04324d 0%, #0b5d83 45%, #847429 100%); color: #fff; padding: 12px 14px 10px; border-bottom: 3px solid #d4a017; box-shadow: 0 6px 18px rgba(4, 50, 77, 0.28); }
     .header-row-1 { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
     .menu-btn-wrap { display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
@@ -73,12 +72,12 @@
     .btn-activate-worker { background: linear-gradient(135deg, #2d6f7a, #1d5762); color: #fff; }
     .btn-owner { background: var(--gold-btn); color: #fff; border-color: #fde68a; }
 
-    .header-status-row { display: flex; align-items: center; gap: 8px; }
+    .header-status-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .status-chip { background: #e9f5fa; color: #0f3a52; border-radius: 999px; padding: 4px 12px; font-size: 13px; font-weight: 800; }
+    .free-chip { background: #16a34a; color: #fff; border-radius: 999px; padding: 4px 12px; font-size: 12px; font-weight: 900; }
     .time-chip { background: rgba(10, 48, 70, 0.72); border: 1px solid rgba(255,255,255,0.25); color: #f8fafc; border-radius: 999px; padding: 4px 12px; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
     .dot-green { width: 9px; height: 9px; border-radius: 50%; background: #22c55e; display: inline-block; }
 
-    /* ===== RATES STRIP ===== */
     .rates-strip { background: #0a4261; padding: 10px 14px; display: flex; flex-direction: column; gap: 8px; border-bottom: 1px solid rgba(255,255,255,0.12); }
     .rates-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
     .rate-pill { border: 1.5px solid #d4a017; background: rgba(6, 40, 61, 0.85); color: #fff; border-radius: 999px; padding: 5px 12px; font-size: 13px; font-weight: 800; }
@@ -86,14 +85,12 @@
     .rates-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: #e2e8f0; font-weight: 700; }
     .btn-currencies { background: var(--gold-btn); color: #fff; border: none; border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 800; cursor: pointer; }
 
-    /* ===== TABS ===== */
     .tabs-bar { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: #fff; border-bottom: 1px solid var(--border-soft); overflow-x: auto; scrollbar-width: none; }
     .tabs-bar::-webkit-scrollbar { display: none; }
-    .tab-pill { flex-shrink: 0; background: #f0f9fd; border: 1.5px solid #9fd0e3; color: #0f3a52; border-radius: 999px; padding: 8px 16px; font-size: 14px; font-weight: 800; cursor: pointer; white-space: nowrap; position: relative; }
+    .tab-pill { flex-shrink: 0; background: #f0f9fd; border: 1.5px solid #9fd0e3; color: #0f3a52; border-radius: 999px; padding: 8px 16px; font-size: 14px; font-weight: 800; cursor: pointer; white-space: nowrap; }
     .tab-pill.active { background: linear-gradient(135deg, #6e8836, #4f6f36); color: #fff; border-color: #eab308; }
     .badge-count { background: #eab308; color: #063859; border-radius: 999px; padding: 1px 7px; font-size: 11px; font-weight: 900; margin-right: 4px; }
 
-    /* ===== CARDS & GRIDS ===== */
     .main-wrap { padding: 12px; max-width: 780px; margin: 0 auto; }
     .tab-content { display: none; }
     .tab-content.active { display: block; }
@@ -128,43 +125,17 @@
     th { background: #eaf6fb; color: #0f3a52; font-weight: 800; padding: 10px 8px; text-align: center; border-bottom: 1.5px solid #b8dce9; }
     td { padding: 10px 8px; text-align: center; border-bottom: 1px solid #e2f1f7; font-weight: 700; }
 
-    /* ===== CHAT STYLES ===== */
-    .chat-feed {
-      background: #f4fafe;
-      border: 1.5px solid #9fd0e3;
-      border-radius: 16px;
-      padding: 12px;
-      max-height: 390px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    .chat-msg {
-      max-width: 86%;
-      padding: 10px 13px;
-      border-radius: 16px;
-      border: 1.5px solid #b8dce9;
-      background: #fff;
-      box-shadow: 0 3px 8px rgba(10, 88, 126, 0.06);
-    }
-    .chat-msg.owner {
-      align-self: flex-start;
-      background: #fff8e4;
-      border-color: #eab308;
-    }
-    .chat-msg.worker {
-      align-self: flex-end;
-      background: #e9f6fc;
-      border-color: #0a6ea0;
-    }
+    .chat-feed { background: #f4fafe; border: 1.5px solid #9fd0e3; border-radius: 16px; padding: 12px; max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+    .chat-msg { max-width: 86%; padding: 10px 13px; border-radius: 16px; border: 1.5px solid #b8dce9; background: #fff; }
+    .chat-msg.owner { align-self: flex-start; background: #fff8e4; border-color: #eab308; }
+    .chat-msg.worker { align-self: flex-end; background: #e9f6fc; border-color: #0a6ea0; }
     .chat-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; font-weight: 800; color: #0a4261; margin-bottom: 4px; }
     .chat-body { font-size: 15px; font-weight: 700; color: var(--text-dark); line-height: 1.55; word-break: break-word; }
     .chat-compose { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: stretch; }
     @media (max-width: 600px) { .chat-compose { grid-template-columns: minmax(0, 1fr); } }
 
-    /* ===== DRAWER & MODALS ===== */
+    .footer-credits { max-width: 780px; margin: 18px auto 0; padding: 14px; text-align: center; background: #fff; border: 1.5px solid #86bfd4; border-radius: 18px; color: #063859; font-weight: 800; font-size: 13px; line-height: 1.9; }
+
     .modal-back { position: fixed; inset: 0; background: rgba(4, 30, 46, 0.72); display: none; justify-content: center; align-items: flex-start; padding: 14px; z-index: 200; overflow-y: auto; }
     .modal-back.show { display: flex; }
     .drawer-card { background: #fff; border: 3px solid #eab308; border-radius: 22px; width: 100%; max-width: 680px; padding: 16px; box-shadow: 0 18px 40px rgba(0,0,0,0.45); }
@@ -219,6 +190,7 @@
 
     <div class="header-status-row">
       <div class="status-chip" id="roleChip">👷 عامل</div>
+      <div class="free-chip">✨ مجاني حالياً</div>
       <div class="time-chip">
         <span class="dot-green"></span>
         <span id="liveClock">--:--</span>
@@ -244,7 +216,7 @@
     </div>
   </div>
 
-  <!-- ===== 7 TABS ===== -->
+  <!-- ===== TABS ===== -->
   <nav class="tabs-bar">
     <button class="tab-pill active" data-tab="sales" onclick="switchTabByName('sales')">🛒 1. البيع</button>
     <button class="tab-pill" data-tab="debts" onclick="switchTabByName('debts')">📒 2. الديون</button>
@@ -253,6 +225,7 @@
     <button class="tab-pill" data-tab="currencies" onclick="switchTabByName('currencies')">💱 5. العملات</button>
     <button class="tab-pill" data-tab="restore" onclick="switchTabByName('restore')">♻️ 6. الاستعادة</button>
     <button class="tab-pill" data-tab="chat" onclick="switchTabByName('chat')">💬 7. الدردشة <span class="badge-count" id="chatBadge">0</span></button>
+    <button class="tab-pill" data-tab="guide" onclick="switchTabByName('guide')">📖 8. التعليمات</button>
   </nav>
 
   <main class="main-wrap">
@@ -284,45 +257,15 @@
             <button class="btn-outline-pill" onclick="completeSale('deferred')">⚡ المؤجل</button>
           </div>
         </div>
-
         <div class="grid-2">
-          <div>
-            <label class="field-label">طريقة الدفع</label>
-            <select id="payMethod">
-              <option value="cash">بيع كاش (نقدي)</option>
-              <option value="credit">دين / آجل</option>
-            </select>
-          </div>
-          <div>
-            <label class="field-label">اسم الزبون (اختياري في الكاش)</label>
-            <input type="text" id="customerName" placeholder="اختياري في الكاش – مطلوب في الدين" />
-          </div>
+          <div><label class="field-label">طريقة الدفع</label><select id="payMethod"><option value="cash">بيع كاش (نقدي)</option><option value="credit">دين / آجل</option></select></div>
+          <div><label class="field-label">اسم الزبون (اختياري في الكاش)</label><input type="text" id="customerName" placeholder="اختياري في الكاش – مطلوب في الدين" /></div>
+          <div><label class="field-label">عملة الفاتورة</label><select id="invoiceCurrency" onchange="renderCart()"><option value="USD">الدولار الأمريكي (USD)</option><option value="SYP">الليرة السورية (SYP)</option><option value="EUR">اليورو (EUR)</option></select></div>
+          <div><label class="field-label">خصم الفاتورة (USD)</label><input type="number" id="invoiceDiscount" value="0" min="0" step="0.01" oninput="renderCart()" /></div>
         </div>
-
-        <div class="grid-2">
-          <div>
-            <label class="field-label">عملة الفاتورة</label>
-            <select id="invoiceCurrency" onchange="renderCart()">
-              <option value="USD">الدولار الأمريكي (USD)</option>
-              <option value="SYP">الليرة السورية (SYP)</option>
-              <option value="EUR">اليورو (EUR)</option>
-            </select>
-          </div>
-          <div>
-            <label class="field-label">خصم الفاتورة (USD)</label>
-            <input type="number" id="invoiceDiscount" value="0" min="0" step="0.01" oninput="renderCart()" />
-          </div>
-        </div>
-
         <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>الصنف</th><th>النوع</th><th>المباع</th><th>سعر المبيع</th><th>الإجمالي</th><th>حذف</th></tr>
-            </thead>
-            <tbody id="cartBody"></tbody>
-          </table>
+          <table><thead><tr><th>الصنف</th><th>النوع</th><th>المباع</th><th>سعر المبيع</th><th>الإجمالي</th><th>حذف</th></tr></thead><tbody id="cartBody"></tbody></table>
         </div>
-
         <div class="summary-box" id="cartSummaryBox">الإجمالي النهائي: $0.00 | 0 ل.س</div>
         <button class="btn-blue btn-full" onclick="completeSale('completed')">💾 حفظ وإتمام الفاتورة</button>
       </div>
@@ -331,28 +274,14 @@
     <!-- 2. الديون -->
     <section id="tab-debts" class="tab-content">
       <div class="app-card">
-        <div class="card-title" style="margin-bottom:10px;">📒 البيع المؤجل والديون (بحث بالاسم + كشف مجمع + دفعة جزئية)</div>
+        <div class="card-title" style="margin-bottom:10px;">📒 البيع المؤجل والديون</div>
         <div class="grid-2">
-          <div>
-            <label class="field-label">آلية احتساب السعر</label>
-            <select id="debtPricingMode" onchange="renderDebts()">
-              <option value="pinned">السعر بوقت المبيع (ثابت)</option>
-              <option value="live">السعر المتحرك الحالي</option>
-            </select>
-          </div>
-          <div>
-            <label class="field-label">بحث عن الزبون بالاسم</label>
-            <input type="text" id="debtSearch" placeholder="اكتب اسم الزبون للبحث أو اتركه فارغاً" oninput="renderDebts()" />
-          </div>
+          <div><label class="field-label">آلية احتساب السعر</label><select id="debtPricingMode" onchange="renderDebts()"><option value="pinned">السعر بوقت المبيع (ثابت)</option><option value="live">السعر المتحرك الحالي</option></select></div>
+          <div><label class="field-label">بحث عن الزبون بالاسم</label><input type="text" id="debtSearch" placeholder="اكتب اسم الزبون للبحث" oninput="renderDebts()" /></div>
         </div>
         <div class="summary-box" id="debtsTotalBox">إجمالي حسابات المؤجل الظاهرة: $0.00 – 0 ل.س</div>
         <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>التاريخ</th><th>الزبون</th><th>الأصناف المباعة</th><th>المجموع (USD)</th><th>المجموع (SYP)</th><th>دفعة / تراجع</th></tr>
-            </thead>
-            <tbody id="debtsBody"></tbody>
-          </table>
+          <table><thead><tr><th>التاريخ</th><th>الزبون</th><th>الأصناف المباعة</th><th>المجموع (USD)</th><th>المجموع (SYP)</th><th>دفعة</th></tr></thead><tbody id="debtsBody"></tbody></table>
         </div>
       </div>
     </section>
@@ -364,7 +293,6 @@
           <div class="card-title">📦 إضافة مشتريات وجرد الجملة والمخزون</div>
           <button class="btn-cam" onclick="toggleBarcodeScanner()">📷 كاميرا الشراء</button>
         </div>
-
         <div class="grid-2">
           <div><label class="field-label">الباركود</label><input type="text" id="invBarcode" placeholder="اختياري" /></div>
           <div><label class="field-label">اسم الصنف</label><input type="text" id="invName" placeholder="اسم المادة" /></div>
@@ -374,40 +302,16 @@
           <div>
             <label class="field-label">عملة الصنف / الشراء</label>
             <select id="invCurrency">
-              <option value="USD">الدولار الأمريكي (USD)</option>
-              <option value="SYP">الليرة السورية (SYP)</option>
-              <option value="EUR">اليورو (EUR)</option>
-              <option value="AED">الدرهم الإماراتي (AED)</option>
-              <option value="QAR">الريال القطري (QAR)</option>
-              <option value="IQD">الدينار العراقي (IQD)</option>
-              <option value="SAR">الريال السعودي (SAR)</option>
+              <option value="USD">الدولار الأمريكي (USD)</option><option value="SYP">الليرة السورية (SYP)</option><option value="EUR">اليورو (EUR)</option>
+              <option value="AED">الدرهم الإماراتي (AED)</option><option value="QAR">الريال القطري (QAR)</option><option value="IQD">الدينار العراقي (IQD)</option><option value="SAR">الريال السعودي (SAR)</option>
             </select>
           </div>
-          <div>
-            <label class="field-label">نوع الشراء</label>
-            <select id="invType">
-              <option value="جملة">جملة</option>
-              <option value="قطعة">قطعة</option>
-              <option value="وزن">وزن</option>
-            </select>
-          </div>
-          <div>
-            <button class="btn-blue" onclick="addInventoryItem()">➕ ترحيل إلى المخزون</button>
-          </div>
+          <div><label class="field-label">نوع الشراء</label><select id="invType"><option value="جملة">جملة</option><option value="قطعة">قطعة</option><option value="وزن">وزن</option></select></div>
+          <div><button class="btn-blue" onclick="addInventoryItem()">➕ ترحيل إلى المخزون</button></div>
         </div>
-
-        <div class="summary-box" id="inventorySummaryBox">
-          مجموع المشتريات/المخزون الظاهر: $0.00 | 0 ل.س<br />
-          مجموع المبيعات المتوقع للمخزون الظاهر: $0.00 | 0 ل.س
-        </div>
-
+        <div class="summary-box" id="inventorySummaryBox">مجموع المشتريات/المخزون الظاهر: $0.00 | 0 ل.س</div>
         <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>الباركود</th><th>الصنف</th><th>العملة</th><th>الكمية</th><th>الشراء</th><th>المبيع</th><th>بيع</th></tr>
-            </thead>
-            <tbody id="inventoryBody"></tbody>
-          </table>
+          <table><thead><tr><th>الباركود</th><th>الصنف</th><th>العملة</th><th>الكمية</th><th>الشراء</th><th>المبيع</th><th>بيع</th></tr></thead><tbody id="inventoryBody"></tbody></table>
         </div>
       </div>
     </section>
@@ -417,23 +321,11 @@
       <div class="app-card">
         <div class="card-title" style="margin-bottom:10px;">💸 أصناف نفقات المحل مع الجرد التلقائي</div>
         <div class="grid-2">
-          <div><label class="field-label">نوع النفقة</label><input type="text" id="expType" placeholder="مثال: كهرباء، إيجار، صيانة، رواتب" /></div>
+          <div><label class="field-label">نوع النفقة</label><input type="text" id="expType" placeholder="كهرباء، إيجار، صيانة، رواتب" /></div>
           <div><label class="field-label">المبلغ</label><input type="number" id="expAmount" placeholder="0.00" step="0.01" /></div>
+          <div><label class="field-label">العملة</label><select id="expCurrency"><option value="USD">USD</option><option value="SYP">SYP</option><option value="EUR">EUR</option></select></div>
+          <div><button class="btn-gold" onclick="addExpense()">➕ تسجيل وخصم تلقائي</button></div>
         </div>
-        <div class="grid-2">
-          <div>
-            <label class="field-label">العملة</label>
-            <select id="expCurrency">
-              <option value="USD">الدولار الأمريكي (USD)</option>
-              <option value="SYP">الليرة السورية (SYP)</option>
-              <option value="EUR">اليورو (EUR)</option>
-            </select>
-          </div>
-          <div>
-            <button class="btn-gold" onclick="addExpense()">➕ تسجيل وخصم تلقائي</button>
-          </div>
-        </div>
-
         <div class="dashed-box">
           <div class="card-header" style="margin-bottom:8px;">
             <span class="field-label" style="margin:0;">خانات نفقات إضافية:</span>
@@ -442,16 +334,9 @@
           <div id="extraExpensesContainer" class="stack"></div>
           <button class="btn-blue btn-full" onclick="saveExtraExpenses()">حفظ الصفوف الإضافية</button>
         </div>
-
         <div class="summary-box" id="stocktakeBox">الجرد التلقائي: المبيعات $0.00 | النفقات $0.00 | الصافي $0.00</div>
-
         <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>التاريخ</th><th>نوع النفقة</th><th>المبلغ</th><th>العملة</th><th>حالة الجرد</th><th>تراجع / حذف</th></tr>
-            </thead>
-            <tbody id="expensesBody"></tbody>
-          </table>
+          <table><thead><tr><th>التاريخ</th><th>نوع النفقة</th><th>المبلغ</th><th>العملة</th><th>الحالة</th><th>حذف</th></tr></thead><tbody id="expensesBody"></tbody></table>
         </div>
       </div>
     </section>
@@ -459,137 +344,90 @@
     <!-- 5. العملات -->
     <section id="tab-currencies" class="tab-content">
       <div class="app-card">
-        <div class="card-title" style="margin-bottom:10px;">🧮 حاسبة تحويل المبالغ (من الدولار إلى الليرة وبالعكس وباقي العملات)</div>
+        <div class="card-title" style="margin-bottom:10px;">🧮 حاسبة تحويل المبالغ</div>
         <div class="grid-2">
-          <div><label class="field-label">المبلغ المراد حسابه</label><input type="number" id="calcAmount" value="100" oninput="calcCurrency()" /></div>
-          <div>
-            <label class="field-label">من عملة</label>
-            <select id="calcFrom" onchange="calcCurrency()">
-              <option value="USD">الدولار الأمريكي (USD)</option>
-              <option value="SYP">الليرة السورية (SYP)</option>
-              <option value="EUR">اليورو (EUR)</option>
-            </select>
-          </div>
-          <div>
-            <label class="field-label">إلى عملة</label>
-            <select id="calcTo" onchange="calcCurrency()">
-              <option value="USD">الدولار الأمريكي (USD)</option>
-              <option value="SYP">الليرة السورية (SYP)</option>
-              <option value="EUR">اليورو (EUR)</option>
-            </select>
-          </div>
-          <div>
-            <button class="btn-outline-pill" onclick="swapCalcCurrencies()">⇄ عكس</button>
-          </div>
+          <div><label class="field-label">المبلغ</label><input type="number" id="calcAmount" value="100" oninput="calcCurrency()" /></div>
+          <div><label class="field-label">من عملة</label><select id="calcFrom" onchange="calcCurrency()"><option value="USD">USD</option><option value="SYP">SYP</option><option value="EUR">EUR</option></select></div>
+          <div><label class="field-label">إلى عملة</label><select id="calcTo" onchange="calcCurrency()"><option value="USD">USD</option><option value="SYP">SYP</option><option value="EUR">EUR</option></select></div>
+          <div><button class="btn-outline-pill" onclick="swapCalcCurrencies()">⇄ عكس</button></div>
+          <div><label class="field-label">نوع السعر</label><select id="calcRateType" onchange="calcCurrency()"><option value="sell">سعر المبيع</option><option value="buy">سعر الشراء</option></select></div>
+          <div><button class="btn-blue" onclick="copyCalcResult()">📋 نسخ النتيجة</button></div>
         </div>
-        <div class="grid-2">
-          <div>
-            <label class="field-label">نوع السعر</label>
-            <select id="calcRateType" onchange="calcCurrency()">
-              <option value="sell">سعر المبيع</option>
-              <option value="buy">سعر الشراء</option>
-            </select>
-          </div>
-          <div>
-            <button class="btn-blue" onclick="copyCalcResult()">📋 نسخ النتيجة</button>
-          </div>
-        </div>
-        <div class="summary-box" id="calcResultBox">النتيجة: 100.00$ = 100.00$</div>
+        <div class="summary-box" id="calcResultBox">النتيجة: 100.00 USD = 100.00 USD</div>
       </div>
     </section>
 
     <!-- 6. الاستعادة -->
     <section id="tab-restore" class="tab-content">
       <div class="app-card">
-        <div class="card-title" style="margin-bottom:10px;">🔐 استعادة البيانات (رمز تحقق آمن عبر الإيميل أو واتساب)</div>
-        <div class="grid-2">
-          <div>
-            <label class="field-label">طريقة استعادة البيانات</label>
-            <select id="recoveryMethod">
-              <option value="email">عبر الإيميل (إرسال رمز للإيميل)</option>
-              <option value="whatsapp">عبر واتساب</option>
-            </select>
-          </div>
-          <div><label class="field-label">الإيميل المسجّل</label><input type="email" id="recoveryEmail" placeholder="merchant@example.com" /></div>
-        </div>
-        <div class="grid-3">
-          <div><label class="field-label">رمز التحقق (5 دقائق)</label><input type="text" id="recoveryCodeInput" placeholder="6 أرقام" /></div>
-          <div><button class="btn-blue" onclick="sendRecoveryCode()">✉️ إرسال الرمز</button></div>
-          <div><button class="btn-gold" onclick="verifyRecoveryCode()">✓ تأكيد الرمز</button></div>
-        </div>
-      </div>
-
-      <div class="app-card">
-        <div class="card-title" style="margin-bottom:8px;">📊 تصدير ملفات الإكسل القابلة للتحرير وإرسالها للواتساب</div>
+        <div class="card-title" style="margin-bottom:10px;">🔐 استعادة البيانات وتصدير الإكسل</div>
         <div class="summary-box" id="excelMetaBox">سجل الحركات المحلية المحفوظة: 0 حركة</div>
         <div class="stack">
           <button class="btn-gold" onclick="exportExcelAndWhatsApp()">📱 إنشاء Excel وتلقائياً فتح واتساب</button>
-          <button class="btn-blue" onclick="exportCsvFile('all')">📥 إنشاء ملف Excel كامل مجدول (CSV/XLSX)</button>
+          <button class="btn-blue" onclick="exportCsvFile('all')">📥 إنشاء ملف Excel كامل مجدول (CSV)</button>
           <div class="grid-2" style="margin:0;">
             <button class="btn-outline-pill" onclick="exportCsvFile('debts')">📒 تصدير الديون</button>
             <button class="btn-outline-pill" onclick="exportCsvFile('inventory')">📦 تصدير المخزون</button>
           </div>
         </div>
-        <div style="margin-top:12px;">
-          <label class="field-label">اقتراحات حول تطوير البرنامج</label>
-          <textarea id="feedbackText" placeholder="اكتب ملاحظتك أو اقتراحك لتطوير البرنامج..."></textarea>
-          <button class="btn-gold btn-full" onclick="sendFeedbackWhatsApp()">✉️ إرسال الاقتراح</button>
-        </div>
       </div>
     </section>
 
-    <!-- 7. الدردشة بين العمال وصاحب المتجر -->
+    <!-- 7. الدردشة -->
     <section id="tab-chat" class="tab-content">
       <div class="app-card">
         <div class="card-header">
           <div class="card-title">💬 دردشة العمال وصاحب المتجر</div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <div style="display:flex;gap:6px;">
             <button class="btn-outline-pill" onclick="shareChatWhatsApp()">📤 واتساب</button>
             <button class="btn-outline-pill owner-only" onclick="clearChatMessages()">🗑️ مسح</button>
           </div>
         </div>
-
         <div class="grid-3">
-          <div>
-            <label class="field-label">اسم المرسل / الجهاز</label>
-            <input type="text" id="chatSenderName" placeholder="مثال: عامل الصندوق" />
-          </div>
-          <div>
-            <label class="field-label">تصفية الرسائل</label>
-            <select id="chatFilter" onchange="renderChat()">
-              <option value="all">الكل</option>
-              <option value="owner">رسائل المالك</option>
-              <option value="worker">رسائل العمال</option>
-            </select>
-          </div>
-          <div>
-            <label class="field-label">معرّف المتجر (Firebase)</label>
-            <input type="text" id="storeIdInput" value="store_main" onchange="updateStoreId()" />
-          </div>
+          <div><label class="field-label">اسم المرسل</label><input type="text" id="chatSenderName" placeholder="مثال: عامل الصندوق" /></div>
+          <div><label class="field-label">تصفية</label><select id="chatFilter" onchange="renderChat()"><option value="all">الكل</option><option value="owner">المالك</option><option value="worker">العمال</option></select></div>
+          <div><label class="field-label">معرّف المتجر</label><input type="text" id="storeIdInput" value="store_main" onchange="updateStoreId()" /></div>
         </div>
-
         <div class="chat-feed" id="chatFeed"></div>
-
         <div class="chat-compose">
           <input type="text" id="chatInput" placeholder="اكتب رسالة لصاحب المتجر أو للعمال..." onkeydown="if(event.key==='Enter') sendChatMessage()" />
           <button class="btn-gold" onclick="sendChatMessage()">📨 إرسال</button>
         </div>
       </div>
     </section>
+
+    <!-- 8. التعليمات للجميع -->
+    <section id="tab-guide" class="tab-content">
+      <div class="app-card">
+        <div class="card-title" style="margin-bottom:10px;">📖 تعليمات الاستخدام للجميع (المالك والعمال)</div>
+        <div class="summary-box" style="font-weight:700;">
+          • <strong>الوضع المجاني:</strong> البرنامج متاح مجاناً حالياً ويعمل دون إنترنت (Offline-First) عبر حفظ البيانات محلياً.<br />
+          • <strong>وضع العامل:</strong> يتيح البيع ومسح الباركود والدردشة مع إخفاء مفاتيح وإعدادات المالك.<br />
+          • <strong>وضع المالك:</strong> يُفتح برمز PIN الافتراضي (1234) لتعديل أسعار الصرف، إعدادات الدفع، وFirebase.<br />
+          • <strong>الدفع (شام كاش والبطاقة البنكية):</strong> يمكنك الاطلاع على بيانات التحويل المحفوظة من القائمة أو مشاركتها للزبون.
+        </div>
+      </div>
+    </section>
   </main>
+
+  <!-- ===== FOOTER & COPYRIGHT ===== -->
+  <footer class="footer-credits">
+    <div>📖 التعليمات متاحة للجميع في تبويب «8. التعليمات» — البرنامج مجاني حالياً</div>
+    <div>الإصدار الأول — جميع الحقوق محفوظة © <strong>احمد شحاده الشلبي</strong> — تولد دمشق 1992</div>
+  </footer>
 
   <!-- ===== القائمة والإعدادات DRAWER ===== -->
   <div class="modal-back" id="drawerModal">
     <div class="drawer-card">
       <div class="drawer-head">
-        <div class="drawer-title">☰ القائمة والإعدادات</div>
+        <div class="drawer-title">☰ القائمة والإعدادات الخاصة</div>
         <button class="close-x" onclick="closeDrawer()">✕</button>
       </div>
 
       <div class="drawer-section">
-        <div class="field-label">👤 اختيار الدور في الإعدادات (عامل / صاحب المتجر)</div>
+        <div class="field-label">👤 اختيار الدور (عامل / صاحب المتجر)</div>
         <div class="grid-2" style="margin:0;">
-          <button class="btn-gold" onclick="openWorkerQrModal()">📷 كاميرا العامل لتفعيل النسخة</button>
+          <button class="btn-gold" onclick="openWorkerQrModal()">📷 تفعيل وضع العامل</button>
           <select id="drawerRoleSelect" onchange="handleDrawerRoleChange(this.value)">
             <option value="worker">عامل</option>
             <option value="owner">صاحب المتجر</option>
@@ -597,30 +435,23 @@
         </div>
       </div>
 
-      <div class="grid-2" style="margin-bottom:10px;">
-        <button class="btn-blue" onclick="toggleAutoSync()">🔄 تبديل المزامنة التلقائية</button>
-        <button class="btn-blue" onclick="manualSync()">⚡ مزامنة يدوية الآن</button>
-      </div>
-      <div class="stack" style="margin-bottom:12px;">
-        <button class="btn-gold" onclick="exportExcelAndWhatsApp()">📊 إنشاء إكسل اليومي وتلقائياً فتح واتساب</button>
-        <button class="btn-outline-pill" onclick="shareAppLink()">🌐 مشاركة البرنامج عبر مواقع التواصل الاجتماعي</button>
-        <button class="btn-blue" onclick="showToast('وضع العامل يخفي مفاتيح المالك؛ وضع المالك يتيح تعديل الأسعار والنسخ الاحتياطي.')">📖 التعليمات ودليل تفعيل العامل والخزنة</button>
-      </div>
-
       <div class="drawer-section owner-only">
-        <div class="field-label">🌐 1. اللغة والواجهة</div>
-        <select id="langSelect" onchange="showToast('اللغة: ' + this.value)">
-          <option value="ar">العربية (Arabic)</option>
-          <option value="en">English</option>
-          <option value="tr">Türkçe</option>
-        </select>
-      </div>
-
-      <div class="drawer-section owner-only">
-        <div class="field-label">👷 2. ربط جهاز العامل</div>
+        <div class="field-label">✉️ بيانات حساب المالك (النسخة الخاصة)</div>
         <div class="grid-2" style="margin:0;">
-          <div><label class="field-label">إيميل ربط الجهاز</label><input type="email" id="workerEmail" placeholder="worker@store.com" /></div>
-          <div><label class="field-label">كلمة سر الربط (مخفية)</label><input type="password" id="workerPass" placeholder="••••••••" /></div>
+          <div><label class="field-label">إيميل المالك الخاص</label><input type="email" id="ownerEmailInput" placeholder="أدخل بريدك الإلكتروني الخاص" /></div>
+          <div><label class="field-label">حالة الترخيص</label><select id="freeModeSelect" onchange="toggleFreeMode(this.value)"><option value="free">مجاني حالياً (مفعل)</option><option value="vip">نسخة خاصة دائمة</option></select></div>
+        </div>
+      </div>
+
+      <div class="drawer-section owner-only">
+        <div class="field-label">💳 إعدادات الدفع: شام كاش والبطاقة البنكية</div>
+        <div class="grid-2" style="margin:0;">
+          <div><label class="field-label">حساب شام كاش (رقم / باركود / اسم)</label><input type="text" id="shamCashInput" placeholder="مثال: حساب شام كاش - الاسم" /></div>
+          <div><label class="field-label">البطاقة البنكية / الدفع الدولي</label><input type="text" id="bankCardInput" placeholder="مثال: رقم البطاقة أو رابط الدفع" /></div>
+        </div>
+        <div class="grid-2" style="margin-top:8px;margin-bottom:0;">
+          <button class="btn-outline-pill" onclick="copyPaymentInfo()">📋 نسخ بيانات الدفع</button>
+          <button class="btn-gold" onclick="saveSpecialSettings()">💾 حفظ الإعدادات الخاصة</button>
         </div>
       </div>
 
@@ -659,82 +490,61 @@
   <div id="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'tajer_pro_master_v5';
+    const STORAGE_KEY = 'tajer_pro_special_v1';
     const defaultState = {
       storeId: 'store_main',
       role: 'worker',
       pin: '1234',
       autoSync: true,
+      freeMode: 'free',
+      ownerEmail: '',
+      payment: { shamCash: '', bankCard: '' },
       rates: { usdBuy: 14900, usdSell: 15000, eurBuy: 16050, eurSell: 16200 },
       inventory: [
         { barcode: '1001', name: 'سكر 1 كغ', currency: 'USD', qty: 40, cost: 0.9, sell: 1.2, type: 'جملة' },
         { barcode: '1002', name: 'زيت نباتي 1 لتر', currency: 'USD', qty: 25, cost: 1.6, sell: 2.1, type: 'قطعة' }
       ],
-      cart: [],
-      sales: [],
-      debts: [],
-      expenses: [],
-      auditLog: [],
-      messages: [
-        { id: 'm1', role: 'owner', sender: 'صاحب المتجر', text: 'أهلاً بكم، يرجى إرسال أي نقص في المخزون أو طلبات الديون هنا.', time: '08:00 ص' }
-      ],
-      unreadChat: 0,
-      recoveryCode: null,
-      recoveryExpires: 0
+      cart: [], sales: [], debts: [], expenses: [], auditLog: [],
+      messages: [{ id: 'm1', role: 'owner', sender: 'احمد شحاده الشلبي', text: 'أهلاً بكم في تاجر برو — النسخة مجانية حالياً.', time: '08:00 ص', createdAt: Date.now() }],
+      unreadChat: 0
     };
 
     let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || defaultState;
-    let scannerStream = null;
-    let firestoreDb = null;
-    let unsubscribeChat = null;
+    let scannerStream = null, firestoreDb = null, unsubscribeChat = null;
 
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      updateCounts();
-    }
-
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); updateCounts(); }
     function showToast(msg) {
       const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.style.display = 'block';
+      t.textContent = msg; t.style.display = 'block';
       clearTimeout(window._toastTimer);
       window._toastTimer = setTimeout(() => t.style.display = 'none', 2400);
     }
 
-    function updateClock() {
-      const now = new Date();
-      document.getElementById('liveClock').textContent = now.toLocaleTimeString('ar-SY', { hour: '2-digit', minute: '2-digit' });
-    }
-    setInterval(updateClock, 1000);
-    updateClock();
+    function updateClock() { document.getElementById('liveClock').textContent = new Date().toLocaleTimeString('ar-SY', { hour: '2-digit', minute: '2-digit' }); }
+    setInterval(updateClock, 1000); updateClock();
 
     function manualSync() {
       document.getElementById('lastSyncText').textContent = 'مزامنة: ' + new Date().toLocaleTimeString('ar-SY');
       if (firestoreDb) subscribeChatListener();
-      showToast('تمت المزامنة وحفظ الحالة');
+      showToast('تمت المزامنة');
     }
     manualSync();
 
-    function toggleAutoSync() {
-      state.autoSync = !state.autoSync;
-      saveState();
-      showToast(state.autoSync ? 'المزامنة التلقائية مفعلة' : 'تم إيقاف المزامنة التلقائية');
-    }
-
+    function toggleAutoSync() { state.autoSync = !state.autoSync; saveState(); showToast(state.autoSync ? 'المزامنة التلقائية مفعلة' : 'تم إيقاف المزامنة'); }
     function switchTabByName(name) {
       document.querySelectorAll('.tab-content').forEach(s => s.classList.remove('active'));
       document.querySelectorAll('.tab-pill').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
       document.getElementById('tab-' + name).classList.add('active');
       if (name === 'currencies') calcCurrency();
-      if (name === 'chat') {
-        state.unreadChat = 0;
-        saveState();
-        renderChat();
-      }
+      if (name === 'chat') { state.unreadChat = 0; saveState(); renderChat(); }
     }
 
     function openDrawer() {
       document.getElementById('drawerRoleSelect').value = state.role;
+      document.getElementById('ownerEmailInput').value = state.ownerEmail || '';
+      document.getElementById('freeModeSelect').value = state.freeMode || 'free';
+      document.getElementById('shamCashInput').value = state.payment?.shamCash || '';
+      document.getElementById('bankCardInput').value = state.payment?.bankCard || '';
       document.getElementById('cfgUsdBuy').value = state.rates.usdBuy;
       document.getElementById('cfgUsdSell').value = state.rates.usdSell;
       document.getElementById('cfgEurBuy').value = state.rates.eurBuy;
@@ -745,326 +555,189 @@
     function openOwnerPinModal() { document.getElementById('pinModal').classList.add('show'); }
     function closeModal(id) { document.getElementById(id).classList.remove('show'); }
 
-    function handleDrawerRoleChange(val) {
-      if (val === 'owner') { closeDrawer(); openOwnerPinModal(); }
-      else applyRole('worker');
-    }
-
+    function handleDrawerRoleChange(val) { if (val === 'owner') { closeDrawer(); openOwnerPinModal(); } else applyRole('worker'); }
     function verifyPin() {
-      const code = document.getElementById('pinInput').value.trim();
-      if (code === state.pin) {
-        applyRole('owner');
-        document.getElementById('pinInput').value = '';
-        closeModal('pinModal');
-      } else {
-        showToast('رمز PIN غير صحيح');
-      }
+      if (document.getElementById('pinInput').value.trim() === state.pin) {
+        applyRole('owner'); document.getElementById('pinInput').value = ''; closeModal('pinModal');
+      } else showToast('رمز PIN غير صحيح');
     }
-
-    function lockToWorker() { applyRole('worker'); showToast('تم قفل وضع المالك والعودة لوضع العامل'); }
+    function lockToWorker() { applyRole('worker'); showToast('تم قفل وضع المالك'); }
+    function openWorkerQrModal() { applyRole('worker'); showToast('تم تفعيل وضع العامل'); }
 
     function applyRole(role) {
       state.role = role;
       document.body.classList.toggle('role-worker', role === 'worker');
       document.getElementById('roleSubText').textContent = role === 'owner' ? 'الوضع: المالك' : 'الوضع: عامل';
       document.getElementById('roleChip').textContent = role === 'owner' ? '🔑 المالك' : '👷 عامل';
-      const senderInput = document.getElementById('chatSenderName');
-      if (senderInput && !senderInput.value.trim()) {
-        senderInput.value = role === 'owner' ? 'صاحب المتجر' : 'عامل المتجر';
-      }
+      const sender = document.getElementById('chatSenderName');
+      if (sender && !sender.value.trim()) sender.value = role === 'owner' ? 'احمد شحاده الشلبي' : 'عامل المتجر';
       saveState();
     }
 
-    function openWorkerQrModal() {
-      applyRole('worker');
-      showToast('تم تفعيل وضع العامل المقيد وإخفاء بيانات المالك');
-    }
-
-    /* ===== CHAT FUNCTIONS ===== */
-    function updateStoreId() {
-      const val = document.getElementById('storeIdInput').value.trim() || 'store_main';
-      state.storeId = val;
+    function toggleFreeMode(val) { state.freeMode = val; saveState(); showToast('تم تحديث حالة النسخة'); }
+    function saveSpecialSettings() {
+      state.ownerEmail = document.getElementById('ownerEmailInput').value.trim();
+      state.payment = {
+        shamCash: document.getElementById('shamCashInput').value.trim(),
+        bankCard: document.getElementById('bankCardInput').value.trim()
+      };
       saveState();
-      if (firestoreDb) subscribeChatListener();
+      showToast('تم حفظ الإعدادات الخاصة وبيانات الدفع');
+    }
+    function copyPaymentInfo() {
+      const txt = `شام كاش: ${state.payment?.shamCash || '-'}\nالبطاقة البنكية: ${state.payment?.bankCard || '-'}`;
+      navigator.clipboard?.writeText(txt);
+      showToast('تم نسخ بيانات الدفع');
     }
 
+    function updateStoreId() { state.storeId = document.getElementById('storeIdInput').value.trim() || 'store_main'; saveState(); if (firestoreDb) subscribeChatListener(); }
     async function sendChatMessage() {
       const input = document.getElementById('chatInput');
-      const text = input.value.trim();
-      if (!text) return;
-      const sender = document.getElementById('chatSenderName').value.trim() || (state.role === 'owner' ? 'صاحب المتجر' : 'عامل المتجر');
-      const msg = {
-        id: 'msg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        role: state.role,
-        sender,
-        text,
-        time: new Date().toLocaleTimeString('ar-SY', { hour: '2-digit', minute: '2-digit' }),
-        createdAt: Date.now()
-      };
-      state.messages.push(msg);
-      input.value = '';
-      saveState();
-      renderChat();
-
+      const text = input.value.trim(); if (!text) return;
+      const sender = document.getElementById('chatSenderName').value.trim() || (state.role === 'owner' ? 'احمد شحاده الشلبي' : 'عامل المتجر');
+      const msg = { id: 'msg_' + Date.now(), role: state.role, sender, text, time: new Date().toLocaleTimeString('ar-SY', { hour: '2-digit', minute: '2-digit' }), createdAt: Date.now() };
+      state.messages.push(msg); input.value = ''; saveState(); renderChat();
       if (firestoreDb && state.autoSync) {
-        try {
-          await firestoreDb.collection('tajer_pro_chats').doc(state.storeId).collection('messages').doc(msg.id).set(msg);
-        } catch (e) {
-          showToast('حُفظت محلياً؛ تعذر الإرسال السحابي');
-        }
+        try { await firestoreDb.collection('tajer_pro_chats').doc(state.storeId).collection('messages').doc(msg.id).set(msg); } catch (e) {}
       }
     }
-
     function subscribeChatListener() {
       if (!firestoreDb) return;
       if (unsubscribeChat) unsubscribeChat();
-      unsubscribeChat = firestoreDb
-        .collection('tajer_pro_chats')
-        .doc(state.storeId)
-        .collection('messages')
-        .orderBy('createdAt', 'asc')
-        .limit(100)
+      unsubscribeChat = firestoreDb.collection('tajer_pro_chats').doc(state.storeId).collection('messages').orderBy('createdAt', 'asc').limit(100)
         .onSnapshot(snap => {
-          const prevLen = state.messages.length;
+          const prev = state.messages.length;
           state.messages = snap.docs.map(d => d.data());
-          const chatActive = document.getElementById('tab-chat').classList.contains('active');
-          if (!chatActive && state.messages.length > prevLen) {
-            state.unreadChat += (state.messages.length - prevLen);
-          }
-          saveState();
-          renderChat();
+          if (!document.getElementById('tab-chat').classList.contains('active') && state.messages.length > prev) state.unreadChat += (state.messages.length - prev);
+          saveState(); renderChat();
         });
     }
-
     function renderChat() {
       const feed = document.getElementById('chatFeed');
       const filter = document.getElementById('chatFilter').value;
       const list = state.messages.filter(m => filter === 'all' || m.role === filter);
-      if (!list.length) {
-        feed.innerHTML = '<div style="text-align:center;color:#64748b;font-weight:700;padding:18px;">لا توجد رسائل بعد</div>';
-        return;
-      }
-      feed.innerHTML = list.map(m => `
-        <div class="chat-msg ${m.role === 'owner' ? 'owner' : 'worker'}">
-          <div class="chat-meta">
-            <span>${m.role === 'owner' ? '🔑' : '👷'} ${escapeHtml(m.sender)}</span>
-            <span>${escapeHtml(m.time || '')}</span>
-          </div>
-          <div class="chat-body">${escapeHtml(m.text)}</div>
-        </div>
-      `).join('');
+      feed.innerHTML = list.length ? list.map(m => `<div class="chat-msg ${m.role === 'owner' ? 'owner' : 'worker'}"><div class="chat-meta"><span>${m.role === 'owner' ? '🔑' : '👷'} ${esc(m.sender)}</span><span>${esc(m.time || '')}</span></div><div class="chat-body">${esc(m.text)}</div></div>`).join('') : '<div style="text-align:center;color:#64748b;padding:18px;">لا توجد رسائل</div>';
       feed.scrollTop = feed.scrollHeight;
     }
-
-    function clearChatMessages() {
-      if (state.role !== 'owner') return showToast('متاح لصاحب المتجر فقط');
-      if (!confirm('هل تريد مسح سجل الدردشة المحلي؟')) return;
-      state.messages = [];
-      saveState();
-      renderChat();
-      showToast('تم مسح الدردشة');
-    }
-
+    function clearChatMessages() { if (state.role !== 'owner') return showToast('للمالك فقط'); state.messages = []; saveState(); renderChat(); }
     function shareChatWhatsApp() {
       const lines = state.messages.slice(-15).map(m => `[${m.time}] ${m.sender}: ${m.text}`).join('\n');
-      if (!lines) return showToast('لا توجد رسائل للمشاركة');
       window.open('https://wa.me/?text=' + encodeURIComponent('دردشة تاجر برو:\n' + lines), '_blank');
     }
+    function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    }
-
-    /* ===== EXISTING CORE FUNCTIONS ===== */
     function toUsd(amount, currency) {
       const v = Number(amount) || 0;
       if (currency === 'USD') return v;
       if (currency === 'SYP') return v / (state.rates.usdSell || 15000);
       if (currency === 'EUR') return (v * (state.rates.eurSell || 16200)) / (state.rates.usdSell || 15000);
-      if (currency === 'SAR') return v / 3.75;
-      if (currency === 'AED') return v / 3.67;
-      if (currency === 'QAR') return v / 3.64;
-      if (currency === 'IQD') return v / 1310;
+      if (currency === 'SAR') return v / 3.75; if (currency === 'AED') return v / 3.67; if (currency === 'QAR') return v / 3.64; if (currency === 'IQD') return v / 1310;
       return v;
     }
 
     function addByScan() {
-      const q = document.getElementById('scanInput').value.trim();
-      if (!q) return;
+      const q = document.getElementById('scanInput').value.trim(); if (!q) return;
       const item = state.inventory.find(i => i.barcode === q || i.name.includes(q));
-      if (item) addToCart(item);
-      else {
-        document.getElementById('invName').value = q;
-        switchTabByName('inventory');
-        showToast('الصنف غير موجود؛ أكمل بياناته لإضافته');
-      }
+      if (item) addToCart(item); else { document.getElementById('invName').value = q; switchTabByName('inventory'); showToast('أكمل بيانات الصنف'); }
       document.getElementById('scanInput').value = '';
     }
-
     function addToCart(item) {
-      const existing = state.cart.find(c => c.name === item.name);
-      if (existing) existing.qty += 1;
-      else state.cart.push({ name: item.name, type: item.type || 'قطعة', qty: 1, sellUsd: toUsd(item.sell, item.currency), pinnedRate: state.rates.usdSell });
-      renderCart();
-      showToast('تمت إضافة ' + item.name);
+      const ex = state.cart.find(c => c.name === item.name);
+      if (ex) ex.qty += 1; else state.cart.push({ name: item.name, type: item.type || 'قطعة', qty: 1, sellUsd: toUsd(item.sell, item.currency), pinnedRate: state.rates.usdSell });
+      renderCart(); showToast('تمت إضافة ' + item.name);
     }
-
     function renderCart() {
       const cur = document.getElementById('invoiceCurrency').value;
       const disc = Number(document.getElementById('invoiceDiscount').value) || 0;
       const body = document.getElementById('cartBody');
-      if (!state.cart.length) {
-        body.innerHTML = '<tr><td colspan="6" style="color:#64748b;padding:18px;">لا توجد أصناف في الفاتورة حالياً</td></tr>';
-        document.getElementById('cartSummaryBox').textContent = 'الإجمالي النهائي: $0.00 | 0 ل.س';
-        return;
-      }
-      let totalUsd = 0;
-      body.innerHTML = state.cart.map((c, idx) => {
-        const lineUsd = c.qty * c.sellUsd;
-        totalUsd += lineUsd;
-        const unitDisplay = cur === 'SYP' ? Math.round(c.sellUsd * state.rates.usdSell).toLocaleString() + ' ل.س' : '$' + c.sellUsd.toFixed(2);
-        const lineDisplay = cur === 'SYP' ? Math.round(lineUsd * state.rates.usdSell).toLocaleString() + ' ل.س' : '$' + lineUsd.toFixed(2);
-        return `<tr><td>${c.name}</td><td>${c.type}</td><td>${c.qty}</td><td>${unitDisplay}</td><td>${lineDisplay}</td><td><button class="btn-outline-pill" style="height:36px;min-height:36px;" onclick="removeCart(${idx})">حذف</button></td></tr>`;
+      if (!state.cart.length) { body.innerHTML = '<tr><td colspan="6" style="color:#64748b;padding:18px;">لا توجد أصناف</td></tr>'; document.getElementById('cartSummaryBox').textContent = 'الإجمالي النهائي: $0.00 | 0 ل.س'; return; }
+      let sum = 0;
+      body.innerHTML = state.cart.map((c, i) => {
+        const line = c.qty * c.sellUsd; sum += line;
+        const u = cur === 'SYP' ? Math.round(c.sellUsd * state.rates.usdSell).toLocaleString() + ' ل.س' : '$' + c.sellUsd.toFixed(2);
+        const l = cur === 'SYP' ? Math.round(line * state.rates.usdSell).toLocaleString() + ' ل.س' : '$' + line.toFixed(2);
+        return `<tr><td>${c.name}</td><td>${c.type}</td><td>${c.qty}</td><td>${u}</td><td>${l}</td><td><button class="btn-outline-pill" style="height:36px;min-height:36px;" onclick="state.cart.splice(${i},1);renderCart()">حذف</button></td></tr>`;
       }).join('');
-      const netUsd = Math.max(0, totalUsd - disc);
-      const netSyp = Math.round(netUsd * state.rates.usdSell).toLocaleString();
-      document.getElementById('cartSummaryBox').textContent = `الإجمالي النهائي: $${netUsd.toFixed(2)} | ${netSyp} ل.س`;
+      const net = Math.max(0, sum - disc);
+      document.getElementById('cartSummaryBox').textContent = `الإجمالي النهائي: $${net.toFixed(2)} | ${Math.round(net * state.rates.usdSell).toLocaleString()} ل.س`;
     }
-
-    function removeCart(i) { state.cart.splice(i, 1); renderCart(); }
-
     function completeSale(mode) {
       if (!state.cart.length) return showToast('الفاتورة فارغة');
       const method = mode === 'deferred' ? 'credit' : document.getElementById('payMethod').value;
       const customer = document.getElementById('customerName').value.trim() || 'زبون نقدي';
       const disc = Number(document.getElementById('invoiceDiscount').value) || 0;
       const totalUsd = Math.max(0, state.cart.reduce((s, c) => s + c.qty * c.sellUsd, 0) - disc);
-      const pinnedRate = state.rates.usdSell;
-      const itemsText = state.cart.map(c => `${c.name} (${c.qty})`).join('، ');
-      state.cart.forEach(c => {
-        const inv = state.inventory.find(x => x.name === c.name);
-        if (inv) inv.qty = Math.max(0, inv.qty - c.qty);
-      });
-      const entry = { date: new Date().toLocaleDateString('ar-SY'), customer, items: itemsText, totalUsd, paidUsd: method === 'credit' ? 0 : totalUsd, pinnedRate, by: state.role };
-      if (method === 'credit') {
-        if (!document.getElementById('customerName').value.trim()) return showToast('اسم الزبون مطلوب في الدين');
-        state.debts.unshift(entry);
-      } else state.sales.unshift(entry);
-      state.auditLog.unshift({ time: new Date().toISOString(), role: state.role, action: method, totalUsd });
-      state.cart = [];
-      document.getElementById('customerName').value = '';
-      saveState();
-      renderAll();
-      showToast(method === 'credit' ? 'تم تسجيل الفاتورة كدين' : 'تم حفظ الفاتورة');
+      state.cart.forEach(c => { const inv = state.inventory.find(x => x.name === c.name); if (inv) inv.qty = Math.max(0, inv.qty - c.qty); });
+      const entry = { date: new Date().toLocaleDateString('ar-SY'), customer, items: state.cart.map(c => `${c.name} (${c.qty})`).join('، '), totalUsd, paidUsd: method === 'credit' ? 0 : totalUsd, pinnedRate: state.rates.usdSell };
+      if (method === 'credit') { if (!document.getElementById('customerName').value.trim()) return showToast('اسم الزبون مطلوب'); state.debts.unshift(entry); } else state.sales.unshift(entry);
+      state.cart = []; document.getElementById('customerName').value = ''; saveState(); renderAll(); showToast('تم الحفظ');
     }
 
     function addInventoryItem() {
-      const name = document.getElementById('invName').value.trim();
-      const qty = Number(document.getElementById('invQty').value) || 1;
-      const cost = Number(document.getElementById('invCost').value) || 0;
-      const sell = Number(document.getElementById('invSell').value) || cost;
-      const currency = document.getElementById('invCurrency').value;
-      const type = document.getElementById('invType').value;
-      const barcode = document.getElementById('invBarcode').value.trim();
-      if (!name) return showToast('أدخل اسم الصنف');
-      state.inventory.unshift({ barcode, name, currency, qty, cost, sell, type });
-      document.getElementById('invName').value = '';
-      document.getElementById('invBarcode').value = '';
-      saveState();
-      renderInventory();
-      showToast('تم ترحيل الصنف بعملة ' + currency);
+      const name = document.getElementById('invName').value.trim(); if (!name) return showToast('أدخل اسم الصنف');
+      state.inventory.unshift({ barcode: document.getElementById('invBarcode').value.trim(), name, currency: document.getElementById('invCurrency').value, qty: Number(document.getElementById('invQty').value) || 1, cost: Number(document.getElementById('invCost').value) || 0, sell: Number(document.getElementById('invSell').value) || 0, type: document.getElementById('invType').value });
+      document.getElementById('invName').value = ''; document.getElementById('invBarcode').value = ''; saveState(); renderInventory(); showToast('تم الترحيل');
     }
-
     function renderInventory() {
-      const body = document.getElementById('inventoryBody');
-      let costUsdSum = 0, sellUsdSum = 0;
-      body.innerHTML = state.inventory.map((i, idx) => {
-        costUsdSum += toUsd(i.cost, i.currency) * i.qty;
-        sellUsdSum += toUsd(i.sell, i.currency) * i.qty;
+      let costSum = 0, sellSum = 0;
+      document.getElementById('inventoryBody').innerHTML = state.inventory.map((i, idx) => {
+        costSum += toUsd(i.cost, i.currency) * i.qty; sellSum += toUsd(i.sell, i.currency) * i.qty;
         return `<tr><td>${i.barcode || '-'}</td><td>${i.name}</td><td>${i.currency}</td><td>${i.qty}</td><td>${i.cost}</td><td>${i.sell}</td><td><button class="btn-outline-pill" style="height:36px;min-height:36px;" onclick="addToCart(state.inventory[${idx}])">+ بيع</button></td></tr>`;
       }).join('') || '<tr><td colspan="7" style="color:#64748b;padding:18px;">لا توجد أصناف</td></tr>';
-      document.getElementById('inventorySummaryBox').innerHTML =
-        `مجموع المشتريات/المخزون الظاهر: $${costUsdSum.toFixed(2)} | ${Math.round(costUsdSum * state.rates.usdSell).toLocaleString()} ل.س<br />` +
-        `مجموع المبيعات المتوقع للمخزون الظاهر: $${sellUsdSum.toFixed(2)} | ${Math.round(sellUsdSum * state.rates.usdSell).toLocaleString()} ل.س`;
+      document.getElementById('inventorySummaryBox').innerHTML = `مجموع المشتريات/المخزون: $${costSum.toFixed(2)} | ${Math.round(costSum * state.rates.usdSell).toLocaleString()} ل.س<br />المبيعات المتوقعة: $${sellSum.toFixed(2)} | ${Math.round(sellSum * state.rates.usdSell).toLocaleString()} ل.س`;
     }
 
     function renderDebts() {
       const q = (document.getElementById('debtSearch').value || '').trim();
       const mode = document.getElementById('debtPricingMode').value;
       const list = state.debts.filter(d => !q || d.customer.includes(q));
-      let sumUsd = 0;
-      const body = document.getElementById('debtsBody');
-      body.innerHTML = list.map((d, idx) => {
-        const rem = Math.max(0, d.totalUsd - d.paidUsd);
-        const rate = mode === 'pinned' ? d.pinnedRate : state.rates.usdSell;
-        sumUsd += rem;
-        return `<tr><td>${d.date}</td><td>${d.customer}</td><td>${d.items}</td><td>$${rem.toFixed(2)}</td><td>${Math.round(rem * rate).toLocaleString()}</td><td><button class="btn-outline-pill" style="height:36px;min-height:36px;" onclick="payPartialDebt(${idx})">دفعة</button></td></tr>`;
+      let sum = 0;
+      document.getElementById('debtsBody').innerHTML = list.map((d, idx) => {
+        const rem = Math.max(0, d.totalUsd - d.paidUsd); const rate = mode === 'pinned' ? d.pinnedRate : state.rates.usdSell; sum += rem;
+        return `<tr><td>${d.date}</td><td>${d.customer}</td><td>${d.items}</td><td>$${rem.toFixed(2)}</td><td>${Math.round(rem * rate).toLocaleString()}</td><td><button class="btn-outline-pill" style="height:36px;min-height:36px;" onclick="payDebt(${idx})">دفعة</button></td></tr>`;
       }).join('') || '<tr><td colspan="6" style="color:#64748b;padding:18px;">لا توجد ديون</td></tr>';
-      document.getElementById('debtsTotalBox').textContent = `إجمالي حسابات المؤجل الظاهرة: $${sumUsd.toFixed(2)} – ${Math.round(sumUsd * state.rates.usdSell).toLocaleString()} ل.س`;
+      document.getElementById('debtsTotalBox').textContent = `إجمالي حسابات المؤجل الظاهرة: $${sum.toFixed(2)} – ${Math.round(sum * state.rates.usdSell).toLocaleString()} ل.س`;
     }
-
-    function payPartialDebt(idx) {
-      const d = state.debts[idx];
-      const rem = Math.max(0, d.totalUsd - d.paidUsd);
-      const val = prompt(`المتبقي على ${d.customer}: $${rem.toFixed(2)}\nأدخل مبلغ الدفعة (USD):`, rem.toFixed(2));
-      const amt = Number(val);
+    function payDebt(i) {
+      const d = state.debts[i]; const rem = Math.max(0, d.totalUsd - d.paidUsd);
+      const amt = Number(prompt(`المتبقي على ${d.customer}: $${rem.toFixed(2)}`, rem.toFixed(2)));
       if (!amt || amt <= 0) return;
       d.paidUsd += Math.min(rem, amt);
-      state.sales.unshift({ date: new Date().toLocaleDateString('ar-SY'), customer: d.customer, items: 'تسديد دين', totalUsd: amt, paidUsd: amt, pinnedRate: state.rates.usdSell, by: state.role });
-      if (d.paidUsd >= d.totalUsd - 0.001) state.debts.splice(idx, 1);
-      saveState();
-      renderAll();
-      showToast('تم تسجيل الدفعة');
+      state.sales.unshift({ date: new Date().toLocaleDateString('ar-SY'), customer: d.customer, items: 'تسديد دين', totalUsd: amt, paidUsd: amt, pinnedRate: state.rates.usdSell });
+      if (d.paidUsd >= d.totalUsd - 0.001) state.debts.splice(i, 1);
+      saveState(); renderAll();
     }
 
     function addExpense() {
-      const type = document.getElementById('expType').value.trim();
-      const amount = Number(document.getElementById('expAmount').value);
-      const currency = document.getElementById('expCurrency').value;
-      if (!type || !amount) return showToast('أدخل نوع النفقة والمبلغ');
-      state.expenses.unshift({ date: new Date().toLocaleDateString('ar-SY'), type, amount, currency, status: 'مخصوم تلقائياً' });
-      document.getElementById('expType').value = '';
-      document.getElementById('expAmount').value = '';
-      saveState();
-      renderExpenses();
-      showToast('تم تسجيل النفقة وخصمها من الجرد');
+      const type = document.getElementById('expType').value.trim(); const amount = Number(document.getElementById('expAmount').value);
+      if (!type || !amount) return showToast('أدخل البيانات');
+      state.expenses.unshift({ date: new Date().toLocaleDateString('ar-SY'), type, amount, currency: document.getElementById('expCurrency').value, status: 'مخصوم تلقائياً' });
+      document.getElementById('expType').value = ''; document.getElementById('expAmount').value = ''; saveState(); renderExpenses();
     }
-
     function addExtraExpenseRow() {
-      const row = document.createElement('div');
-      row.className = 'extra-exp-row';
-      row.innerHTML = `<input type="text" class="ex-type" placeholder="نوع النفقة" /><input type="number" class="ex-amt" placeholder="المبلغ" step="0.01" /><select class="ex-cur"><option value="SYP">SYP</option><option value="USD">USD</option><option value="EUR">EUR</option></select>`;
-      document.getElementById('extraExpensesContainer').appendChild(row);
+      const r = document.createElement('div'); r.className = 'extra-exp-row';
+      r.innerHTML = `<input type="text" class="ex-type" placeholder="نوع النفقة" /><input type="number" class="ex-amt" placeholder="المبلغ" step="0.01" /><select class="ex-cur"><option value="SYP">SYP</option><option value="USD">USD</option><option value="EUR">EUR</option></select>`;
+      document.getElementById('extraExpensesContainer').appendChild(r);
     }
-
     function saveExtraExpenses() {
       document.querySelectorAll('.extra-exp-row').forEach(r => {
-        const type = r.querySelector('.ex-type').value.trim();
-        const amount = Number(r.querySelector('.ex-amt').value);
-        const currency = r.querySelector('.ex-cur').value || 'SYP';
-        if (type && amount) state.expenses.unshift({ date: new Date().toLocaleDateString('ar-SY'), type, amount, currency, status: 'مخصوم تلقائياً' });
+        const type = r.querySelector('.ex-type').value.trim(); const amount = Number(r.querySelector('.ex-amt').value);
+        if (type && amount) state.expenses.unshift({ date: new Date().toLocaleDateString('ar-SY'), type, amount, currency: r.querySelector('.ex-cur').value, status: 'مخصوم تلقائياً' });
       });
-      document.getElementById('extraExpensesContainer').innerHTML = '';
-      saveState();
-      renderExpenses();
-      showToast('تم حفظ الصفوف الإضافية');
+      document.getElementById('extraExpensesContainer').innerHTML = ''; saveState(); renderExpenses();
     }
-
     function renderExpenses() {
       const salesUsd = state.sales.reduce((s, x) => s + x.totalUsd, 0);
       const expUsd = state.expenses.reduce((s, x) => s + toUsd(x.amount, x.currency), 0);
       const netUsd = salesUsd - expUsd;
       document.getElementById('sypTodayPill').textContent = `🇸🇾 SYP: $${salesUsd.toFixed(2)} / $${netUsd.toFixed(2)}`;
       document.getElementById('stocktakeBox').textContent = `الجرد التلقائي: المبيعات $${salesUsd.toFixed(2)} | النفقات $${expUsd.toFixed(2)} | الصافي $${netUsd.toFixed(2)}`;
-      document.getElementById('expensesBody').innerHTML = state.expenses.map((e, i) => `<tr><td>${e.date}</td><td>${e.type}</td><td>${e.amount}</td><td>${e.currency}</td><td>${e.status}</td><td><button class="btn-outline-pill" style="height:36px;min-height:36px;" onclick="deleteExpense(${i})">حذف</button></td></tr>`).join('') || '<tr><td colspan="6" style="color:#64748b;padding:18px;">لا توجد نفقات</td></tr>';
+      document.getElementById('expensesBody').innerHTML = state.expenses.map((e, i) => `<tr><td>${e.date}</td><td>${e.type}</td><td>${e.amount}</td><td>${e.currency}</td><td>${e.status}</td><td><button class="btn-outline-pill" style="height:36px;min-height:36px;" onclick="state.expenses.splice(${i},1);saveState();renderExpenses()">حذف</button></td></tr>`).join('') || '<tr><td colspan="6" style="color:#64748b;padding:18px;">لا توجد نفقات</td></tr>';
     }
-
-    function deleteExpense(i) { state.expenses.splice(i, 1); saveState(); renderExpenses(); }
 
     function calcCurrency() {
       const amt = Number(document.getElementById('calcAmount').value) || 0;
-      const from = document.getElementById('calcFrom').value;
-      const to = document.getElementById('calcTo').value;
+      const from = document.getElementById('calcFrom').value; const to = document.getElementById('calcTo').value;
       const type = document.getElementById('calcRateType').value;
       const usdRate = type === 'buy' ? state.rates.usdBuy : state.rates.usdSell;
       const eurRate = type === 'buy' ? state.rates.eurBuy : state.rates.eurSell;
@@ -1072,113 +745,49 @@
       const out = to === 'USD' ? inUsd : to === 'SYP' ? inUsd * usdRate : (inUsd * usdRate) / eurRate;
       document.getElementById('calcResultBox').textContent = `النتيجة: ${amt} ${from} = ${to === 'SYP' ? Math.round(out).toLocaleString() : out.toFixed(2)} ${to}`;
     }
-
-    function swapCalcCurrencies() {
-      const f = document.getElementById('calcFrom');
-      const t = document.getElementById('calcTo');
-      [f.value, t.value] = [t.value, f.value];
-      calcCurrency();
-    }
-
+    function swapCalcCurrencies() { const f = document.getElementById('calcFrom'), t = document.getElementById('calcTo'); [f.value, t.value] = [t.value, f.value]; calcCurrency(); }
     function copyCalcResult() { navigator.clipboard?.writeText(document.getElementById('calcResultBox').textContent); showToast('تم نسخ النتيجة'); }
-
-    function sendRecoveryCode() {
-      state.recoveryCode = String(Math.floor(100000 + Math.random() * 900000));
-      state.recoveryExpires = Date.now() + 5 * 60 * 1000;
-      saveState();
-      showToast('رمز التحقق التجريبي: ' + state.recoveryCode);
-    }
-
-    function verifyRecoveryCode() {
-      const code = document.getElementById('recoveryCodeInput').value.trim();
-      if (state.recoveryCode && code === state.recoveryCode && Date.now() < state.recoveryExpires) {
-        applyRole('owner');
-        showToast('تم تأكيد الرمز وتفعيل وضع المالك');
-      } else showToast('الرمز غير صحيح أو منتهي');
-    }
 
     function exportCsvFile(scope) {
       let rows = [['النوع', 'التاريخ', 'البيان', 'القيمة (USD)']];
       if (scope === 'all' || scope === 'debts') state.debts.forEach(d => rows.push(['دين', d.date, d.customer, d.totalUsd - d.paidUsd]));
       if (scope === 'all' || scope === 'inventory') state.inventory.forEach(i => rows.push(['مخزون', '-', i.name, i.sell]));
-      const csv = '\uFEFF' + rows.map(r => r.join(',')).join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `tajer_pro_${scope}.csv`;
-      a.click();
-      showToast('تم تنزيل ملف الجدول');
+      const blob = new Blob(['\uFEFF' + rows.map(r => r.join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `tajer_pro_${scope}.csv`; a.click();
     }
-
     function shareWhatsAppSummary() {
       const salesUsd = state.sales.reduce((s, x) => s + x.totalUsd, 0);
       const debtsUsd = state.debts.reduce((s, x) => s + (x.totalUsd - x.paidUsd), 0);
-      const text = encodeURIComponent(`تقرير تاجر برو\nالمبيعات: $${salesUsd.toFixed(2)}\nالديون: $${debtsUsd.toFixed(2)}`);
-      window.open('https://wa.me/?text=' + text, '_blank');
+      window.open('https://wa.me/?text=' + encodeURIComponent(`تقرير تاجر برو\nالمبيعات: $${salesUsd.toFixed(2)}\nالديون: $${debtsUsd.toFixed(2)}`), '_blank');
     }
-
     function exportExcelAndWhatsApp() { exportCsvFile('all'); shareWhatsAppSummary(); }
-    function shareAppLink() { navigator.clipboard?.writeText(location.href); showToast('تم نسخ رابط التطبيق'); }
-    function sendFeedbackWhatsApp() {
-      const txt = document.getElementById('feedbackText').value.trim();
-      if (!txt) return showToast('اكتب اقتراحك أولاً');
-      window.open('https://wa.me/?text=' + encodeURIComponent('اقتراح تاجر برو: ' + txt), '_blank');
-    }
 
     function saveRatesFromDrawer() {
-      state.rates = {
-        usdBuy: Number(document.getElementById('cfgUsdBuy').value) || 14900,
-        usdSell: Number(document.getElementById('cfgUsdSell').value) || 15000,
-        eurBuy: Number(document.getElementById('cfgEurBuy').value) || 16050,
-        eurSell: Number(document.getElementById('cfgEurSell').value) || 16200
-      };
-      saveState();
-      renderAll();
-      showToast('تم حفظ أسعار الصرف');
+      state.rates = { usdBuy: Number(document.getElementById('cfgUsdBuy').value) || 14900, usdSell: Number(document.getElementById('cfgUsdSell').value) || 15000, eurBuy: Number(document.getElementById('cfgEurBuy').value) || 16050, eurSell: Number(document.getElementById('cfgEurSell').value) || 16200 };
+      saveState(); renderAll(); showToast('تم حفظ الأسعار');
     }
-
     function connectFirebase() {
       try {
         const cfg = JSON.parse(document.getElementById('firebaseConfigJson').value);
         const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(cfg);
-        firestoreDb = app.firestore();
-        subscribeChatListener();
-        showToast('تم تفعيل Firebase ومزامنة الدردشة');
+        firestoreDb = app.firestore(); subscribeChatListener(); showToast('تم تفعيل Firebase');
       } catch (e) { showToast('صيغة JSON غير صحيحة'); }
     }
-
     async function toggleBarcodeScanner() {
       const box = document.getElementById('scannerBox');
-      if (scannerStream) {
-        scannerStream.getTracks().forEach(t => t.stop());
-        scannerStream = null;
-        box.style.display = 'none';
-        return;
-      }
-      try {
-        scannerStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-        document.getElementById('barcodeVideo').srcObject = scannerStream;
-        await document.getElementById('barcodeVideo').play();
-        box.style.display = 'block';
-      } catch (e) { showToast('تعذر فتح الكاميرا'); }
+      if (scannerStream) { scannerStream.getTracks().forEach(t => t.stop()); scannerStream = null; box.style.display = 'none'; return; }
+      try { scannerStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }); document.getElementById('barcodeVideo').srcObject = scannerStream; await document.getElementById('barcodeVideo').play(); box.style.display = 'block'; } catch (e) { showToast('تعذر فتح الكاميرا'); }
     }
 
     function updateCounts() {
-      const count = state.sales.length + state.debts.length + state.expenses.length;
-      document.getElementById('excelMetaBox').textContent = `سجل الحركات المحلية المحفوظة: ${count} حركة`;
+      document.getElementById('excelMetaBox').textContent = `سجل الحركات المحلية المحفوظة: ${state.sales.length + state.debts.length + state.expenses.length} حركة`;
       document.getElementById('chatBadge').textContent = state.unreadChat || state.messages.length;
     }
-
     function renderAll() {
       document.getElementById('storeIdInput').value = state.storeId || 'store_main';
       document.getElementById('usdRatePill').textContent = `💵 USD: ${state.rates.usdBuy.toLocaleString()} / ${state.rates.usdSell.toLocaleString()} ل.س`;
       document.getElementById('eurRatePill').textContent = `EUR: ${state.rates.eurBuy.toLocaleString()} / ${state.rates.eurSell.toLocaleString()}`;
-      renderCart();
-      renderInventory();
-      renderDebts();
-      renderExpenses();
-      renderChat();
-      updateCounts();
+      renderCart(); renderInventory(); renderDebts(); renderExpenses(); renderChat(); updateCounts();
     }
 
     applyRole(state.role);
