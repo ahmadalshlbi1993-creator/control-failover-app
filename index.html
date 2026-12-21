@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#04253a">
 <link id="favIcon" rel="icon" type="image/svg+xml">
 <link id="appleIcon" rel="apple-touch-icon">
-<title>تاجر برو — Tajer Pro (v3.9)</title>
+<title>تاجر برو — Tajer Pro (v4.0)</title>
 <style>
 :root{
   --navy-deep:#031c2e;--navy:#063957;--navy-light:#0b557f;--sky:#18a4e0;
@@ -22,6 +22,17 @@
 }
 *{box-sizing:border-box;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
 body{margin:0;background:var(--bg-grad);color:var(--text);min-height:100vh;padding-bottom:88px}
+
+/* Home Hub vs Dedicated Tab Page */
+body.in-tab .header,
+body.in-tab .rates-bar,
+body.in-tab .tabs{display:none!important}
+.page-bar{display:none;position:sticky;top:0;z-index:220;background:linear-gradient(180deg,#083e5e,#031d2e);color:#fff;padding:8px 10px;border-bottom:2px solid var(--gold-2);align-items:center;justify-content:space-between;gap:8px;box-shadow:0 4px 14px rgba(0,0,0,0.28)}
+body.in-tab .page-bar{display:flex}
+.page-back-btn{height:36px;padding:0 13px;border-radius:11px;border:1.5px solid var(--gold-2);background:var(--gold-grad);color:#031c2e;font-size:13px;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.page-title{font-size:14px;font-weight:900;color:#ffe066;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.page-menu-btn{height:36px;padding:0 11px;border-radius:11px;border:1.5px solid rgba(255,224,102,0.7);background:#073652;color:#fff;font-size:13px;font-weight:800;cursor:pointer}
+
 .header{background:linear-gradient(180deg,#0c527a 0%,#063957 55%,#031f33 100%);color:#fff;padding:9px 4px 8px;border-bottom:3px solid var(--gold-2);box-shadow:0 6px 18px rgba(3,28,46,0.42),inset 0 -2px 6px rgba(0,0,0,0.4)}
 .header-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px}
 .top-right-group{display:flex;align-items:center;gap:8px}
@@ -63,7 +74,6 @@ textarea{min-height:82px;resize:vertical}
 .btn-soft{background:#f2f7fb;color:#063957;border-color:#b8d0e0;box-shadow:0 2px 0 #b8d0e0}
 .summary{background:#f1f7fb;border:1.5px solid #c2d7e6;border-radius:14px;padding:11px 13px;font-size:13px;font-weight:900;line-height:1.85;margin:10px 0;white-space:pre-wrap}
 
-/* Interactive low-stock alert banner shown at top of Sales & Inventory */
 .stock-alert-btn{width:100%;background:#fff4cc;border:2px solid var(--gold-2);color:#5c4100;border-radius:15px;padding:10px 13px;font-size:13px;font-weight:900;margin-bottom:10px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:right;box-shadow:0 4px 10px rgba(184,123,0,0.14)}
 .stock-alert-btn:active{transform:translateY(2px)}
 .stock-alert-txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -120,10 +130,16 @@ body.is-admin .admin-only{display:block}
   .joined-bar{gap:3px}.j-btn .lbl-t{font-size:9.5px;letter-spacing:-.2px}
   .rates-joined{gap:3px}.rates-select,.rate-pill{font-size:10.5px}.tab{font-size:13px}
 }
-@media print{header,.rates-bar,.tabs,.cart-float,#toast,.cam-overlay,.drawer-back,.btn,input,select{display:none!important}.panel{display:block!important}.card{box-shadow:none;border:1px solid #999}}
+@media print{header,.page-bar,.rates-bar,.tabs,.cart-float,#toast,.cam-overlay,.drawer-back,.btn,input,select{display:none!important}.panel{display:block!important}.card{box-shadow:none;border:1px solid #999}}
 </style>
 </head>
 <body>
+<div class="page-bar" id="pageBar">
+ <button type="button" class="page-back-btn" onclick="goHome()">← الرئيسية</button>
+ <span class="page-title" id="pageTitle">التبويب</span>
+ <button type="button" class="page-menu-btn" onclick="toggleDrawer(true)">☰</button>
+</div>
+
 <header class="header">
  <div class="header-top">
   <div class="top-right-group">
@@ -131,7 +147,7 @@ body.is-admin .admin-only{display:block}
    <span class="clock-watermark" id="clockChip">--:--</span>
   </div>
   <div class="brand">
-   <div style="text-align:left"><h1>تاجر برو <small style="background:#ffffff22;padding:1px 5px;border-radius:5px;font-size:10px">v3.9</small></h1><small id="hdrRoleSub">لوحة التاجر</small></div>
+   <div style="text-align:left"><h1>تاجر برو <small style="background:#ffffff22;padding:1px 5px;border-radius:5px;font-size:10px">v4.0</small></h1><small id="hdrRoleSub">لوحة التاجر</small></div>
    <div class="brand-logo" aria-label="أيقونة تاجر برو">
     <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
      <rect width="100" height="100" rx="24" fill="#063957"/><rect x="8" y="8" width="84" height="84" rx="21" fill="none" stroke="#e5b82b" stroke-width="4.5"/>
@@ -160,21 +176,21 @@ body.is-admin .admin-only{display:block}
  </div>
 </div>
 
-<nav class="tabs">
- <button class="tab active" data-tab="sales" onclick="openTab('sales')">🛒 1. البيع</button>
- <button class="tab" data-tab="shortcuts" onclick="openTab('shortcuts')">⚡ اختصارات الأصناف</button>
- <button class="tab" data-tab="dashboard" onclick="openTab('dashboard')">📊 لوحة المتجر</button>
- <button class="tab" data-tab="debts" onclick="openTab('debts')">📒 2. الديون</button>
- <button class="tab" data-tab="inventory" onclick="openTab('inventory')">📦 3. المخزون</button>
- <button class="tab" data-tab="expenses" onclick="openTab('expenses')">💸 4. النفقات</button>
- <button class="tab" data-tab="currencies" onclick="openTab('currencies')">💱 5. العملات</button>
- <button class="tab" data-tab="reports" onclick="openTab('reports')">📈 التقارير</button>
- <button class="tab" data-tab="restore" onclick="openTab('restore')">♻️ 6. النسخ والاستعادة</button>
+<nav class="tabs" id="homeTabs">
+ <button class="tab" data-tab="sales" data-label="🛒 1. البيع" onclick="openTab('sales')">🛒 1. البيع</button>
+ <button class="tab" data-tab="shortcuts" data-label="⚡ اختصارات الأصناف" onclick="openTab('shortcuts')">⚡ اختصارات الأصناف</button>
+ <button class="tab" data-tab="dashboard" data-label="📊 لوحة المتجر" onclick="openTab('dashboard')">📊 لوحة المتجر</button>
+ <button class="tab" data-tab="debts" data-label="📒 2. الديون" onclick="openTab('debts')">📒 2. الديون</button>
+ <button class="tab" data-tab="inventory" data-label="📦 3. المخزون" onclick="openTab('inventory')">📦 3. المخزون</button>
+ <button class="tab" data-tab="expenses" data-label="💸 4. النفقات" onclick="openTab('expenses')">💸 4. النفقات</button>
+ <button class="tab" data-tab="currencies" data-label="💱 5. العملات" onclick="openTab('currencies')">💱 5. العملات</button>
+ <button class="tab" data-tab="reports" data-label="📈 التقارير" onclick="openTab('reports')">📈 التقارير</button>
+ <button class="tab" data-tab="restore" data-label="♻️ 6. النسخ والاستعادة" onclick="openTab('restore')">♻️ 6. النسخ والاستعادة</button>
  <button class="tab" id="chatTabBtn" onclick="openChat()">💬 الدردشة</button>
 </nav>
 
 <main class="wrap">
- <section id="panel-sales" class="panel active">
+ <section id="panel-sales" class="panel">
   <button type="button" class="stock-alert-btn hidden" data-stock-alert onclick="openStockAlertModal()">
    <span class="stock-alert-txt" data-stock-alert-txt>⚠️ تنبيه انخفاض المخزون</span>
    <span class="stock-alert-badge" data-stock-alert-badge>عرض الكل</span>
@@ -459,7 +475,7 @@ const ICON_SVG='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><r
 const ICON_URI='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(ICON_SVG);
 document.getElementById('favIcon').href=ICON_URI;document.getElementById('appleIcon').href=ICON_URI;document.getElementById('copyYear').textContent=new Date().getFullYear();
 
-const KEY='tajer_pro_v3_9',CURRENCY_META={SYP:'الليرة السورية',USD:'الدولار الأمريكي',EUR:'اليورو',TRY:'الليرة التركية',SAR:'الريال السعودي',AED:'الدرهم الإماراتي'};
+const KEY='tajer_pro_v4_0',CURRENCY_META={SYP:'الليرة السورية',USD:'الدولار الأمريكي',EUR:'اليورو',TRY:'الليرة التركية',SAR:'الريال السعودي',AED:'الدرهم الإماراتي'};
 const DEFAULT_DATA={
   role:'worker',pin:'1234',sound:true,autoSync:true,staffName:'',cur1:'SYP',cur2:'USD',
   rates:{SYP:1,USD:15000,EUR:16200,TRY:430,SAR:4000,AED:4080},
@@ -540,12 +556,20 @@ function renderRatesBar(){populateCurrencySelect('cur1Sel',data.cur1);populateCu
 function onCurrencyChange(){data.cur1=document.getElementById('cur1Sel').value;data.cur2=document.getElementById('cur2Sel').value;save();renderRatesBar();renderDashboard()}
 
 function openTab(tab){
+  const btn=document.querySelector(`.tab[data-tab="${tab}"]`);
   document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
   document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+tab));
+  document.getElementById('pageTitle').textContent=btn?.dataset.label||tab;
+  document.body.classList.add('in-tab');
   renderAll();
 }
+function goHome(){
+  document.body.classList.remove('in-tab');
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  renderCart();
+}
 
-/* Low stock helpers & modal */
 function getLowStockItems(){return data.items.filter(i=>Number(i.qty)<=5)}
 function renderStockAlerts(){
   const low=getLowStockItems();
@@ -628,7 +652,7 @@ async function openCamera(targetId){
 }
 function closeCamera(){clearInterval(scanTimer);scanTimer=null;if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}const overlay=document.getElementById('camOverlay'),stage=document.getElementById('camStage');stage.onpointermove=null;stage.onpointerleave=null;stage.style.transform='';overlay.classList.remove('show')}
 
-function buildAuditedReportText(scope='all'){const m=getMetrics(),lines=['تقرير تاجر برو (v3.9) — '+new Date().toLocaleString('ar-SY')];if(scope==='all'||scope==='sales')lines.push(`مبيعات الكاش: ${fmt(m.cashSales)} ل.س | الآجل: ${fmt(m.creditSales)} ل.س | الفواتير: ${data.sales.length}`);if(scope==='all'||scope==='expenses')lines.push(`النفقات: ${fmt(m.exp)} ل.س`);if(scope==='all'||scope==='debts')lines.push(`الديون المتبقية: ${fmt(m.debt)} ل.س (${data.debts.filter(d=>d.rem>0).length} حساب)`);if(scope==='all'||scope==='inventory')lines.push(`جرد المخزون: ${data.items.length} صنف | القيمة بالبيع: ${fmt(m.invRetail)} ل.س`+(isOwnerRole()?` | التكلفة: ${fmt(m.invCost)} ل.س`:''));if(scope==='all'&&isOwnerRole())lines.push(`الربح الإجمالي (كاش): ${fmt(m.profit)} ل.س | الصافي: ${fmt(m.net)} ل.س`);return lines.join('\n')}
+function buildAuditedReportText(scope='all'){const m=getMetrics(),lines=['تقرير تاجر برو (v4.0) — '+new Date().toLocaleString('ar-SY')];if(scope==='all'||scope==='sales')lines.push(`مبيعات الكاش: ${fmt(m.cashSales)} ل.س | الآجل: ${fmt(m.creditSales)} ل.س | الفواتير: ${data.sales.length}`);if(scope==='all'||scope==='expenses')lines.push(`النفقات: ${fmt(m.exp)} ل.س`);if(scope==='all'||scope==='debts')lines.push(`الديون المتبقية: ${fmt(m.debt)} ل.س (${data.debts.filter(d=>d.rem>0).length} حساب)`);if(scope==='all'||scope==='inventory')lines.push(`جرد المخزون: ${data.items.length} صنف | القيمة بالبيع: ${fmt(m.invRetail)} ل.س`+(isOwnerRole()?` | التكلفة: ${fmt(m.invCost)} ل.س`:''));if(scope==='all'&&isOwnerRole())lines.push(`الربح الإجمالي (كاش): ${fmt(m.profit)} ل.س | الصافي: ${fmt(m.net)} ل.س`);return lines.join('\n')}
 function downloadFile(filename,content,mime){const b=new Blob([content],{type:mime}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)}
 function exportJSON(){downloadFile('tajer-pro-backup.json',JSON.stringify(data,null,2),'application/json');toast('تم حفظ نسخة JSON')}
 function importJSON(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{data=mergeDataSafe(JSON.parse(r.result));save();renderAll();toast('تم الاستيراد بنجاح')}catch{toast('ملف JSON غير صالح')}};r.readAsText(f)}
