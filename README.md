@@ -1,10 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>المنصة المؤسسية الموحدة — المرحلة 1 (النواة والواجهات)</title>
+  <title>المنصة المؤسسية الموحدة — هيكل المرحلة 1 (نظيف صرف)</title>
   <style>
     :root {
       --navy-950: #050d1e;
@@ -27,7 +26,7 @@
       padding: 16px;
     }
 
-    .app { max-width: 1200px; margin: 0 auto; display: grid; gap: 16px; }
+    .app { max-width: 1240px; margin: 0 auto; display: grid; gap: 16px; }
 
     .card-3d {
       background: linear-gradient(145deg, rgba(19,45,94,0.92), rgba(5,13,30,0.96));
@@ -44,7 +43,7 @@
       border: 1px solid var(--gold-500); background: rgba(212,175,55,0.15); color: var(--gold-300);
     }
 
-    .tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; }
     .tab-btn {
       min-height: 52px; border-radius: 12px; border: 1px solid rgba(212,175,55,0.35);
       background: var(--navy-900); color: var(--text); font-weight: 700; cursor: pointer;
@@ -76,7 +75,19 @@
       padding: 14px; border-radius: 14px;
       background: rgba(5,13,30,0.7); border: 1px solid rgba(212,175,55,0.28);
     }
-    .stat strong { display: block; font-size: 1.4rem; color: var(--gold-300); margin-top: 4px; }
+    .stat strong { display: block; font-size: 1.25rem; color: var(--gold-300); margin-top: 4px; }
+
+    .preview-frame {
+      margin-top: 12px;
+      padding: 16px;
+      border-radius: 14px;
+      border: 1px dashed rgba(212,175,55,0.45);
+      background: rgba(5,13,30,0.55);
+    }
+    .preview-tag {
+      display: inline-block; padding: 4px 10px; border-radius: 8px; font-size: 0.8rem;
+      background: rgba(148,163,184,0.16); color: var(--muted); margin-bottom: 10px;
+    }
 
     .list { display: grid; gap: 8px; margin-top: 12px; }
     .list-item {
@@ -93,18 +104,21 @@
   <div class="app">
     <header class="card-3d header">
       <div>
-        <h1 class="title">المنصة المؤسسية الموحدة — المرحلة الأولى</h1>
-        <small style="color:var(--muted)">النواة والواجهات (حفظ محلي مؤقت بدون ربط خادم أو Firebase)</small>
+        <h1 class="title">المنصة المؤسسية الموحدة — هيكل المرحلة 1</h1>
+        <small style="color:var(--muted)">بناء نظيف صرف بلا مفاتيح أو أسرار أو ربط سحابي — مع شاشات معاينة جاهزة</small>
       </div>
-      <span class="badge">الوضع: بناء المرحلة 1 (Local Dev)</span>
+      <span class="badge">Skeleton Shell • No Secrets</span>
     </header>
 
     <nav class="tabs">
       <button class="tab-btn active" onclick="switchTab('overview', this)">الرئيسية والهرم</button>
       <button class="tab-btn" onclick="switchTab('units', this)">الوحدات والفروع</button>
       <button class="tab-btn" onclick="switchTab('users', this)">المستخدمون والأدوار</button>
-      <button class="tab-btn" onclick="switchTab('flags', this)">مفاتيح الميزات (تجريبي)</button>
-      <button class="tab-btn" onclick="switchTab('lite', this)">وضع التاجر الفردي</button>
+      <button class="tab-btn" onclick="switchTab('flags', this)">مفاتيح الميزات</button>
+      <button class="tab-btn" onclick="switchTab('messaging', this)">معاينة المراسلة</button>
+      <button class="tab-btn" onclick="switchTab('audit', this)">معاينة الرقابة</button>
+      <button class="tab-btn" onclick="switchTab('reports', this)">معاينة التقارير</button>
+      <button class="tab-btn" onclick="switchTab('lite', this)">التاجر الفردي</button>
     </nav>
 
     <!-- الرئيسية والهرم -->
@@ -124,7 +138,7 @@
             <option value="solo">تاجر بعامل واحد (Lite Mode)</option>
           </select>
         </div>
-        <div style="display:flex;align-items:end;gap:10px">
+        <div style="display:flex;align-items:end">
           <button class="btn-gold" onclick="exportJSON()">تصدير نسخة JSON</button>
         </div>
       </div>
@@ -136,7 +150,7 @@
       <div class="grid-3">
         <div>
           <label>اسم الوحدة / الفرع</label>
-          <input id="unitName" placeholder="مثال: مديرية المالية / فرع دمشق" />
+          <input id="unitName" placeholder="مثال: مديرية / فرع" />
         </div>
         <div>
           <label>المستوى</label>
@@ -160,7 +174,7 @@
       <div class="grid-3">
         <div>
           <label>الاسم</label>
-          <input id="userName" placeholder="مثال: أحمد" />
+          <input id="userName" placeholder="مثال: مستخدم تجريبي" />
         </div>
         <div>
           <label>الدور المبدئي</label>
@@ -178,33 +192,74 @@
       <div id="usersList" class="list"></div>
     </section>
 
-    <!-- مفاتيح الميزات التجريبية -->
+    <!-- مفاتيح الميزات -->
     <section id="tab-flags" class="card-3d hidden">
-      <h2 style="margin-top:0;color:var(--gold-300)">مفاتيح الميزات (واجهة فقط — تُربط بالخادم لاحقاً)</h2>
+      <h2 style="margin-top:0;color:var(--gold-300)">مفاتيح الميزات (معاينة محلية فقط)</h2>
       <div id="flagsList" class="grid-2"></div>
     </section>
 
-    <!-- وضع التاجر الفردي -->
+    <!-- معاينة المراسلة -->
+    <section id="tab-messaging" class="card-3d hidden">
+      <h2 style="margin-top:0;color:var(--gold-300)">شاشة معاينة المراسلة والإشعارات الهرمية</h2>
+      <div class="preview-frame">
+        <span class="preview-tag">Placeholder UI • غير مرتبط بخادم</span>
+        <div class="grid-3">
+          <div class="stat">قنوات البث السيادي<strong>معطلة (معاينة)</strong></div>
+          <div class="stat">سلاسل العمل واللجان<strong>فارغة</strong></div>
+          <div class="stat">إشعارات الطوارئ<strong>جاهزة للربط</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- معاينة الرقابة -->
+    <section id="tab-audit" class="card-3d hidden">
+      <h2 style="margin-top:0;color:var(--gold-300)">شاشة معاينة الرقابة وسجل التدقيق</h2>
+      <div class="preview-frame">
+        <span class="preview-tag">Placeholder UI • سجل غير قابل للتعديل يُفعّل لاحقاً</span>
+        <div class="grid-3">
+          <div class="stat">تنبيهات تضارب المصالح<strong>0</strong></div>
+          <div class="stat">محاولات الوصول المحجوبة<strong>0</strong></div>
+          <div class="stat">مراجعات Break-Glass<strong>0</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- معاينة التقارير -->
+    <section id="tab-reports" class="card-3d hidden">
+      <h2 style="margin-top:0;color:var(--gold-300)">شاشة معاينة التقارير والامتثال</h2>
+      <div class="preview-frame">
+        <span class="preview-tag">Placeholder UI • جاهزة لحقن القوالب</span>
+        <div class="grid-3">
+          <div class="stat">تقارير الأداء الهرمي<strong>قيد التجهيز</strong></div>
+          <div class="stat">كشوف المطابقة المالية<strong>قيد التجهيز</strong></div>
+          <div class="stat">التصدير الموقّع<strong>مؤجل للمرحلة النهائية</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- التاجر الفردي -->
     <section id="tab-lite" class="card-3d hidden">
-      <h2 style="margin-top:0;color:var(--gold-300)">معاينة وضع التاجر ذي العامل الواحد (Lite Mode)</h2>
-      <p style="color:var(--muted);margin-top:0">واجهة مبسطة خالية من التعقيدات الوزارية، جاهزة للربط مع الفواتير والديون في المراحل القادمة.</p>
-      <div class="grid-3">
-        <div class="stat">حالة العامل اليوم<strong>جاهز للمعاينة</strong></div>
-        <div class="stat">العهدة والمبيعات<strong>0.00 (وضع تجريبي)</strong></div>
-        <div class="stat">المزامنة السحابية<strong>مؤجلة للمرحلة 3</strong></div>
+      <h2 style="margin-top:0;color:var(--gold-300)">شاشة معاينة التاجر ذي العامل الواحد (Lite Mode)</h2>
+      <div class="preview-frame">
+        <span class="preview-tag">Placeholder UI • واجهة مبسطة</span>
+        <div class="grid-3">
+          <div class="stat">حالة العامل<strong>معاينة</strong></div>
+          <div class="stat">المبيعات والعهدة<strong>0.00</strong></div>
+          <div class="stat">الربط المحاسبي<strong>مؤجل</strong></div>
+        </div>
       </div>
     </section>
   </div>
 
   <script>
-    const STORAGE_KEY = "unified_platform_phase1_v1";
+    const STORAGE_KEY = "unified_platform_clean_shell_v1";
     const FLAG_DEFS = [
       { key: "pos", label: "نقطة البيع والفواتير" },
       { key: "messaging", label: "المراسلة الهرمية" },
       { key: "notifications", label: "الإشعارات الفورية" },
       { key: "audit", label: "سجل التدقيق والرقابة" },
-      { key: "exports", label: "التصدير والطباعة" },
-      { key: "cloudSync", label: "الربط السحابي (المرحلة 3)" }
+      { key: "reports", label: "التقارير والامتثال" },
+      { key: "cloudSync", label: "الربط السحابي (المرحلة الأخيرة)" }
     ];
 
     let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {
@@ -214,12 +269,12 @@
         { id: 2, name: "متجر تجريبي (عامل واحد)", level: "متجر فردي" }
       ],
       users: [
-        { id: 1, name: "مالك النظام", role: "مالك / مرجعية" },
-        { id: 2, name: "مراقب داخلي", role: "مراقب مستقل" }
+        { id: 1, name: "مرجعية النظام", role: "مالك / مرجعية" },
+        { id: 2, name: "مراقب مستقل", role: "مراقب مستقل" }
       ],
       flags: {
         pos: false, messaging: false, notifications: false,
-        audit: false, exports: true, cloudSync: false
+        audit: false, reports: false, cloudSync: false
       }
     };
 
@@ -268,32 +323,24 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "unified-platform-phase1.json";
+      a.download = "unified-platform-clean-shell.json";
       a.click();
       URL.revokeObjectURL(url);
     }
 
     function render() {
-      const scopeMap = {
-        state: "دولة / وزارة",
-        enterprise: "شركة / مجموعة",
-        solo: "تاجر بعامل واحد"
-      };
+      const scopeMap = { state: "دولة / وزارة", enterprise: "شركة / مجموعة", solo: "تاجر بعامل واحد" };
       document.getElementById("scopeSelect").value = state.scope;
       document.getElementById("statScope").textContent = scopeMap[state.scope] || state.scope;
       document.getElementById("statUnits").textContent = state.units.length;
       document.getElementById("statUsers").textContent = state.users.length;
 
       document.getElementById("unitsList").innerHTML = state.units.map(u => `
-        <div class="list-item">
-          <div><strong>${u.name}</strong><div style="color:var(--muted);font-size:0.85rem">${u.level}</div></div>
-        </div>
+        <div class="list-item"><div><strong>${u.name}</strong><div style="color:var(--muted);font-size:0.85rem">${u.level}</div></div></div>
       `).join("");
 
       document.getElementById("usersList").innerHTML = state.users.map(u => `
-        <div class="list-item">
-          <div><strong>${u.name}</strong><div style="color:var(--muted);font-size:0.85rem">${u.role}</div></div>
-        </div>
+        <div class="list-item"><div><strong>${u.name}</strong><div style="color:var(--muted);font-size:0.85rem">${u.role}</div></div></div>
       `).join("");
 
       document.getElementById("flagsList").innerHTML = FLAG_DEFS.map(f => {
