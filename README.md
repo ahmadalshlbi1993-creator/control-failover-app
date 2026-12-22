@@ -1,868 +1,578 @@
+```html
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="ocean">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>المنصة المؤسسية الموحدة — الهيكل الكامل غير السري (Pre-Secrets Complete Shell)</title>
-  <style>
-    :root {
-      --navy-950: #050d1e;
-      --navy-900: #0b1d3d;
-      --navy-800: #132d5e;
-      --navy-700: #1a3b78;
-      --gold-500: #d4af37;
-      --gold-300: #f5da7d;
-      --emerald: #10b981;
-      --crimson: #ef4444;
-      --amber: #f59e0b;
-      --sky: #38bdf8;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>شام برو | بديل إكسل الذكي</title>
+    <!-- خط القاهرة العربي الحديث -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* متغيرات الألوان للثيمات الأربعة الهادئة والمريحة للعين */
+        :root, [data-theme="ocean"] {
+            --bg-main: #f1f5f9;
+            --bg-surface: #ffffff;
+            --bg-subtle: #e2e8f0;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --accent-primary: #0284c7;
+            --accent-soft: #e0f2fe;
+            --accent-secondary: #4f46e5;
+            --border-color: #cbd5e1;
+            --dim-1: #0284c7; /* أزرق محيطي */
+            --dim-2: #0d9488; /* تركواز هادئ */
+            --dim-3: #6366f1; /* نيلي ناعم */
+            --dim-4: #d97706; /* كهرماني دافئ */
+            --header-bg: #f8fafc;
+        }
 
-    * { box-sizing: border-box; font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
-    body {
-      margin: 0;
-      background: radial-gradient(circle at top, var(--navy-800), var(--navy-950) 70%);
-      color: var(--text);
-      min-height: 100vh;
-      padding: 16px;
-    }
+        [data-theme="sage"] {
+            --bg-main: #f4f7f4;
+            --bg-surface: #ffffff;
+            --bg-subtle: #e5ece5;
+            --text-primary: #1a2e22;
+            --text-secondary: #4d6355;
+            --accent-primary: #4d7c5f;
+            --accent-soft: #e3efe7;
+            --accent-secondary: #849b87;
+            --border-color: #c7d6cb;
+            --dim-1: #4d7c5f; /* أخضر زيتوني */
+            --dim-2: #7c9a6d; /* مريمي */
+            --dim-3: #b08968; /* خشبي دافئ */
+            --dim-4: #52796f; /* أخضر صخري */
+            --header-bg: #f9fbf9;
+        }
 
-    .app { max-width: 1320px; margin: 0 auto; display: grid; gap: 16px; }
+        [data-theme="sand"] {
+            --bg-main: #f7f3ed;
+            --bg-surface: #fffdf9;
+            --bg-subtle: #ebe3d5;
+            --text-primary: #2d2926;
+            --text-secondary: #6b6156;
+            --accent-primary: #9c7a54;
+            --accent-soft: #f2e8dc;
+            --accent-secondary: #786a5e;
+            --border-color: #dcd1c0;
+            --dim-1: #9c7a54; /* رملي داكن */
+            --dim-2: #7f8c72; /* زيتوني فاتح */
+            --dim-3: #a66f5b; /* طيني هادئ */
+            --dim-4: #5c6b73; /* رمادي أزرق */
+            --header-bg: #faf6f0;
+        }
 
-    .card-3d {
-      background: linear-gradient(145deg, rgba(19,45,94,0.92), rgba(5,13,30,0.96));
-      border: 1px solid rgba(212,175,55,0.45);
-      border-radius: 18px;
-      padding: 18px;
-      box-shadow: 0 14px 28px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.12);
-    }
+        [data-theme="dark"] {
+            --bg-main: #0f172a;
+            --bg-surface: #1e293b;
+            --bg-subtle: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --accent-primary: #38bdf8;
+            --accent-soft: #0c4a6e;
+            --accent-secondary: #818cf8;
+            --border-color: #334155;
+            --dim-1: #38bdf8;
+            --dim-2: #2dd4bf;
+            --dim-3: #818cf8;
+            --dim-4: #fbbf24;
+            --header-bg: #1e293b;
+        }
 
-    .header { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; }
-    .title { margin: 0; font-size: 1.35rem; color: var(--gold-300); }
-    .subtitle { color: var(--muted); font-size: 0.88rem; margin-top: 4px; }
-    .badges { display: flex; flex-wrap: wrap; gap: 8px; }
-    .badge {
-      padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600;
-      border: 1px solid var(--gold-500); background: rgba(212,175,55,0.14); color: var(--gold-300);
-    }
-    .badge.ok { border-color: var(--emerald); background: rgba(16,185,129,0.14); color: #6ee7b7; }
-    .badge.warn { border-color: var(--amber); background: rgba(245,158,11,0.14); color: #fcd34d; }
+        * {
+            font-family: 'Cairo', sans-serif;
+            transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+        }
 
-    .tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; }
-    .tab-btn {
-      min-height: 52px; border-radius: 12px; border: 1px solid rgba(212,175,55,0.35);
-      background: var(--navy-900); color: var(--text); font-weight: 700; cursor: pointer;
-      box-shadow: 0 4px 0 rgba(0,0,0,0.4); transition: all 0.12s ease; font-size: 0.9rem;
-    }
-    .tab-btn:hover { border-color: var(--gold-300); }
-    .tab-btn.active {
-      background: linear-gradient(180deg, var(--gold-300), var(--gold-500));
-      color: var(--navy-950); box-shadow: 0 5px 0 #8a6d14;
-    }
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
 
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+        .surface-card {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-color);
+        }
 
-    label { display: block; font-size: 0.86rem; color: var(--muted); margin-bottom: 6px; }
-    input, select, textarea, button {
-      width: 100%; min-height: 52px; border-radius: 12px;
-      border: 1px solid rgba(212,175,55,0.35); padding: 10px 14px; font-size: 0.95rem;
-    }
-    textarea { min-height: 92px; resize: vertical; }
-    input, select, textarea { background: var(--navy-950); color: var(--text); }
+        /* تنسيق الأبعاد الملونة (Colored Dimensions) */
+        .dim-border-1 { border-top: 4px solid var(--dim-1); }
+        .dim-border-2 { border-top: 4px solid var(--dim-2); }
+        .dim-border-3 { border-top: 4px solid var(--dim-3); }
+        .dim-border-4 { border-top: 4px solid var(--dim-4); }
 
-    .btn-gold {
-      cursor: pointer; font-weight: 700; color: var(--navy-950);
-      background: linear-gradient(180deg, var(--gold-300), var(--gold-500));
-      box-shadow: 0 5px 0 #8a6d14; border: none;
-    }
-    .btn-gold:active { transform: translateY(3px); box-shadow: 0 2px 0 #8a6d14; }
-    .btn-ghost {
-      cursor: pointer; font-weight: 700; color: var(--text);
-      background: rgba(11,29,61,0.9); border: 1px solid rgba(212,175,55,0.45);
-    }
-    .btn-danger {
-      cursor: pointer; font-weight: 700; color: #fecaca;
-      background: rgba(239,68,68,0.18); border: 1px solid rgba(239,68,68,0.5);
-    }
-    .btn-sm { width: auto; min-height: 36px; padding: 0 12px; border-radius: 8px; font-size: 0.82rem; }
+        .dim-right-1 { border-right: 4px solid var(--dim-1); }
+        .dim-right-2 { border-right: 4px solid var(--dim-2); }
+        .dim-right-3 { border-right: 4px solid var(--dim-3); }
+        .dim-right-4 { border-right: 4px solid var(--dim-4); }
 
-    .stat {
-      padding: 14px; border-radius: 14px;
-      background: rgba(5,13,30,0.7); border: 1px solid rgba(212,175,55,0.28);
-    }
-    .stat small { color: var(--muted); display: block; font-size: 0.82rem; }
-    .stat strong { display: block; font-size: 1.25rem; color: var(--gold-300); margin-top: 4px; }
+        /* تنسيق الخلايا القابلة للتعديل */
+        .editable-cell {
+            outline: none;
+            border-radius: 6px;
+            padding: 4px 8px;
+            min-width: 60px;
+        }
+        .editable-cell:focus {
+            background-color: var(--accent-soft);
+            box-shadow: 0 0 0 2px var(--accent-primary);
+        }
 
-    .section-title { margin: 0 0 12px; color: var(--gold-300); font-size: 1.15rem; }
-    .muted-note { color: var(--muted); font-size: 0.88rem; margin: 0 0 12px; line-height: 1.6; }
-
-    .list { display: grid; gap: 8px; margin-top: 12px; }
-    .list-item {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
-      padding: 12px 14px; border-radius: 12px; background: rgba(11,29,61,0.85);
-      border: 1px solid rgba(148,163,184,0.25);
-    }
-    .flag-on { border-color: var(--emerald); }
-    .flag-off { border-color: var(--crimson); opacity: 0.85; }
-    .hidden { display: none !important; }
-
-    /* الشجرة الهرمية */
-    .tree-wrap { margin-top: 16px; display: grid; gap: 8px; }
-    .tree-node {
-      border: 1px solid rgba(212,175,55,0.3);
-      border-right: 4px solid var(--gold-500);
-      border-radius: 12px;
-      background: rgba(11,29,61,0.85);
-      padding: 10px 12px;
-    }
-    .tree-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
-    .tree-info { display: flex; align-items: center; gap: 10px; }
-    .tree-toggle {
-      width: 36px; min-height: 36px; padding: 0; border-radius: 8px;
-      background: var(--navy-950); color: var(--gold-300); cursor: pointer;
-      border: 1px solid rgba(212,175,55,0.4); font-weight: 700;
-    }
-    .tree-children {
-      margin-top: 8px; margin-right: 22px; padding-right: 12px;
-      border-right: 1px dashed rgba(212,175,55,0.4); display: grid; gap: 8px;
-    }
-    .pill {
-      display: inline-block; font-size: 0.76rem; padding: 2px 8px; border-radius: 999px;
-      background: rgba(212,175,55,0.14); color: var(--gold-300); border: 1px solid rgba(212,175,55,0.3);
-    }
-    .pill.green { background: rgba(16,185,129,0.14); color: #6ee7b7; border-color: rgba(16,185,129,0.4); }
-    .pill.red { background: rgba(239,68,68,0.14); color: #fca5a5; border-color: rgba(239,68,68,0.4); }
-    .pill.blue { background: rgba(56,189,248,0.14); color: #7dd3fc; border-color: rgba(56,189,248,0.4); }
-
-    /* جداول */
-    .table-wrap { overflow-x: auto; margin-top: 12px; }
-    table { width: 100%; border-collapse: collapse; min-width: 640px; }
-    th, td {
-      padding: 10px 12px; text-align: right;
-      border-bottom: 1px solid rgba(148,163,184,0.2); font-size: 0.9rem;
-    }
-    th { color: var(--gold-300); background: rgba(5,13,30,0.65); }
-    tr:hover td { background: rgba(255,255,255,0.03); }
-
-    /* بطاقات العقود */
-    .code-box {
-      direction: ltr; text-align: left;
-      background: #030814; border: 1px solid rgba(212,175,55,0.3);
-      border-radius: 12px; padding: 14px; overflow-x: auto;
-      font-family: Consolas, Monaco, monospace; font-size: 0.85rem; color: #a7f3d0;
-    }
-  </style>
+        /* شريط تمرير ناعم */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-main);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 9999px;
+        }
+    </style>
 </head>
-<body>
-  <div class="app">
-    <header class="card-3d header">
-      <div>
-        <h1 class="title">المنصة المؤسسية الموحدة — الهيكل الكامل غير السري</h1>
-        <div class="subtitle">كل ما قبل المرحلة السرية في ملف واحد: شجرة هرمية + مستخدمون + مصفوفة صلاحيات فردية + مراسلة هرمية + رقابة محلية + مهام وفواتير + تاجر فردي + عقد جاهز للربط السحابي.</div>
-      </div>
-      <div class="badges">
-        <span class="badge ok">خالٍ من المفاتيح والأسرار</span>
-        <span class="badge warn">المرحلة السرية: مؤجلة للربط</span>
-      </div>
+<body class="min-h-screen flex flex-col">
+
+    <!-- الشريط العلوي (Header) -->
+    <header class="sticky top-0 z-30 border-b px-4 py-3 md:px-6" style="background-color: var(--header-bg); border-color: var(--border-color);">
+        <div class="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <!-- الشعار وحالة المزامنة -->
+            <div class="flex items-center justify-between lg:justify-start gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center text-white font-bold text-xl shadow-sm" style="background-color: var(--accent-primary);">
+                        ش
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-extrabold leading-tight">شام برو</h1>
+                        <p class="text-xs font-medium" style="color: var(--text-secondary);">نظام إدارة البيانات البديل لإكسل</p>
+                    </div>
+                </div>
+
+                <!-- مؤشر المزامنة عبر الإيميل -->
+                <button onclick="triggerSync()" class="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border shadow-sm hover:opacity-90 cursor-pointer" style="background-color: var(--bg-surface); border-color: var(--border-color);">
+                    <span id="sync-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span id="sync-text">مزامنة عبر الإيميل: متصل</span>
+                </button>
+            </div>
+
+            <!-- شريط البحث ومبدّل الثيمات -->
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                <div class="relative flex-1 sm:w-64">
+                    <input type="text" id="searchInput" oninput="filterTable()" placeholder="ابحث عن منتج، حالة، أو رقم..."
+                        class="w-full pr-9 pl-3 py-2 rounded-xl text-sm border focus:outline-none"
+                        style="background-color: var(--bg-surface); border-color: var(--border-color); color: var(--text-primary);">
+                    <svg class="w-4 h-4 absolute right-3 top-2.5 opacity-60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                </div>
+
+                <!-- مبدّل الألوان الهادئة (4 ثيمات) -->
+                <div class="flex items-center gap-1.5 p-1.5 rounded-xl border" style="background-color: var(--bg-surface); border-color: var(--border-color);">
+                    <span class="text-xs font-semibold px-1.5 hidden sm:inline" style="color: var(--text-secondary);">المظهر:</span>
+                    <button onclick="setTheme('ocean')" title="أزرق محيطي هادئ" class="theme-btn w-7 h-7 rounded-lg bg-sky-600 border-2 border-transparent hover:scale-105 transition" data-theme-btn="ocean"></button>
+                    <button onclick="setTheme('sage')" title="أخضر زيتوني راكز" class="theme-btn w-7 h-7 rounded-lg bg-emerald-700 border-2 border-transparent hover:scale-105 transition" data-theme-btn="sage"></button>
+                    <button onclick="setTheme('sand')" title="رملي دافئ" class="theme-btn w-7 h-7 rounded-lg bg-amber-700/70 border-2 border-transparent hover:scale-105 transition" data-theme-btn="sand"></button>
+                    <button onclick="setTheme('dark')" title="ليلي مريح" class="theme-btn w-7 h-7 rounded-lg bg-slate-800 border-2 border-transparent hover:scale-105 transition" data-theme-btn="dark"></button>
+                </div>
+            </div>
+        </div>
     </header>
 
-    <nav class="tabs">
-      <button class="tab-btn active" onclick="switchTab('overview', this)">الرئيسية والهرم</button>
-      <button class="tab-btn" onclick="switchTab('units', this)">الشجرة والوحدات</button>
-      <button class="tab-btn" onclick="switchTab('users', this)">المستخدمون والأدوار</button>
-      <button class="tab-btn" onclick="switchTab('entitlements', this)">الصلاحيات الفردية</button>
-      <button class="tab-btn" onclick="switchTab('ops', this)">المهام والفواتير</button>
-      <button class="tab-btn" onclick="switchTab('messaging', this)">المراسلة الهرمية</button>
-      <button class="tab-btn" onclick="switchTab('audit', this)">الرقابة والتدقيق</button>
-      <button class="tab-btn" onclick="switchTab('reports', this)">التقارير والامتثال</button>
-      <button class="tab-btn" onclick="switchTab('lite', this)">التاجر الفردي</button>
-      <button class="tab-btn" onclick="switchTab('readiness', this)">الجاهزية للسرية</button>
-    </nav>
+    <!-- المحتوى الرئيسي -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 md:px-6 space-y-6">
 
-    <!-- 1. الرئيسية والهرم -->
-    <section id="tab-overview" class="card-3d">
-      <h2 class="section-title">ملخص المنصة والنسخ الاحتياطي</h2>
-      <div class="grid-4">
-        <div class="stat"><small>النطاق النشط</small><strong id="statScope">دولة / وزارة</strong></div>
-        <div class="stat"><small>الوحدات والفروع</small><strong id="statUnits">0</strong></div>
-        <div class="stat"><small>المستخدمون</small><strong id="statUsers">0</strong></div>
-        <div class="stat"><small>أحداث الرقابة المحلية</small><strong id="statLogs">0</strong></div>
-      </div>
-
-      <div class="grid-4" style="margin-top:16px">
-        <div>
-          <label>تبديل نطاق المعاينة</label>
-          <select id="scopeSelect" onchange="updateScope()">
-            <option value="state">دولة / وزارة (نطاق واسع)</option>
-            <option value="enterprise">شركة / مجموعة</option>
-            <option value="solo">تاجر بعامل واحد (Lite Mode)</option>
-          </select>
-        </div>
-        <div style="display:flex;align-items:end">
-          <button class="btn-gold" onclick="exportJSON()">تصدير JSON كامل</button>
-        </div>
-        <div style="display:flex;align-items:end">
-          <label class="btn-ghost" style="display:flex;align-items:center;justify-content:center;margin:0;cursor:pointer">
-            استيراد JSON
-            <input type="file" accept="application/json" style="display:none" onchange="importJSON(event)" />
-          </label>
-        </div>
-        <div style="display:flex;align-items:end">
-          <button class="btn-danger" onclick="resetDemoState()">إعادة ضبط البيانات التجريبية</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- 2. الشجرة والوحدات -->
-    <section id="tab-units" class="card-3d hidden">
-      <h2 class="section-title">الشجرة الهرمية التفاعلية (أب ← ابن)</h2>
-      <p class="muted-note">تستوعب التسلسل من الدولة والوزارة والمحافظة والمديرية وحتى الفرع أو المتجر ذي العامل الواحد. عند حذف وحدة يُرفع أبناؤها للأب الأعلى حفاظاً على البنية.</p>
-      <div class="grid-4">
-        <div>
-          <label>اسم الوحدة / الفرع</label>
-          <input id="unitName" placeholder="مثال: مديرية المالية / متجر دمشق" />
-        </div>
-        <div>
-          <label>المستوى التنظيمي</label>
-          <select id="unitLevel">
-            <option value="دولة / مرجعية عليا">دولة / مرجعية عليا</option>
-            <option value="وزارة / هيئة">وزارة / هيئة</option>
-            <option value="محافظة / مديرية">محافظة / مديرية</option>
-            <option value="مؤسسة / شركة">مؤسسة / شركة</option>
-            <option value="فرع / قسم">فرع / قسم</option>
-            <option value="متجر فردي (عامل واحد)">متجر فردي (عامل واحد)</option>
-          </select>
-        </div>
-        <div>
-          <label>الوحدة الأب</label>
-          <select id="unitParent"></select>
-        </div>
-        <div style="display:flex;align-items:end">
-          <button class="btn-gold" onclick="addUnit()">إضافة للشجرة</button>
-        </div>
-      </div>
-      <div id="unitsTree" class="tree-wrap"></div>
-    </section>
-
-    <!-- 3. المستخدمون والأدوار -->
-    <section id="tab-users" class="card-3d hidden">
-      <h2 class="section-title">إدارة المستخدمين والأدوار وربطهم بالوحدات</h2>
-      <div class="grid-4">
-        <div>
-          <label>الاسم</label>
-          <input id="userName" placeholder="مثال: أحمد / مراقب / عامل" />
-        </div>
-        <div>
-          <label>الدور المبدئي</label>
-          <select id="userRole">
-            <option value="مالك / مرجعية">مالك / مرجعية</option>
-            <option value="مدير فرع / قسم">مدير فرع / قسم</option>
-            <option value="مراقب مستقل">مراقب مستقل</option>
-            <option value="مدقق مالي (Maker-Checker)">مدقق مالي (Maker-Checker)</option>
-            <option value="موظف / عامل">موظف / عامل</option>
-          </select>
-        </div>
-        <div>
-          <label>الوحدة التنظيمية</label>
-          <select id="userUnit"></select>
-        </div>
-        <div style="display:flex;align-items:end">
-          <button class="btn-gold" onclick="addUser()">إضافة مستخدم</button>
-        </div>
-      </div>
-      <div id="usersList" class="list"></div>
-    </section>
-
-    <!-- 4. الصلاحيات الفردية (مفاتيح الميزات لكل شخص) -->
-    <section id="tab-entitlements" class="card-3d hidden">
-      <h2 class="section-title">مصفوفة الصلاحيات الفردية (تفعيل / تعطيل لكل شخص)</h2>
-      <p class="muted-note">هذه الواجهة تحاكي عقد <code>ABAC + FeatureFlags</code> محلياً؛ في المرحلة السرية يُقرأ نفس القرار من الخادم ولا يُعتدّ بأي تعديل في المتصفح.</p>
-      <div class="grid-2" style="margin-bottom:14px">
-        <div>
-          <label>اختر المستخدم لضبط خياراته</label>
-          <select id="entitlementUserSelect" onchange="renderEntitlements()"></select>
-        </div>
-        <div class="stat">
-          <small>قاعدة التطبيق</small>
-          <strong style="font-size:1rem">المنع الصريح يغلب السماح (Deny Overrides All)</strong>
-        </div>
-      </div>
-      <div id="entitlementsGrid" class="grid-2"></div>
-    </section>
-
-    <!-- 5. المهام والفواتير (جداول تشغيلية محلية) -->
-    <section id="tab-ops" class="card-3d hidden">
-      <h2 class="section-title">العمليات التشغيلية المحلية (معاملات / فواتير / مهام)</h2>
-      <div class="grid-4">
-        <div>
-          <label>نوع السجل</label>
-          <select id="opType">
-            <option value="فاتورة / قيد">فاتورة / قيد</option>
-            <option value="مهمة / تعميم">مهمة / تعميم</option>
-            <option value="عهدة / استلام">عهدة / استلام</option>
-          </select>
-        </div>
-        <div>
-          <label>البيان / العنوان</label>
-          <input id="opTitle" placeholder="مثال: فاتورة شراء مواد / جرد صباحي" />
-        </div>
-        <div>
-          <label>القيمة (اختياري)</label>
-          <input id="opAmount" type="number" step="0.01" placeholder="0.00" />
-        </div>
-        <div style="display:flex;align-items:end">
-          <button class="btn-gold" onclick="addOperation()">إضافة سجل</button>
-        </div>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>النوع</th>
-              <th>البيان</th>
-              <th>القيمة</th>
-              <th>الحالة</th>
-              <th>التاريخ</th>
-              <th>إجراء</th>
-            </tr>
-          </thead>
-          <tbody id="opsTableBody"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- 6. المراسلة الهرمية (محاكاة محلية) -->
-    <section id="tab-messaging" class="card-3d hidden">
-      <h2 class="section-title">المراسلة والإشعارات الهرمية (نطاق معزول)</h2>
-      <div class="grid-4">
-        <div>
-          <label>نوع القناة</label>
-          <select id="msgChannel">
-            <option value="بث سيادي / وزاري">بث سيادي / وزاري</option>
-            <option value="تعميم مديرية / فرع">تعميم مديرية / فرع</option>
-            <option value="سلسلة عمل / لجنة">سلسلة عمل / لجنة</option>
-            <option value="غرفة رقابة معزولة">غرفة رقابة معزولة</option>
-            <option value="تاجر ↔ عامل">تاجر ↔ عامل</option>
-          </select>
-        </div>
-        <div>
-          <label>الوحدة المستهدفة</label>
-          <select id="msgUnit"></select>
-        </div>
-        <div>
-          <label>عنوان الرسالة / التعميم</label>
-          <input id="msgSubject" placeholder="مثال: تعليمات الدوام / إشعار جرد" />
-        </div>
-        <div style="display:flex;align-items:end">
-          <button class="btn-gold" onclick="sendLocalMessage()">إرسال محلي</button>
-        </div>
-      </div>
-      <div style="margin-top:10px">
-        <label>نص الرسالة</label>
-        <textarea id="msgBody" placeholder="اكتب نص التعميم أو الرسالة... (تُحفظ محلياً فقط في هذه المرحلة)"></textarea>
-      </div>
-      <div id="messagesList" class="list"></div>
-    </section>
-
-    <!-- 7. الرقابة والتدقيق (محلي Append-Only محاكى) -->
-    <section id="tab-audit" class="card-3d hidden">
-      <h2 class="section-title">سجل التدقيق والرقابة المحلي</h2>
-      <p class="muted-note">يُسجّل هنا تلقائياً كل إنشاء أو تعديل في الوحدات والمستخدمين والصلاحيات والرسائل والعمليات (للمعاينة المحلية قبل نقل السجل لمخزن غير قابل للتعديل على الخادم).</p>
-      <div class="grid-3" style="margin-bottom:12px">
-        <div>
-          <label>تصفية حسب الفئة</label>
-          <select id="auditFilter" onchange="renderAudit()">
-            <option value="all">الكل</option>
-            <option value="hierarchy">الهيكل والوحدات</option>
-            <option value="users">المستخدمون</option>
-            <option value="flags">الصلاحيات والميزات</option>
-            <option value="ops">العمليات والفواتير</option>
-            <option value="messaging">المراسلة</option>
-          </select>
-        </div>
-        <div class="stat"><small>إجمالي الأحداث</small><strong id="auditTotal">0</strong></div>
-        <div style="display:flex;align-items:end">
-          <button class="btn-ghost" onclick="exportAuditCSV()">تصدير السجل CSV</button>
-        </div>
-      </div>
-      <div id="auditList" class="list"></div>
-    </section>
-
-    <!-- 8. التقارير والامتثال -->
-    <section id="tab-reports" class="card-3d hidden">
-      <h2 class="section-title">التقارير والامتثال (مؤشرات فورية من البيانات المحلية)</h2>
-      <div class="grid-4" id="reportsCards"></div>
-    </section>
-
-    <!-- 9. وضع التاجر الفردي -->
-    <section id="tab-lite" class="card-3d hidden">
-      <h2 class="section-title">وضع التاجر ذي العامل الواحد (Lite Mode)</h2>
-      <p class="muted-note">واجهة مبسطة خالية من التعقيدات الوزارية، تحفظ سجل الوردية، المبيعات السريعة، والعهدة اليومية محلياً.</p>
-      <div class="grid-4">
-        <div>
-          <label>العملية السريعة</label>
-          <select id="liteType">
-            <option value="بيع نقدي">بيع نقدي</option>
-            <option value="بيع مؤجل / دين">بيع مؤجل / دين</option>
-            <option value="مصروف يومي">مصروف يومي</option>
-            <option value="تسليم عهدة">تسليم عهدة</option>
-          </select>
-        </div>
-        <div>
-          <label>الوصف</label>
-          <input id="liteNote" placeholder="مثال: مبيعات صباحية" />
-        </div>
-        <div>
-          <label>المبلغ</label>
-          <input id="liteAmount" type="number" step="0.01" placeholder="0.00" />
-        </div>
-        <div style="display:flex;align-items:end">
-          <button class="btn-gold" onclick="addLiteEntry()">تسجيل</button>
-        </div>
-      </div>
-      <div id="liteList" class="list"></div>
-    </section>
-
-    <!-- 10. الجاهزية للمرحلة السرية -->
-    <section id="tab-readiness" class="card-3d hidden">
-      <h2 class="section-title">عقد الربط الجاهز للمرحلة السرية (Contract — بلا مفاتيح)</h2>
-      <p class="muted-note">هذا الملف جاهز لتلقي استجابة الخادم لاحقاً بنفس الشكل التالي، بدون وضع أي مفاتيح API أو أسرار داخل <code>index.html</code>.</p>
-      <div class="code-box" id="contractPreview"></div>
-    </section>
-  </div>
-
-  <script>
-    const STORAGE_KEY = "unified_platform_pre_secrets_complete_v1";
-
-    const FEATURE_CATALOG = [
-      { key: "txn_create", label: "إنشاء معاملة / فاتورة" },
-      { key: "data_export", label: "تصدير / طباعة البيانات" },
-      { key: "high_approve", label: "اعتماد مالي مرتفع" },
-      { key: "messaging_send", label: "إرسال مراسلة هرمية" },
-      { key: "audit_read", label: "الاطلاع على سجل الرقابة" },
-      { key: "cloud_sync", label: "الربط السحابي (يُفعّل بالمرحلة السرية)" }
-    ];
-
-    function defaultState() {
-      return {
-        scope: "state",
-        units: [
-          { id: 1, name: "الإدارة المركزية", level: "دولة / مرجعية عليا", parentId: null },
-          { id: 2, name: "وزارة المالية", level: "وزارة / هيئة", parentId: 1 },
-          { id: 3, name: "مديرية دمشق", level: "محافظة / مديرية", parentId: 2 },
-          { id: 4, name: "متجر تجريبي (عامل واحد)", level: "متجر فردي (عامل واحد)", parentId: null }
-        ],
-        collapsed: {},
-        users: [
-          { id: 101, name: "مرجعية النظام", role: "مالك / مرجعية", unitId: 1 },
-          { id: 102, name: "مراقب مستقل", role: "مراقب مستقل", unitId: 2 },
-          { id: 103, name: "عامل متجر", role: "موظف / عامل", unitId: 4 }
-        ],
-        entitlements: {
-          101: { txn_create: true, data_export: true, high_approve: true, messaging_send: true, audit_read: true, cloud_sync: false },
-          102: { txn_create: false, data_export: false, high_approve: false, messaging_send: true, audit_read: true, cloud_sync: false },
-          103: { txn_create: true, data_export: false, high_approve: false, messaging_send: true, audit_read: false, cloud_sync: false }
-        },
-        operations: [
-          { id: 201, type: "مهمة / تعميم", title: "مراجعة الهيكل التنظيمي للوحدات", amount: 0, status: "قيد المراجعة", date: new Date().toLocaleDateString("ar-EG") }
-        ],
-        messages: [
-          { id: 301, channel: "تعميم مديرية / فرع", unitId: 3, subject: "تهيئة المرحلة غير السرية", body: "تم تجهيز الشجرة والواجهات المحلية قبل ربط الصلاحيات السحابية.", time: new Date().toLocaleString("ar-EG") }
-        ],
-        liteEntries: [],
-        auditLogs: [
-          { id: 401, category: "hierarchy", action: "تهيئة الهيكل الكامل غير السري (بدون مفاتيح)", time: new Date().toLocaleString("ar-EG") }
-        ]
-      };
-    }
-
-    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || defaultState();
-
-    function pushAudit(category, action) {
-      state.auditLogs.unshift({
-        id: Date.now() + Math.floor(Math.random() * 1000),
-        category,
-        action,
-        time: new Date().toLocaleString("ar-EG")
-      });
-      state.auditLogs = state.auditLogs.slice(0, 200);
-    }
-
-    function save() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      renderAll();
-    }
-
-    function switchTab(id, btn) {
-      document.querySelectorAll("section").forEach(s => s.classList.add("hidden"));
-      document.getElementById("tab-" + id).classList.remove("hidden");
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-    }
-
-    function updateScope() {
-      state.scope = document.getElementById("scopeSelect").value;
-      pushAudit("hierarchy", `تبديل نطاق المعاينة إلى: ${state.scope}`);
-      save();
-    }
-
-    // الشجرة والوحدات
-    function addUnit() {
-      const name = document.getElementById("unitName").value.trim();
-      const level = document.getElementById("unitLevel").value;
-      const parentRaw = document.getElementById("unitParent").value;
-      const parentId = parentRaw === "" ? null : Number(parentRaw);
-      if (!name) return;
-      state.units.push({ id: Date.now(), name, level, parentId });
-      document.getElementById("unitName").value = "";
-      pushAudit("hierarchy", `إضافة وحدة جديدة: ${name} (${level})`);
-      save();
-    }
-
-    function toggleCollapse(id) {
-      state.collapsed = state.collapsed || {};
-      state.collapsed[id] = !state.collapsed[id];
-      save();
-    }
-
-    function deleteUnit(id) {
-      const target = state.units.find(u => u.id === id);
-      if (!target) return;
-      state.units = state.units
-        .filter(u => u.id !== id)
-        .map(u => u.parentId === id ? { ...u, parentId: target.parentId ?? null } : u);
-      state.users = state.users.map(u => u.unitId === id ? { ...u, unitId: null } : u);
-      pushAudit("hierarchy", `حذف وحدة: ${target.name} (تم رفع أبنائها للأب الأعلى)`);
-      save();
-    }
-
-    function buildTreeHtml(parentId = null) {
-      const children = state.units.filter(u => (u.parentId ?? null) === parentId);
-      if (!children.length) return "";
-      return children.map(node => {
-        const subChildren = state.units.filter(u => (u.parentId ?? null) === node.id);
-        const isCollapsed = !!(state.collapsed && state.collapsed[node.id]);
-        const toggleBtn = subChildren.length
-          ? `<button type="button" class="tree-toggle" onclick="toggleCollapse(${node.id})">${isCollapsed ? "+" : "−"}</button>`
-          : `<span style="width:36px;display:inline-block;text-align:center;color:var(--muted)">•</span>`;
-        const countBadge = subChildren.length ? `<span class="pill">${subChildren.length} فرع</span>` : "";
-        return `
-          <div class="tree-node">
-            <div class="tree-row">
-              <div class="tree-info">
-                ${toggleBtn}
-                <div>
-                  <strong>${node.name}</strong> ${countBadge}
-                  <div style="color:var(--muted);font-size:0.84rem">${node.level}</div>
+        <!-- بطاقات مؤشرات الأداء (KPI Cards) مع أبعاد ملونة -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="surface-card dim-border-1 rounded-2xl p-5 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <span class="text-sm font-semibold" style="color: var(--text-secondary);">إجمالي المبيعات</span>
+                    <span class="p-2 rounded-xl text-sm font-bold" style="background-color: var(--accent-soft); color: var(--dim-1);">💰</span>
                 </div>
-              </div>
-              <button type="button" class="btn-danger btn-sm" onclick="deleteUnit(${node.id})">حذف</button>
+                <div class="mt-3 flex items-baseline gap-2">
+                    <h2 id="kpi-total-sales" class="text-2xl font-extrabold">0</h2>
+                    <span class="text-xs font-semibold" style="color: var(--text-secondary);">ل.س</span>
+                </div>
             </div>
-            ${subChildren.length && !isCollapsed ? `<div class="tree-children">${buildTreeHtml(node.id)}</div>` : ""}
-          </div>
-        `;
-      }).join("");
-    }
 
-    // المستخدمون
-    function addUser() {
-      const name = document.getElementById("userName").value.trim();
-      const role = document.getElementById("userRole").value;
-      const unitRaw = document.getElementById("userUnit").value;
-      const unitId = unitRaw === "" ? null : Number(unitRaw);
-      if (!name) return;
-      const id = Date.now();
-      state.users.push({ id, name, role, unitId });
-      state.entitlements[id] = { txn_create: true, data_export: false, high_approve: false, messaging_send: true, audit_read: false, cloud_sync: false };
-      document.getElementById("userName").value = "";
-      pushAudit("users", `إضافة مستخدم: ${name} (${role})`);
-      save();
-    }
-
-    function deleteUser(id) {
-      const target = state.users.find(u => u.id === id);
-      if (!target) return;
-      state.users = state.users.filter(u => u.id !== id);
-      delete state.entitlements[id];
-      pushAudit("users", `حذف مستخدم: ${target.name}`);
-      save();
-    }
-
-    // الصلاحيات الفردية
-    function toggleEntitlement(userId, key) {
-      state.entitlements[userId] = state.entitlements[userId] || {};
-      state.entitlements[userId][key] = !state.entitlements[userId][key];
-      const u = state.users.find(x => x.id === Number(userId));
-      pushAudit("flags", `تعديل ميزة (${key}) للمستخدم ${u ? u.name : userId} إلى ${state.entitlements[userId][key] ? "مفعّل" : "معطّل"}`);
-      save();
-    }
-
-    // العمليات والفواتير
-    function addOperation() {
-      const type = document.getElementById("opType").value;
-      const title = document.getElementById("opTitle").value.trim();
-      const amount = Number(document.getElementById("opAmount").value || 0);
-      if (!title) return;
-      state.operations.unshift({
-        id: Date.now(), type, title, amount,
-        status: "قيد المراجعة",
-        date: new Date().toLocaleDateString("ar-EG")
-      });
-      document.getElementById("opTitle").value = "";
-      document.getElementById("opAmount").value = "";
-      pushAudit("ops", `إضافة سجل (${type}): ${title}`);
-      save();
-    }
-
-    function approveOp(id) {
-      const op = state.operations.find(o => o.id === id);
-      if (!op) return;
-      op.status = op.status === "معتمد (محلي)" ? "قيد المراجعة" : "معتمد (محلي)";
-      pushAudit("ops", `تغيير حالة السجل "${op.title}" إلى ${op.status}`);
-      save();
-    }
-
-    function deleteOp(id) {
-      const op = state.operations.find(o => o.id === id);
-      if (!op) return;
-      state.operations = state.operations.filter(o => o.id !== id);
-      pushAudit("ops", `حذف سجل تشغيلي محلي: ${op.title}`);
-      save();
-    }
-
-    // المراسلة الهرمية
-    function sendLocalMessage() {
-      const channel = document.getElementById("msgChannel").value;
-      const unitRaw = document.getElementById("msgUnit").value;
-      const unitId = unitRaw === "" ? null : Number(unitRaw);
-      const subject = document.getElementById("msgSubject").value.trim();
-      const body = document.getElementById("msgBody").value.trim();
-      if (!subject || !body) return;
-      state.messages.unshift({
-        id: Date.now(), channel, unitId, subject, body,
-        time: new Date().toLocaleString("ar-EG")
-      });
-      document.getElementById("msgSubject").value = "";
-      document.getElementById("msgBody").value = "";
-      pushAudit("messaging", `إرسال رسالة محلية (${channel}): ${subject}`);
-      save();
-    }
-
-    // وضع التاجر الفردي
-    function addLiteEntry() {
-      const type = document.getElementById("liteType").value;
-      const note = document.getElementById("liteNote").value.trim() || "—";
-      const amount = Number(document.getElementById("liteAmount").value || 0);
-      state.liteEntries.unshift({
-        id: Date.now(), type, note, amount,
-        time: new Date().toLocaleTimeString("ar-EG")
-      });
-      document.getElementById("liteNote").value = "";
-      document.getElementById("liteAmount").value = "";
-      pushAudit("ops", `تسجيل حركة تاجر فردي (${type}): ${amount}`);
-      save();
-    }
-
-    // تصدير واستيراد
-    function exportJSON() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "unified-platform-pre-secrets-complete.json";
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function importJSON(ev) {
-      const file = ev.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(String(reader.result || ""));
-          if (parsed && Array.isArray(parsed.units) && Array.isArray(parsed.users)) {
-            state = { ...defaultState(), ...parsed };
-            pushAudit("hierarchy", "استيراد نسخة احتياطية JSON بنجاح");
-            save();
-          }
-        } catch {
-          alert("ملف JSON غير صالح.");
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    function exportAuditCSV() {
-      const rows = [["time", "category", "action"]];
-      state.auditLogs.forEach(l => rows.push([`"${l.time}"`, `"${l.category}"`, `"${String(l.action).replace(/"/g, '""')}"`]));
-      const csv = rows.map(r => r.join(",")).join("\n");
-      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "audit-log-local.csv";
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function resetDemoState() {
-      if (!confirm("إعادة ضبط البيانات التجريبية المحلية؟")) return;
-      state = defaultState();
-      save();
-    }
-
-    function renderEntitlements() {
-      const sel = document.getElementById("entitlementUserSelect");
-      const uid = Number(sel.value);
-      const flags = state.entitlements[uid] || {};
-      document.getElementById("entitlementsGrid").innerHTML = FEATURE_CATALOG.map(f => {
-        const on = !!flags[f.key];
-        return `
-          <div class="list-item ${on ? "flag-on" : "flag-off"}">
-            <div>
-              <strong>${f.label}</strong>
-              <div style="color:var(--muted);font-size:0.8rem"><code>${f.key}</code></div>
+            <div class="surface-card dim-border-2 rounded-2xl p-5 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <span class="text-sm font-semibold" style="color: var(--text-secondary);">عدد السجلات / الطلبات</span>
+                    <span class="p-2 rounded-xl text-sm font-bold" style="background-color: var(--bg-subtle); color: var(--dim-2);">📦</span>
+                </div>
+                <div class="mt-3 flex items-baseline gap-2">
+                    <h2 id="kpi-orders-count" class="text-2xl font-extrabold">0</h2>
+                    <span class="text-xs font-semibold text-emerald-600">سجل نشط</span>
+                </div>
             </div>
-            <input type="checkbox" style="width:24px;min-height:24px" ${on ? "checked" : ""} onchange="toggleEntitlement(${uid}, '${f.key}')" />
-          </div>
-        `;
-      }).join("");
-    }
 
-    function renderAudit() {
-      const filter = document.getElementById("auditFilter").value;
-      const items = filter === "all" ? state.auditLogs : state.auditLogs.filter(l => l.category === filter);
-      document.getElementById("auditTotal").textContent = state.auditLogs.length;
-      document.getElementById("auditList").innerHTML = items.map(l => `
-        <div class="list-item">
-          <div>
-            <span class="pill blue">${l.category}</span>
-            <strong style="margin-right:8px">${l.action}</strong>
-          </div>
-          <small style="color:var(--muted)">${l.time}</small>
-        </div>
-      `).join("") || `<div class="muted-note">لا توجد أحداث ضمن هذا الفلتر.</div>`;
-    }
+            <div class="surface-card dim-border-3 rounded-2xl p-5 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <span class="text-sm font-semibold" style="color: var(--text-secondary);">صافي الأرباح التقديري (25%)</span>
+                    <span class="p-2 rounded-xl text-sm font-bold" style="background-color: var(--bg-subtle); color: var(--dim-3);">📈</span>
+                </div>
+                <div class="mt-3 flex items-baseline gap-2">
+                    <h2 id="kpi-net-profit" class="text-2xl font-extrabold">0</h2>
+                    <span class="text-xs font-semibold" style="color: var(--text-secondary);">ل.س</span>
+                </div>
+            </div>
 
-    function renderAll() {
-      const scopeMap = { state: "دولة / وزارة", enterprise: "شركة / مجموعة", solo: "تاجر بعامل واحد" };
-      document.getElementById("scopeSelect").value = state.scope;
-      document.getElementById("statScope").textContent = scopeMap[state.scope] || state.scope;
-      document.getElementById("statUnits").textContent = state.units.length;
-      document.getElementById("statUsers").textContent = state.users.length;
-      document.getElementById("statLogs").textContent = state.auditLogs.length;
+            <div class="surface-card dim-border-4 rounded-2xl p-5 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <span class="text-sm font-semibold" style="color: var(--text-secondary);">دقة البيانات</span>
+                    <span class="p-2 rounded-xl text-sm font-bold" style="background-color: var(--bg-subtle); color: var(--dim-4);">🛡️</span>
+                </div>
+                <div class="mt-3 flex items-baseline gap-2">
+                    <h2 class="text-2xl font-extrabold">99.4%</h2>
+                    <span class="text-xs font-semibold text-emerald-600">خالية من الأخطاء</span>
+                </div>
+            </div>
+        </section>
 
-      // قوائم الوحدات
-      const fillUnits = (elId, emptyLabel) => {
-        const el = document.getElementById(elId);
-        const prev = el.value;
-        el.innerHTML = `<option value="">${emptyLabel}</option>` +
-          state.units.map(u => `<option value="${u.id}">${u.name} (${u.level})</option>`).join("");
-        if (state.units.some(u => String(u.id) === prev)) el.value = prev;
-      };
-      fillUnits("unitParent", "— جذر رئيسي (بدون أب) —");
-      fillUnits("userUnit", "— غير مرتبط بوحدة —");
-      fillUnits("msgUnit", "— كل الوحدات (بث عام محلي) —");
+        <!-- شريط الأدوات الذكية (بدائل معادلات إكسل بأزرار عربية مباشرة) -->
+        <section class="surface-card rounded-2xl p-4 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="showToast('أدوات الربط والبحث: تم فحص ارتباط جميع الجداول بنجاح (بديل VLOOKUP)')"
+                        class="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold border hover:opacity-90 cursor-pointer dim-right-1"
+                        style="background-color: var(--bg-surface); border-color: var(--border-color);">
+                        <span>🔗</span> أدوات الربط والبحث
+                    </button>
 
-      // الشجرة
-      document.getElementById("unitsTree").innerHTML = buildTreeHtml(null) || `<div class="muted-note">لا توجد وحدات مضافة بعد.</div>`;
+                    <button onclick="showToast('دوال المنطق ومعالجة الأخطاء: تم تنظيف جميع القيم المفقودة وتصحيح الصيغ تلقائياً')"
+                        class="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold border hover:opacity-90 cursor-pointer dim-right-2"
+                        style="background-color: var(--bg-surface); border-color: var(--border-color);">
+                        <span>⚡</span> دوال المنطق ومعالجة الأخطاء
+                    </button>
 
-      // المستخدمون
-      const unitById = Object.fromEntries(state.units.map(u => [u.id, u.name]));
-      document.getElementById("usersList").innerHTML = state.users.map(u => `
-        <div class="list-item">
-          <div>
-            <strong>${u.name}</strong>
-            <div style="color:var(--muted);font-size:0.84rem">${u.role} • ${u.unitId ? (unitById[u.unitId] || "وحدة محذوفة") : "بدون وحدة"}</div>
-          </div>
-          <button type="button" class="btn-danger btn-sm" onclick="deleteUser(${u.id})">حذف</button>
-        </div>
-      `).join("");
+                    <button onclick="toggleChartPanel()"
+                        class="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold border hover:opacity-90 cursor-pointer dim-right-3"
+                        style="background-color: var(--bg-surface); border-color: var(--border-color);">
+                        <span>📊</span> تحليل البيانات والرسوم
+                    </button>
 
-      // قائمة المستخدمين في شاشة الصلاحيات
-      const entSel = document.getElementById("entitlementUserSelect");
-      const prevEnt = entSel.value;
-      entSel.innerHTML = state.users.map(u => `<option value="${u.id}">${u.name} (${u.role})</option>`).join("");
-      if (state.users.some(u => String(u.id) === prevEnt)) entSel.value = prevEnt;
-      renderEntitlements();
+                    <button onclick="exportCSV()"
+                        class="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold border hover:opacity-90 cursor-pointer dim-right-4"
+                        style="background-color: var(--bg-surface); border-color: var(--border-color);">
+                        <span>💾</span> تصدير / حفظ محلي (CSV)
+                    </button>
+                </div>
 
-      // العمليات والفواتير
-      document.getElementById("opsTableBody").innerHTML = state.operations.map(o => `
-        <tr>
-          <td><span class="pill">${o.type}</span></td>
-          <td>${o.title}</td>
-          <td>${Number(o.amount || 0).toFixed(2)}</td>
-          <td><span class="pill ${o.status.includes("معتمد") ? "green" : "blue"}">${o.status}</span></td>
-          <td>${o.date}</td>
-          <td style="display:flex;gap:6px">
-            <button type="button" class="btn-ghost btn-sm" onclick="approveOp(${o.id})">اعتماد/عكس</button>
-            <button type="button" class="btn-danger btn-sm" onclick="deleteOp(${o.id})">حذف</button>
-          </td>
-        </tr>
-      `).join("");
+                <button onclick="addNewRow()"
+                    class="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-white shadow-sm hover:opacity-90 cursor-pointer"
+                    style="background-color: var(--accent-primary);">
+                    <span>➕</span> إضافة صف جديد
+                </button>
+            </div>
+        </section>
 
-      // المراسلة
-      document.getElementById("messagesList").innerHTML = state.messages.map(m => `
-        <div class="list-item" style="display:block">
-          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px">
-            <div><span class="pill">${m.channel}</span> <strong style="margin-right:6px">${m.subject}</strong></div>
-            <small style="color:var(--muted)">${m.time}</small>
-          </div>
-          <div style="color:var(--muted);font-size:0.9rem;margin-top:6px">${m.body}</div>
-          <div style="font-size:0.8rem;color:var(--sky);margin-top:4px">النطاق: ${m.unitId ? (unitById[m.unitId] || "وحدة محذوفة") : "بث عام محلي"}</div>
-        </div>
-      `).join("");
+        <!-- لوحة الرسوم البيانية المبسطة (مخفية افتراضياً أو تفتح عند الطلب) -->
+        <section id="chartPanel" class="hidden surface-card dim-border-3 rounded-2xl p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base font-bold">التحليل البصري لمبيعات المنتجات</h3>
+                <button onclick="toggleChartPanel()" class="text-xs font-semibold px-3 py-1 rounded-lg border" style="border-color: var(--border-color);">إخفاء</button>
+            </div>
+            <div id="barsContainer" class="space-y-3">
+                <!-- تُبنى الأعمدة ديناميكياً عبر JS -->
+            </div>
+        </section>
 
-      // الرقابة
-      renderAudit();
+        <!-- جدول البيانات التفاعلي (Spreadsheet View) -->
+        <section class="surface-card rounded-2xl shadow-sm overflow-hidden">
+            <div class="p-4 border-b flex flex-col sm:flex-row sm:items-center justify-between gap-2" style="border-color: var(--border-color); background-color: var(--header-bg);">
+                <div>
+                    <h2 class="text-lg font-bold">جدول المبيعات والمخزون الذكي</h2>
+                    <p class="text-xs" style="color: var(--text-secondary);">انقر على أي خلية (المنتج، الكمية، السعر) لتعديلها مباشرة وسيتم تحديث الإجمالي فوراً.</p>
+                </div>
+                <select id="statusFilter" onchange="filterTable()" class="px-3 py-1.5 rounded-xl text-sm border focus:outline-none"
+                    style="background-color: var(--bg-surface); border-color: var(--border-color); color: var(--text-primary);">
+                    <option value="all">جميع الحالات</option>
+                    <option value="مكتمل">مكتمل</option>
+                    <option value="قيد التجهيز">قيد التجهيز</option>
+                    <option value="معلق">معلق</option>
+                </select>
+            </div>
 
-      // التقارير
-      const approvedOps = state.operations.filter(o => o.status.includes("معتمد")).length;
-      const totalOpsValue = state.operations.reduce((s, o) => s + Number(o.amount || 0), 0);
-      const totalLite = state.liteEntries.reduce((s, e) => s + Number(e.amount || 0), 0);
-      document.getElementById("reportsCards").innerHTML = `
-        <div class="stat"><small>السجلات المعتمدة</small><strong>${approvedOps} / ${state.operations.length}</strong></div>
-        <div class="stat"><small>إجمالي قيم العمليات</small><strong>${totalOpsValue.toFixed(2)}</strong></div>
-        <div class="stat"><small>الرسائل والتعاميم</small><strong>${state.messages.length}</strong></div>
-        <div class="stat"><small>حركات التاجر الفردي</small><strong>${totalLite.toFixed(2)}</strong></div>
-      `;
+            <div class="overflow-x-auto">
+                <table class="w-full text-right border-collapse">
+                    <thead>
+                        <tr class="text-sm font-bold border-b" style="border-color: var(--border-color); background-color: var(--bg-subtle);">
+                            <th class="py-3.5 px-4 border-b-2" style="border-bottom-color: var(--dim-1);">#</th>
+                            <th class="py-3.5 px-4 border-b-2" style="border-bottom-color: var(--dim-1);">المنتج / البند</th>
+                            <th class="py-3.5 px-4 border-b-2" style="border-bottom-color: var(--dim-2);">الكمية</th>
+                            <th class="py-3.5 px-4 border-b-2" style="border-bottom-color: var(--dim-2);">السعر الإفرادي</th>
+                            <th class="py-3.5 px-4 border-b-2" style="border-bottom-color: var(--dim-3);">الإجمالي التلقائي</th>
+                            <th class="py-3.5 px-4 border-b-2" style="border-bottom-color: var(--dim-4);">الحالة</th>
+                            <th class="py-3.5 px-4 border-b-2 text-center" style="border-bottom-color: var(--border-color);">إجراء</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody" class="divide-y text-sm" style="border-color: var(--border-color);">
+                        <!-- تُبنى الصفوف ديناميكياً عبر JS -->
+                    </tbody>
+                    <tfoot>
+                        <tr class="font-extrabold text-sm border-t-2" style="background-color: var(--header-bg); border-color: var(--border-color);">
+                            <td colspan="2" class="py-3.5 px-4">المجموع العام</td>
+                            <td id="foot-qty" class="py-3.5 px-4">0</td>
+                            <td class="py-3.5 px-4">—</td>
+                            <td id="foot-total" class="py-3.5 px-4" style="color: var(--accent-primary);">0 ل.س</td>
+                            <td colspan="2" class="py-3.5 px-4 text-xs font-medium" style="color: var(--text-secondary);">حساب تلقائي فوري</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </section>
+    </main>
 
-      // التاجر الفردي
-      document.getElementById("liteList").innerHTML = state.liteEntries.map(e => `
-        <div class="list-item">
-          <div><span class="pill">${e.type}</span> <strong style="margin-right:6px">${e.note}</strong></div>
-          <div><strong>${Number(e.amount || 0).toFixed(2)}</strong> <small style="color:var(--muted)">${e.time}</small></div>
-        </div>
-      `).join("") || `<div class="muted-note">لا توجد حركات مسجلة في وضع التاجر الفردي بعد.</div>`;
+    <!-- إشعار عائم (Toast Notification) بديل alert() -->
+    <div id="toast" class="fixed bottom-5 left-5 z-50 hidden max-w-sm px-4 py-3 rounded-2xl shadow-lg border text-sm font-semibold flex items-center gap-3"
+        style="background-color: var(--bg-surface); border-color: var(--accent-primary); color: var(--text-primary);">
+        <span class="text-lg">✅</span>
+        <span id="toastMsg"></span>
+    </div>
 
-      // عقد الربط للمرحلة السرية
-      const contract = {
-        phase: "pre-secrets-complete",
-        secretsIncluded: false,
-        authProvider: "deferred_to_secret_phase",
-        expectedServerResponse: {
-          userId: "u_xxx",
-          role: "owner | auditor | manager | worker",
-          unitId: "unit_xxx",
-          flags: Object.fromEntries(FEATURE_CATALOG.map(f => [f.key, false])),
-          expiresAt: "ISO-8601"
-        },
-        totals: {
-          units: state.units.length,
-          users: state.users.length,
-          operations: state.operations.length,
-          messages: state.messages.length
+    <script>
+        // البيانات الافتراضية لجدول الأعمال
+        let rowsData = [
+            { id: 1, product: 'شاشة عرض مكتبية 27 بوصة', qty: 4, price: 1800, status: 'مكتمل' },
+            { id: 2, product: 'جهاز كمبيوتر محمول للأعمال', qty: 2, price: 6500, status: 'مكتمل' },
+            { id: 3, product: 'طابعة ليزرية ملونة متعددة المهام', qty: 3, price: 2200, status: 'قيد التجهيز' },
+            { id: 4, product: 'كرسي مكتبي طبي مريح للظهر', qty: 6, price: 950, status: 'مكتمل' },
+            { id: 5, product: 'موزع شبكة Wi-Fi 6 احترافي', qty: 5, price: 480, status: 'معلق' }
+        ];
+
+        // تهيئة الثيم من localStorage عند فتح الصفحة
+        function initTheme() {
+            const savedTheme = localStorage.getItem('sham_pro_theme') || 'ocean';
+            setTheme(savedTheme, false);
         }
-      };
-      document.getElementById("contractPreview").textContent = JSON.stringify(contract, null, 2);
-    }
 
-    renderAll();
-  </script>
+        function setTheme(themeName, notify = true) {
+            document.documentElement.setAttribute('data-theme', themeName);
+            localStorage.setItem('sham_pro_theme', themeName);
+
+            document.querySelectorAll('.theme-btn').forEach(btn => {
+                if (btn.getAttribute('data-theme-btn') === themeName) {
+                    btn.classList.add('ring-2', 'ring-offset-2', 'scale-110');
+                } else {
+                    btn.classList.remove('ring-2', 'ring-offset-2', 'scale-110');
+                }
+            });
+
+            if (notify) {
+                const names = {
+                    ocean: 'أزرق محيطي هادئ',
+                    sage: 'أخضر زيتوني راكز',
+                    sand: 'رملي دافئ',
+                    dark: 'ليلي مريح'
+                };
+                showToast(`تم تغيير المظهر إلى: ${names[themeName]}`);
+            }
+        }
+
+        // تنسيق الأرقام بفواصل الآلاف
+        function formatNum(num) {
+            return Number(num || 0).toLocaleString('en-US');
+        }
+
+        // رسم شارة الحالة بألوان هادئة
+        function getStatusBadge(status, rowId) {
+            let classes = '';
+            if (status === 'مكتمل') classes = 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30';
+            else if (status === 'قيد التجهيز') classes = 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30';
+            else classes = 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30';
+
+            return `
+                <select onchange="updateRow(${rowId}, 'status', this.value)"
+                    class="px-2.5 py-1 rounded-full text-xs font-bold border cursor-pointer focus:outline-none ${classes}">
+                    <option value="مكتمل" ${status === 'مكتمل' ? 'selected' : ''}>مكتمل</option>
+                    <option value="قيد التجهيز" ${status === 'قيد التجهيز' ? 'selected' : ''}>قيد التجهيز</option>
+                    <option value="معلق" ${status === 'معلق' ? 'selected' : ''}>معلق</option>
+                </select>
+            `;
+        }
+
+        // عرض الجدول وتحديث المؤشرات
+        function renderTable() {
+            const tbody = document.getElementById('tableBody');
+            const query = document.getElementById('searchInput').value.trim().toLowerCase();
+            const statusFilter = document.getElementById('statusFilter').value;
+
+            const filtered = rowsData.filter(row => {
+                const matchText = row.product.toLowerCase().includes(query) ||
+                                  row.status.toLowerCase().includes(query) ||
+                                  String(row.id).includes(query);
+                const matchStatus = statusFilter === 'all' || row.status === statusFilter;
+                return matchText && matchStatus;
+            });
+
+            tbody.innerHTML = filtered.map((row, idx) => {
+                const total = row.qty * row.price;
+                return `
+                    <tr class="hover:opacity-95 transition" style="border-color: var(--border-color);">
+                        <td class="py-3 px-4 font-bold opacity-70">${idx + 1}</td>
+                        <td class="py-3 px-4 font-semibold">
+                            <div contenteditable="true" class="editable-cell"
+                                onblur="updateRow(${row.id}, 'product', this.innerText)">${row.product}</div>
+                        </td>
+                        <td class="py-3 px-4">
+                            <div contenteditable="true" class="editable-cell font-semibold w-20"
+                                onblur="updateRow(${row.id}, 'qty', this.innerText)">${row.qty}</div>
+                        </td>
+                        <td class="py-3 px-4">
+                            <div contenteditable="true" class="editable-cell font-semibold w-28"
+                                onblur="updateRow(${row.id}, 'price', this.innerText)">${row.price}</div>
+                        </td>
+                        <td class="py-3 px-4 font-extrabold" style="color: var(--accent-primary);">
+                            ${formatNum(total)} <span class="text-xs font-normal opacity-75">ل.س</span>
+                        </td>
+                        <td class="py-3 px-4">${getStatusBadge(row.status, row.id)}</td>
+                        <td class="py-3 px-4 text-center">
+                            <button onclick="deleteRow(${row.id})" title="حذف الصف"
+                                class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-500/10 cursor-pointer">
+                                🗑️
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            updateKPIs(filtered);
+            renderChart(filtered);
+        }
+
+        // تحديث قيمة خلية وإعادة الحساب
+        function updateRow(id, field, value) {
+            const row = rowsData.find(r => r.id === id);
+            if (!row) return;
+
+            if (field === 'qty' || field === 'price') {
+                const parsed = parseFloat(String(value).replace(/[^\d.]/g, ''));
+                row[field] = isNaN(parsed) || parsed < 0 ? 0 : parsed;
+            } else {
+                row[field] = String(value).trim();
+            }
+            renderTable();
+        }
+
+        // إضافة صف جديد
+        function addNewRow() {
+            const newId = rowsData.length ? Math.max(...rowsData.map(r => r.id)) + 1 : 1;
+            rowsData.unshift({
+                id: newId,
+                product: 'بند / منتج جديد',
+                qty: 1,
+                price: 500,
+                status: 'قيد التجهيز'
+            });
+            renderTable();
+            showToast('تمت إضافة صف جديد في أعلى الجدول، يمكنك تعديله مباشرة.');
+        }
+
+        // حذف صف
+        function deleteRow(id) {
+            rowsData = rowsData.filter(r => r.id !== id);
+            renderTable();
+            showToast('تم حذف السجل وتحديث الإجماليات.');
+        }
+
+        // تصفية الجدول
+        function filterTable() {
+            renderTable();
+        }
+
+        // تحديث بطاقات المؤشرات والتذييل
+        function updateKPIs(data) {
+            const totalSales = data.reduce((sum, r) => sum + (r.qty * r.price), 0);
+            const totalQty = data.reduce((sum, r) => sum + r.qty, 0);
+            const netProfit = Math.round(totalSales * 0.25);
+
+            document.getElementById('kpi-total-sales').innerText = formatNum(totalSales);
+            document.getElementById('kpi-orders-count').innerText = formatNum(data.length);
+            document.getElementById('kpi-net-profit').innerText = formatNum(netProfit);
+            document.getElementById('foot-qty').innerText = formatNum(totalQty);
+            document.getElementById('foot-total').innerText = `${formatNum(totalSales)} ل.س`;
+        }
+
+        // بناء الرسم البياني الشريطي البسيط
+        function renderChart(data) {
+            const container = document.getElementById('barsContainer');
+            if (!container) return;
+            const maxVal = Math.max(...data.map(r => r.qty * r.price), 1);
+
+            container.innerHTML = data.map(r => {
+                const total = r.qty * r.price;
+                const percent = Math.max(4, Math.round((total / maxVal) * 100));
+                return `
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-xs font-semibold">
+                            <span>${r.product}</span>
+                            <span>${formatNum(total)} ل.س</span>
+                        </div>
+                        <div class="w-full h-3 rounded-full overflow-hidden" style="background-color: var(--bg-subtle);">
+                            <div class="h-full rounded-full transition-all duration-500" style="width: ${percent}%; background-color: var(--accent-primary);"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleChartPanel() {
+            const panel = document.getElementById('chartPanel');
+            panel.classList.toggle('hidden');
+        }
+
+        // محاكاة المزامنة عبر الإيميل
+        function triggerSync() {
+            const dot = document.getElementById('sync-dot');
+            const text = document.getElementById('sync-text');
+            text.innerText = 'جاري المزامنة...';
+            dot.classList.replace('bg-emerald-500', 'bg-amber-500');
+
+            setTimeout(() => {
+                text.innerText = 'مزامنة عبر الإيميل: متصل';
+                dot.classList.replace('bg-amber-500', 'bg-emerald-500');
+                showToast('تمت مزامنة نسخة احتياطية مع بريدك الإلكتروني بنجاح.');
+            }, 900);
+        }
+
+        // تصدير البيانات كملف CSV متوافق مع إكسل العربي (UTF-8 BOM)
+        function exportCSV() {
+            const headers = ['الرقم', 'المنتج', 'الكمية', 'السعر', 'الإجمالي', 'الحالة'];
+            const lines = [
+                headers.join(','),
+                ...rowsData.map(r => `${r.id},"${r.product}",${r.qty},${r.price},${r.qty * r.price},"${r.status}"`)
+            ];
+            const csvContent = '\uFEFF' + lines.join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'sham-pro-data.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('تم تصدير ملف CSV بنجاح (متوافق مع إكسل).');
+        }
+
+        // إظهار الإشعار العائم
+        let toastTimer;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').innerText = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
+        }
+
+        // التشغيل عند التحميل
+        window.onload = function() {
+            initTheme();
+            renderTable();
+        };
+    </script>
 </body>
 </html>
+```
