@@ -15,7 +15,7 @@
       --text: #f5f7fa;
       --muted: #a9b6d1;
       --danger: #c0392b;
-      --ok: #27ae60;
+      --warn: #b9770e;
       --radius: 12px;
     }
     * { box-sizing: border-box; }
@@ -129,6 +129,16 @@
       font-size: 13px;
       cursor: pointer;
     }
+    button.btn-warn {
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: none;
+      background: var(--warn);
+      color: #fff;
+      font-size: 13px;
+      cursor: pointer;
+    }
     .btn-sm {
       height: 36px;
       padding: 0 10px;
@@ -170,6 +180,14 @@
       background: rgba(212, 175, 55, 0.18);
       color: var(--gold);
       border: 1px solid rgba(212, 175, 55, 0.4);
+    }
+    .badge-sub {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: rgba(169, 182, 209, 0.14);
+      color: var(--muted);
+      border: 1px solid var(--border);
     }
     .children {
       margin-right: 22px;
@@ -245,9 +263,11 @@
     <!-- 1. الشجرة الهرمية -->
     <section id="tab-tree" class="panel active">
       <div class="mode-bar">
-        <span class="muted">قوالب سريعة:</span>
+        <span class="muted">قوالب وأدوات:</span>
         <button class="btn-sm" onclick="loadTemplate('merchant')">وضع تاجر فردي</button>
         <button class="btn-sm" onclick="loadTemplate('enterprise')">وضع مؤسسة هرمية</button>
+        <button class="btn-sm" onclick="setAllCollapsed(false)">توسيع الكل</button>
+        <button class="btn-sm" onclick="setAllCollapsed(true)">طي الكل</button>
       </div>
       <div class="grid">
         <div>
@@ -380,7 +400,15 @@
     function loadState() {
       try {
         const raw = localStorage.getItem(KEY);
-        return raw ? JSON.parse(raw) : defaultState();
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed.nodes)) return defaultState();
+        return {
+          nodes: parsed.nodes,
+          roles: Array.isArray(parsed.roles) ? parsed.roles : defaultState().roles,
+          messages: Array.isArray(parsed.messages) ? parsed.messages : [],
+          audit: Array.isArray(parsed.audit) ? parsed.audit : []
+        };
       } catch {
         return defaultState();
       }
@@ -407,6 +435,21 @@
       return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
+    function collectDescendantIds(rootId) {
+      const ids = [];
+      const queue = [rootId];
+      while (queue.length) {
+        const cur = queue.shift();
+        state.nodes.forEach(n => {
+          if (n.parentId === cur) {
+            ids.push(n.id);
+            queue.push(n.id);
+          }
+        });
+      }
+      return ids;
+    }
+
     function populateNodeSelects() {
       const parentSel = document.getElementById("nodeParent");
       const featSel = document.getElementById("featureNodeSelect");
@@ -426,14 +469,15 @@
       if (currentMsg && state.nodes.some(n => n.id === currentMsg)) msgSel.value = currentMsg;
     }
 
-    function addNode() {
-      const name = document.getElementById("nodeName").value.trim();
+    function addNode(presetParentId = null) {
+      const nameInput = document.getElementById("nodeName");
+      const name = nameInput.value.trim();
       const type = document.getElementById("nodeType").value;
-      const parentId = document.getElementById("nodeParent").value || null;
+      const parentId = presetParentId !== null ? presetParentId : (document.getElementById("nodeParent").value || null);
       if (!name) return alert("اكتب اسم الوحدة أولاً.");
 
       const newNode = {
-        id: "n" + Date.now(),
+        id: "n" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
         name,
         type,
         parentId,
@@ -441,8 +485,28 @@
         features: { attendance: true, messaging: true, complaints: false, inspection: false, reports: true, camera: false }
       };
       state.nodes.push(newNode);
-      document.getElementById("nodeName").value = "";
+      if (presetParentId === null) nameInput.value = "";
       addLog(`تمت إضافة "${name}" (${type}) إلى الشجرة.`);
+      saveState();
+      renderAll();
+    }
+
+    function quickAddChild(parentId) {
+      const parent = state.nodes.find(n => n.id === parentId);
+      if (!parent) return;
+      const name = prompt(`إضافة وحدة فرعية تحت "${parent.name}":`);
+      if (!name || !name.trim()) return;
+      const newNode = {
+        id: "n" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        name: name.trim(),
+        type: "قسم / محل",
+        parentId,
+        collapsed: false,
+        features: { attendance: true, messaging: true, complaints: false, inspection: false, reports: true, camera: false }
+      };
+      parent.collapsed = false;
+      state.nodes.push(newNode);
+      addLog(`تمت إضافة فرع "${newNode.name}" تحت "${parent.name}".`);
       saveState();
       renderAll();
     }
@@ -451,6 +515,12 @@
       const node = state.nodes.find(n => n.id === id);
       if (!node) return;
       node.collapsed = !node.collapsed;
+      saveState();
+      renderTree();
+    }
+
+    function setAllCollapsed(collapsed) {
+      state.nodes.forEach(n => { n.collapsed = collapsed; });
       saveState();
       renderTree();
     }
@@ -470,12 +540,29 @@
     function safeDeleteNode(id) {
       const node = state.nodes.find(n => n.id === id);
       if (!node) return;
-      if (!confirm(`سيتم حذف "${node.name}" وترقية أبنائه تلقائياً للمستوى الأعلى. هل تريد المتابعة؟`)) return;
+      if (!confirm(`سيتم حذف "${node.name}" وترقية أبنائه المباشرين للمستوى الأعلى. هل تريد المتابعة؟`)) return;
       state.nodes.forEach(n => {
         if (n.parentId === id) n.parentId = node.parentId;
       });
       state.nodes = state.nodes.filter(n => n.id !== id);
       addLog(`حذف آمن للوحدة "${node.name}" مع رفع الأبناء للمستوى الأعلى.`);
+      saveState();
+      renderAll();
+    }
+
+    function deleteBranchCascade(id) {
+      const node = state.nodes.find(n => n.id === id);
+      if (!node) return;
+      const descendants = collectDescendantIds(id);
+      const totalCount = 1 + descendants.length;
+      const msg = descendants.length
+        ? `تحذير: سيتم حذف "${node.name}" مع جميع فروعه وأحفاده (${descendants.length} فرع تابع، بإجمالي ${totalCount} وحدة) نهائياً. هل أنت متأكد؟`
+        : `سيتم حذف "${node.name}" نهائياً. هل أنت متأكد؟`;
+      if (!confirm(msg)) return;
+
+      const toRemove = new Set([id, ...descendants]);
+      state.nodes = state.nodes.filter(n => !toRemove.has(n.id));
+      addLog(`حذف كامل للفرع "${node.name}" مع ${descendants.length} فرع تابع.`);
       saveState();
       renderAll();
     }
@@ -500,21 +587,25 @@
       const children = state.nodes.filter(n => (n.parentId || null) === parentId);
       if (!children.length) return "";
       return children.map(n => {
-        const sub = state.nodes.filter(c => c.parentId === n.id);
+        const descIds = collectDescendantIds(n.id);
+        const directSub = state.nodes.filter(c => c.parentId === n.id);
         return `
           <div class="tree-node">
             <div class="tree-row">
               <div class="node-info">
-                ${sub.length ? `<button class="btn-sm" onclick="toggleCollapse('${n.id}')">${n.collapsed ? "+" : "−"}</button>` : `<span style="display:inline-block;width:30px;"></span>`}
+                ${directSub.length ? `<button class="btn-sm" onclick="toggleCollapse('${n.id}')">${n.collapsed ? "+" : "−"}</button>` : `<span style="display:inline-block;width:30px;"></span>`}
                 <strong>${escapeHtml(n.name)}</strong>
                 <span class="badge">${escapeHtml(n.type)}</span>
+                ${descIds.length ? `<span class="badge-sub">${descIds.length} فرع تابع</span>` : ""}
               </div>
               <div class="row-actions">
+                <button class="btn-sm" onclick="quickAddChild('${n.id}')">+ فرع</button>
                 <button class="btn-sm" onclick="renameNode('${n.id}')">تعديل</button>
-                <button class="btn-danger" onclick="safeDeleteNode('${n.id}')">حذف آمن</button>
+                <button class="btn-warn" onclick="safeDeleteNode('${n.id}')">حذف آمن</button>
+                <button class="btn-danger" onclick="deleteBranchCascade('${n.id}')">حذف الفرع بالكامل</button>
               </div>
             </div>
-            ${sub.length && !n.collapsed ? `<div class="children">${renderBranch(n.id)}</div>` : ""}
+            ${directSub.length && !n.collapsed ? `<div class="children">${renderBranch(n.id)}</div>` : ""}
           </div>
         `;
       }).join("");
@@ -640,7 +731,12 @@
         try {
           const parsed = JSON.parse(reader.result);
           if (!Array.isArray(parsed.nodes)) throw new Error("صيغة غير صحيحة");
-          state = parsed;
+          state = {
+            nodes: parsed.nodes,
+            roles: Array.isArray(parsed.roles) ? parsed.roles : defaultState().roles,
+            messages: Array.isArray(parsed.messages) ? parsed.messages : [],
+            audit: Array.isArray(parsed.audit) ? parsed.audit : []
+          };
           addLog("تم استيراد نسخة احتياطية JSON.");
           saveState();
           renderAll();
@@ -671,4 +767,3 @@
   </script>
 </body>
 </html>
-
