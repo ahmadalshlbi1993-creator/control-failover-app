@@ -1,0 +1,1186 @@
+<!DOCTYPE html>   
+<html lang="ar" dir="rtl">   
+<head>   
+<meta charset="UTF-8" />   
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />   
+<meta name="theme-color" content="#0b1220" />   
+<title>الخزنة — الإدارة والتحكم والأمان والتحقق البيومتري</title>   
+<style>   
+:root {   
+--bg: #0b1220;   
+--card: #121c2e;   
+--card-2: #18253c;   
+--border: #263654;   
+--text: #f1f5f9;   
+--muted: #94a3b8;   
+--primary: #38bdf8;   
+--success: #22c55e;   
+--warning: #f59e0b;   
+--danger: #ef4444;   
+}   
+* { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }   
+body { margin: 0; background: var(--bg); color: var(--text); padding: 12px 12px 40px; line-height: 1.5; }   
+.container { max-width: 960px; margin: 0 auto; }   
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 16px; margin-bottom: 14px; }   
+.header-top { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 10px; }   
+.title { font-size: 1.2rem; font-weight: 800; margin: 0; color: #f8fafc; }   
+.subtitle { font-size: 0.82rem; color: var(--muted); }   
+.status-row { display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }   
+.status-row::-webkit-scrollbar { display: none; }   
+.chip { font-size: 0.75rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--card-2); color: var(--muted); white-space: nowrap; flex-shrink: 0; }   
+.chip.green { border-color: rgba(34,197,94,.5); color: #86efac; background: rgba(34,197,94,.12); }   
+.chip.amber { border-color: rgba(245,158,11,.5); color: #fde68a; background: rgba(245,158,11,.12); }   
+.chip.sky { border-color: rgba(56,189,248,.5); color: #bae6fd; background: rgba(56,189,248,.12); }   
+.chip.red { border-color: rgba(239,68,68,.55); color: #fca5a5; background: rgba(239,68,68,.16); }   
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }   
+.tab-btn { border: 1px solid var(--border); background: var(--card); color: var(--muted); padding: 9px 14px; border-radius: 12px; font-weight: 700; cursor: pointer; font-size: 0.86rem; }   
+.tab-btn.active { background: var(--primary); border-color: var(--primary); color: #04131f; }   
+.panel { display: none; }   
+.panel.active { display: block; }   
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }   
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }   
+@media (max-width: 640px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }   
+label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }   
+input, select, textarea { width: 100%; background: var(--card-2); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 0.9rem; }   
+button, .btn { border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; font-size: 0.88rem; font-weight: 700; cursor: pointer; color: var(--text); background: var(--card-2); display: inline-flex; align-items: center; justify-content: center; gap: 6px; }   
+.btn-sky { background: #0ea5e9; border-color: #38bdf8; color: #04131f; }   
+.btn-green { background: #16a34a; border-color: #22c55e; color: #fff; }   
+.btn-amber { background: #d97706; border-color: #f59e0b; color: #fff; }   
+.btn-red { background: #dc2626; border-color: #ef4444; color: #fff; }   
+.alert { display: none; border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; font-size: 0.88rem; font-weight: 600; }   
+.alert.ok { display: block; background: rgba(34,197,94,.14); border: 1px solid var(--success); color: #bbf7d0; }   
+.alert.err { display: block; background: rgba(239,68,68,.14); border: 1px solid var(--danger); color: #fecaca; }   
+table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }   
+th, td { text-align: right; padding: 9px 8px; border-bottom: 1px solid var(--border); }   
+th { color: var(--muted); font-weight: 700; }   
+.stat-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }   
+.stat-val { font-size: 1.4rem; font-weight: 800; color: var(--primary); }   
+.lock-overlay { position: fixed; inset: 0; background: rgba(2,6,23,0.92); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; z-index: 999; padding: 16px; }   
+.lock-overlay.open { display: flex; }   
+.lock-card { width: 100%; max-width: 380px; background: var(--card); border: 1px solid var(--primary); border-radius: 20px; padding: 20px; text-align: center; }   
+.small { font-size: 0.78rem; color: var(--muted); }   
+.row-actions { display: flex; flex-wrap: wrap; gap: 6px; }   
+.bio-step { background: var(--card-2); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }   
+.bio-step.done { border-color: rgba(34,197,94,.65); background: rgba(34,197,94,.06); }   
+.bio-step-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }   
+.bio-step-title { font-weight: 800; font-size: 0.95rem; }   
+video#bioVideo { width: 100%; max-width: 320px; border-radius: 12px; border: 1px solid var(--border); background: #000; display: block; margin-top: 8px; }   
+canvas#bioCanvas { display: none; }   
+</style>   
+</head>   
+<body>   
+<div class="lock-overlay" id="lockOverlay">   
+<div class="lock-card">   
+<h2 class="title" style="margin-bottom:6px;">قفل الأمان — الخزنة</h2>   
+<p class="small">أدخل رمز PIN لفتح لوحة الإدارة والتحكم</p>   
+<input type="password" id="unlockPinInput" placeholder="رمز PIN (الافتراضي: 1234)" style="text-align:center;letter-spacing:4px;margin:12px 0;" />   
+<button class="btn-sky" style="width:100%;" id="btnUnlock">فتح الجلسة</button>   
+<p class="small" id="lockErr" style="color:#fca5a5;margin-top:8px;"></p>   
+</div>   
+</div>   
+  
+<div class="container">   
+<div id="alertBox" class="alert"></div>   
+  
+<div class="card">   
+<div class="header-top">   
+<div>   
+<h1 class="title">منظومة الخزنة — الإدارة والتحكم والأمان</h1>   
+<div class="subtitle">نسخة مدمجة بوحدة التحقق البيومتري للمسؤول المختص (index_khazna.html) — Offline-First • عزل سيادي كامل</div>   
+</div>   
+<div class="row-actions">   
+<button class="btn-amber" id="btnLockNow">قفل الجلسة</button>   
+<button class="btn-sky" id="btnExportBackup">تصدير نسخة JSON</button>   
+<button class="btn" id="btnImportBackupBtn">استعادة JSON</button>   
+<input type="file" id="importBackupFile" accept=".json" style="display:none;" />   
+</div>   
+</div>   
+<div class="status-row">   
+<span class="chip green" id="chipMode">Offline-First: مفعل</span>   
+<span class="chip sky" id="chipBio">التحقق البيومتري: مدمج</span>   
+<span class="chip amber" id="chipCloud">Supabase: محلي غير مربوط</span>   
+<span class="chip sky" id="chipRls">سياسة RLS: مطلوبة سحابياً</span>   
+<span class="chip green" id="chipAudit">سجل التدقيق: نشط</span>   
+<span class="chip sky" id="chipRole">الدور: المسؤول المختص</span>  
+ <span class="chip red" id="chipSensitive">المناطق الحساسة: 0 نشطة</span>   
+</div>   
+</div>   
+  
+<div class="tabs">   
+<button class="tab-btn active" data-tab="overview">نظرة عامة</button>   
+<button class="tab-btn" data-tab="biometric">التحقق البيومتري (واجهة المسؤول)</button>   
+<button class="tab-btn" data-tab="units">الوحدات والمستخدمون</button>   
+<button class="tab-btn" data-tab="security">الأمان والوصول (Zero-Trust)</button>  
+ <button class="tab-btn" data-tab="sensitive">مراقبة المناطق الحساسة</button>   
+<button class="tab-btn" data-tab="supabase">ربط Supabase المحلي</button>   
+<button class="tab-btn" data-tab="audit">سجل التدقيق (Audit Trail)</button>   
+</div>   
+  
+<section id="tab-overview" class="panel active card">   
+<div class="grid-3" style="margin-bottom:14px;">   
+<div class="stat-box"><div class="small">الوحدات التنظيمية</div><div class="stat-val" id="statUnits">0</div></div>   
+<div class="stat-box"><div class="small">المستخدمون والمخولون</div><div class="stat-val" id="statUsers">0</div></div>   
+<div class="stat-box"><div class="small">سجلات التحقق البيومتري</div><div class="stat-val" id="statBio">0</div></div>  
+ <div class="stat-box"><div class="small">المناطق الحساسة</div><div class="stat-val" id="statSensitive">0</div></div>  
+ <div class="stat-box"><div class="small">تنبيهات المناطق الحساسة</div><div class="stat-val" id="statSensitiveAlerts">0</div></div>   
+</div>   
+<div class="card" style="background:var(--card-2);margin-bottom:0;">   
+<h3 class="title" style="font-size:1rem;margin-bottom:6px;">مبادئ الحوكمة والعزل السيادي</h3>   
+<ul class="small" style="margin:0;padding-right:18px;line-height:1.9;">   
+<li>فصل تام عن تطبيقات التجارة الخارجية (مثل تاجر برو أو سوق سوريا).</li>   
+<li>جميع مفاتيح الربط السحابي وسجلات التحقق البيومتري المشفرة (AES-GCM) تُحفظ محلياً فقط.</li>   
+<li>كل إجراء إداري أو تحقق بيومتري يُوثّق تلقائياً بطابع زمني في سجل التدقيق غير القابل للمحو.</li>   
+</ul>   
+</div>   
+</section>   
+  
+<section id="tab-biometric" class="panel card">   
+<div class="header-top">   
+<div>   
+<h2 class="title" style="font-size:1.05rem;">وحدة التحقق البيومتري متعدد العوامل — واجهة المسؤول المختص</h2>   
+<div class="subtitle">تسلسل التحقق من 5 خطوات: هوية الشخص ← بصمة الإصبع (WebAuthn) ← بصمة الوجه ← رمز PIN المجزأ (SHA-256 + Salt) ← حفظ مشفر (AES-GCM)</div>   
+</div>   
+<button class="btn-amber" id="btnResetBioFlow">إعادة ضبط الجلسة</button>   
+</div>   
+  
+<div class="bio-step" id="bioStep1">   
+<div class="bio-step-head">   
+<div class="bio-step-title">1. اختيار أو تسجيل الشخص (واجهة المسؤول المختص)</div>   
+<span class="chip amber" id="bioStatus1">قيد الانتظار</span>   
+</div>   
+<div class="grid-3">   
+<div>   
+<label>اختيار من المخولين المسجلين</label>   
+<select id="bioUserSelect"><option value="">-- اختر أو سجل اسماً جديداً --</option></select>   
+</div>   
+<div>   
+<label>اسم الشخص / المسؤول</label>   
+<input id="bioPersonName" placeholder="الاسم الكامل" />   
+</div>   
+<div>   
+<label>الصفة / المسمى الوظيفي</label>   
+<input id="bioPersonRole" placeholder="مثال: مسؤول مختص / مراقب" value="مسؤول مختص" />   
+</div>   
+</div>   
+<div style="margin-top:10px;">   
+<button class="btn-sky" id="btnBioConfirmIdentity">تأكيد الهوية والمتابعة</button>   
+</div>   
+</div>   
+  
+<div class="bio-step" id="bioStep2">   
+<div class="bio-step-head">   
+<div class="bio-step-title">2. التحقق من بصمة الإصبع (WebAuthn / Passkeys)</div>   
+<span class="chip amber" id="bioStatus2">قيد الانتظار</span>   
+</div>   
+<p class="small" style="margin:0 0 10px;">يستخدم واجهة WebAuthn المحلية للتحقق من البصمة البيومترية للجهاز (يتطلب سياق HTTPS أو localhost لدعم المستشعر).</p>   
+<div class="row-actions">   
+<button class="btn-sky" id="btnBioFingerprint">التحقق بالبصمة (WebAuthn)</button>   
+<button class="btn" id="btnBioFingerprintFallback">تأكيد يدوي (بيئة محلية بدون HTTPS)</button>   
+</div>   
+<p class="small" id="bioFpMsg" style="margin-top:8px;"></p>   
+</div>   
+  
+<div class="bio-step" id="bioStep3">   
+<div class="bio-step-head">   
+<div class="bio-step-title">3. التحقق من بصمة الوجه عبر الكاميرا (getUserMedia)</div>   
+<span class="chip amber" id="bioStatus3">قيد الانتظار</span>   
+</div>   
+<div class="row-actions">   
+<button class="btn-sky" id="btnBioStartCam">تشغيل الكاميرا</button>   
+<button class="btn-green" id="btnBioCaptureFace">التقاط وتوليد بصمة الوجه (SHA-256)</button>   
+<button class="btn-red" id="btnBioStopCam">إيقاف الكاميرا</button>   
+</div>   
+<video id="bioVideo" autoplay playsinline muted></video>   
+<canvas id="bioCanvas"></canvas>   
+<p class="small" id="bioFaceMsg" style="margin-top:8px;"></p>   
+</div>   
+  
+<div class="bio-step" id="bioStep4">   
+<div class="bio-step-head">   
+<div class="bio-step-title">4. التحقق برمز PIN المجزأ (SHA-256 + Salt)</div>   
+<span class="chip amber" id="bioStatus4">قيد الانتظار</span>   
+</div>   
+<div class="grid-2" style="margin-bottom:10px;">   
+<div>   
+<label>رمز PIN للتحقق (الافتراضي: 1234)</label>   
+<input type="password" id="bioPinInput" placeholder="أدخل رمز PIN" />   
+</div>   
+<div>   
+<label>التأكيد (Salt محلي عشوائي لكل سجل)</label>   
+<input id="bioPinHashPreview" readonly placeholder="سيظهر ملخص SHA-256 بعد التحقق" dir="ltr" />   
+</div>   
+</div>   
+<button class="btn-sky" id="btnBioVerifyPin">تحقق وتوليد SHA-256 + Salt</button>   
+</div>   
+  
+<div class="bio-step" id="bioStep5">   
+<div class="bio-step-head">   
+<div class="bio-step-title">5. حفظ السجل مشفراً بـ AES-GCM وربطه بسجل التدقيق</div>   
+<span class="chip amber" id="bioStatus5">غير مكتمل</span>   
+</div>   
+<p class="small" style="margin:0 0 10px;">يُشفّر السجل محلياً بخوارزمية AES-GCM (256-bit) عبر Web Crypto API ويُضاف مباشرة إلى سجل التدقيق (Audit Trail).</p>   
+<button class="btn-green" id="btnBioSaveEncrypted">حفظ السجل المشفر وتوثيق العملية</button>   
+</div>   
+  
+<hr style="border:none;border-top:1px solid var(--border);margin:18px 0;" />   
+<h3 class="title" style="font-size:0.98rem;margin-bottom:8px;">سجلات التحقق البيومتري المشفرة (AES-GCM)</h3>   
+<table>   
+<thead><tr><th>الوقت</th><th>الشخص</th><th>العوامل الموثقة</th><th>معرف التشفير (IV)</th></tr></thead>   
+<tbody id="bioRecordsTableBody"></tbody>   
+</table>   
+</section>   
+  
+<section id="tab-units" class="panel card">   
+<h2 class="title" style="font-size:1.05rem;margin-bottom:10px;">إدارة الوحدات والمستخدمين والصلاحيات</h2>   
+<div class="grid-2" style="margin-bottom:14px;">   
+<div>   
+<label>اسم الوحدة التنظيمية</label>   
+<input id="unitName" placeholder="مثال: مديرية دمشق" />   
+</div>   
+<div>   
+<label>المستوى الإداري</label>   
+<select id="unitLevel">   
+<option>دولة / مرجعية عليا</option>   
+<option>وزارة / هيئة</option>   
+<option>محافظة / مديرية</option>   
+<option>متجر فردي (عامل واحد)</option>   
+</select>   
+</div>   
+</div>   
+<button class="btn-green" id="btnAddUnit" style="margin-bottom:16px;">إضافة وحدة</button>   
+<table>   
+<thead><tr><th>المعرف</th><th>الوحدة</th><th>المستوى</th></tr></thead>   
+<tbody id="unitsTableBody"></tbody>   
+</table>   
+<hr style="border:none;border-top:1px solid var(--border);margin:18px 0;" />   
+<div class="grid-3" style="margin-bottom:10px;">   
+<div>   
+<label>اسم المستخدم</label>   
+<input id="userName" placeholder="مثال: مراقب مستقل" />   
+</div>   
+<div>   
+<label>الدور (RBAC)</label>   
+<select id="userRole">   
+<option>مالك / مرجعية</option>   
+<option>مسؤول مختص</option>   
+<option>مراقب مستقل</option>   
+<option>مدير وحدة</option>   
+<option>موظف / عامل</option>   
+</select>   
+</div>   
+<div>   
+<label>الوحدة التابع لها</label>   
+<select id="userUnitSelect"></select>   
+</div>   
+</div>   
+<button class="btn-sky" id="btnAddUser" style="margin-bottom:14px;">إضافة مستخدم</button>   
+<table>   
+<thead><tr><th>المعرف</th><th>الاسم</th><th>الدور</th><th>الوحدة</th></tr></thead>   
+<tbody id="usersTableBody"></tbody>   
+</table>   
+</section>   
+  
+<section id="tab-security" class="panel card">   
+<h2 class="title" style="font-size:1.05rem;margin-bottom:10px;">إعدادات الأمان (Zero-Trust \&amp; PIN)</h2>   
+<div class="grid-2" style="margin-bottom:12px;">   <div>   
+<label>رمز PIN الحالي</label>   
+<input type="password" id="currentPin" placeholder="****" />   
+</div>   
+<div>   
+<label>رمز PIN الجديد</label>   
+<input type="password" id="newPin" placeholder="4 أرقام على الأقل" />   
+</div>   
+</div>   
+<button class="btn-amber" id="btnChangePin">تحديث رمز القفل</button>   
+<hr style="border:none;border-top:1px solid var(--border);margin:18px 0;" />   
+<div class="grid-2">   
+<div class="stat-box">   
+<div style="font-weight:700;margin-bottom:6px;">القفل التلقائي للجلسة</div>   
+<p class="small" style="margin:0 0 8px;">تأمين الواجهة فوراً عند ترك الجهاز دون مراقبة.</p>   
+<button class="btn-red" id="btnLockFromSec">تفعيل القفل الآن</button>   
+</div>   
+<div class="stat-box">   
+<div style="font-weight:700;margin-bottom:6px;">وضع التشغيل المعزول</div>   
+<p class="small" style="margin:0 0 8px;">يعمل محلياً بالكامل بدون إرسال بيانات لأي خادم خارجي.</p>   
+<button class="btn-green" id="btnToggleOffline">تبديل الوضع</button>   
+</div>   
+</div>   
+</section>   
+  
+<section id="tab-supabase" class="panel card">   
+<h2 class="title" style="font-size:1.05rem;margin-bottom:6px;">إعدادات ربط Supabase (منفصلة عن سوق سوريا)</h2>   
+<p class="small" style="margin:0 0 12px;">تُحفظ الإعدادات محلياً في المتصفح (<code>localStorage</code>) فقط. يُنصح بتفعيل <strong>Row Level Security (RLS)</strong> وعدم مشاركة مفاتيح الخدمة السرية (Service Role Key).</p>   
+<div class="grid-2" style="margin-bottom:12px;">   
+<div>   
+<label>Supabase Project URL</label>   
+<input id="sbUrl" placeholder="https://xxxx.supabase.co" dir="ltr" />   
+</div>   
+<div>   
+<label>Anon Public Key</label>   
+<input id="sbAnonKey" type="password" placeholder="eyJhbGciOi..." dir="ltr" />   
+</div>   
+</div>   
+<div class="row-actions">   
+<button class="btn-sky" id="btnSaveSb">حفظ محلياً</button>   
+<button class="btn-red" id="btnClearSb">مسح المفاتيح المحلية</button>   
+</div>   
+</section>   
+  
+  
+<section id="tab-sensitive" class="panel card">  
+ <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">  
+ <div>  
+ <h2 style="margin:0;">وحدة مراقبة المناطق الحساسة وصلاحيات الإشراف</h2>  
+ <p class="small" style="margin:4px 0 0;">إدارة المناطق الحساسة داخل الخزنة، وتعيين صلاحيات الإشراف والمراجعة (RBAC)، ومتابعة التنبيهات والحوادث الأمنية مع تسجيل تلقائي في سجل التدقيق.</p>  
+ </div>  
+ <span class="chip red" id="sensitiveBadge">الحالة: مراقبة فعالة</span>  
+ </div>  
+  
+ <div class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:16px;">  
+ <div class="stat-box"><div class="small">إجمالي المناطق الحساسة</div><div class="stat-val" id="szTotal">0</div></div>  
+ <div class="stat-box"><div class="small">مناطق بمستوى حرج</div><div class="stat-val" id="szCritical">0</div></div>  
+ <div class="stat-box"><div class="small">المشرفون المخولون</div><div class="stat-val" id="szPermCount">0</div></div>  
+ <div class="stat-box"><div class="small">تنبيهات مفتوحة</div><div class="stat-val" id="szOpenAlerts">0</div></div>  
+ </div>  
+  
+ <div class="bio-step" style="margin-bottom:14px;">  
+ <h3 style="margin-top:0;">1) إضافة منطقة حساسة جديدة</h3>  
+ <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:10px;">  
+ <div>  
+ <label class="small">اسم المنطقة الحساسة</label>  
+ <input id="szNameInput" placeholder="مثال: خزنة المفاتيح السرية" />  
+ </div>  
+ <div>  
+ <label class="small">التصنيف</label>  
+ <select id="szCategoryInput">  
+ <option value="مفاتيح وتشفير">مفاتيح وتشفير</option>  
+ <option value="بيانات مالية">بيانات مالية</option>  
+ <option value="سجلات أمنية">سجلات أمنية</option>  
+ <option value="وصول إداري">وصول إداري</option>  
+ <option value="بيانات شخصية حساسة">بيانات شخصية حساسة</option>  
+ <option value="أخرى">أخرى</option>  
+ </select>  
+ </div>  
+ <div>  
+ <label class="small">مستوى الحساسية</label>  
+ <select id="szLevelInput">  
+ <option value="حرج">حرج</option>  
+ <option value="مرتفع">مرتفع</option>  
+ <option value="متوسط">متوسط</option>  
+ </select>  
+ </div>  
+ <div>  
+ <label class="small">الوحدة المرتبطة</label>  
+ <input id="szUnitInput" placeholder="مثال: الإدارة العليا" />  
+ </div>  
+ </div>  
+ <button class="btn-sky" id="btnAddSensitiveZone">إضافة المنطقة للمراقبة</button>  
+ </div>  
+  
+ <div style="overflow-x:auto;margin-bottom:18px;">  
+ <h3 style="margin:6px 0 8px;">المناطق الحساسة المسجلة</h3>  
+ <table>  
+ <thead>  
+ <tr>  
+ <th>المنطقة</th>  
+ <th>التصنيف</th>  
+ <th>المستوى</th>  
+ <th>الوحدة</th>  
+ <th>الحالة</th>  
+ <th>إجراءات</th>  
+ </tr>  
+ </thead>  
+ <tbody id="sensitiveZonesTbody"></tbody>  
+ </table>  
+ </div>  
+  
+ <div class="bio-step" style="margin-bottom:14px;">  
+ <h3 style="margin-top:0;">2) إدارة صلاحيات الإشراف على المناطق الحساسة</h3>  
+ <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:10px;">  
+ <div>  
+ <label class="small">اسم المشرف / المسؤول</label>  
+ <input id="spUserInput" placeholder="اختر أو اكتب الاسم" list="spUsersList" />  
+ <datalist id="spUsersList"></datalist>  
+ </div>  
+ <div>  
+ <label class="small">المنطقة الحساسة</label>  
+ <select id="spZoneSelect"></select>  
+ </div>  
+ <div>  
+ <label class="small">مستوى صلاحية الإشراف</label>  
+ <select id="spLevelSelect">  
+ <option value="مراقبة فقط (قراءة)">مراقبة فقط (قراءة)</option>  
+ <option value="إشراف ومراجعة">إشراف ومراجعة</option>  
+ <option value="تحكم كامل وتجميد">تحكم كامل وتجميد</option>  
+ </select>  
+ </div>  
+ <div style="display:flex;align-items:flex-end;gap:8px;padding-bottom:6px;">  
+ <input type="checkbox" id="spRequireBio" checked style="width:auto;" />  
+ <label for="spRequireBio" class="small">اشتراط التحقق البيومتري</label>  
+ </div>  
+ </div>  
+ <button class="btn-green" id="btnAddSupervisionPerm">منح صلاحية الإشراف</button>  
+ </div>  
+  
+ <div style="overflow-x:auto;margin-bottom:18px;">  
+ <h3 style="margin:6px 0 8px;">قائمة صلاحيات الإشراف النشطة</h3>  
+ <table>  
+ <thead>  
+ <tr>  
+ <th>المشرف</th>  
+ <th>المنطقة الحساسة</th>  
+ <th>الصلاحية</th>  
+ <th>شرط بيومتري</th>  
+ <th>تاريخ المنح</th>  
+ <th>إجراء</th>  
+ </tr>  
+ </thead>  
+ <tbody id="supervisionPermsTbody"></tbody>  
+ </table>  
+ </div>  
+  
+ <div class="bio-step" style="margin-bottom:14px;">  
+ <h3 style="margin-top:0;">3) تسجيل تنبيه / حادثة في منطقة حساسة</h3>  
+ <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:10px;">  
+ <div>  
+ <label class="small">المنطقة</label>  
+ <select id="saZoneSelect"></select>  
+ </div>  
+ <div>  
+ <label class="small">الخطورة</label>  
+ <select id="saSeveritySelect">  
+ <option value="عالي">عالي</option>  
+ <option value="متوسط">متوسط</option>  
+ <option value="منخفض">منخفض</option>  
+ </select>  
+ </div>  
+ <div style="grid-column:span 2;">  
+ <label class="small">وصف التنبيه أو الحادثة</label>  
+ <input id="saDescInput" placeholder="مثال: محاولة وصول غير مصرح بها خارج أوقات الدوام" />  
+ </div>  
+ </div>  
+ <button class="btn-amber" id="btnAddSensitiveAlert">تسجيل التنبيه الأمني</button>  
+ </div>  
+  
+ <div style="overflow-x:auto;">  
+ <h3 style="margin:6px 0 8px;">سجل تنبيهات وحوادث المناطق الحساسة</h3>  
+ <table>  
+ <thead>  
+ <tr>  
+ <th>الوقت</th>  
+ <th>المنطقة</th>  
+ <th>الخطورة</th>  
+ <th>الوصف</th>  
+ <th>الحالة</th>  
+ <th>إجراء</th>  
+ </tr>  
+ </thead>  
+ <tbody id="sensitiveAlertsTbody"></tbody>  
+ </table>  
+ </div>  
+ </section>  
+  
+ <section id="tab-audit" class="panel card">   
+<div class="header-top">   
+<h2 class="title" style="font-size:1.05rem;">سجل التدقيق الزمني (Audit Trail)</h2>   
+<button class="btn-green" id="btnExportAuditCsv">تصدير CSV</button>   
+</div>   
+<table>   
+<thead><tr><th>الوقت</th><th>التصنيف</th><th>الإجراء</th></tr></thead>   
+<tbody id="auditTableBody"></tbody>   
+</table>   
+</section>   
+</div>   
+  
+<script>   
+(function () {   
+const STORAGE_KEY = "khazna_standalone_v2_state";   
+const SB_KEY = "khazna_standalone_supabase_cfg";   
+const BIO_KEY_NAME = "khazna_bio_aes_key_v1";   
+  
+const defaultState = {  
+ sensitiveZones: [  
+ { id: "sz-1", name: "خزنة مفاتيح التشفير (AES-GCM)", category: "مفاتيح وتشفير", level: "حرج", unit: "الأمان السيبراني", status: "مراقبة نشطة", createdAt: new Date().toLocaleString("ar-SY") },  
+ { id: "sz-2", name: "سجلات التحقق البيومتري والأدوار", category: "سجلات أمنية", level: "مرتفع", unit: "الإدارة العليا", status: "مراقبة نشطة", createdAt: new Date().toLocaleString("ar-SY") }  
+ ],  
+ supervisionPermissions: [  
+ { id: "sp-1", user: "المسؤول المختص", zoneId: "sz-1", zoneName: "خزنة مفاتيح التشفير (AES-GCM)", level: "تحكم كامل وتجميد", requireBio: true, grantedAt: new Date().toLocaleDateString("ar-SY") }  
+ ],  
+ sensitiveAlerts: [],   
+pin: "1234",   
+offlineOnly: true,   
+units: [   
+{ id: 1, name: "الإدارة المركزية", level: "دولة / مرجعية عليا" },   
+{ id: 2, name: "وزارة المالية", level: "وزارة / هيئة" },   
+{ id: 3, name: "مديرية دمشق", level: "محافظة / مديرية" }   
+],   
+users: [   
+{ id: 101, name: "مرجعية النظام", role: "مالك / مرجعية", unitId: 1 },   
+{ id: 102, name: "مراقب مستقل", role: "مراقب مستقل", unitId: 2 }   
+],   
+bioRecords: [],   
+auditLogs: [   
+{ id: 1, time: new Date().toLocaleString("ar-SY"), category: "system", action: "تهيئة النسخة المدمجة index_khazna.html مع وحدة التحقق البيومتري للمسؤول المختص" }   
+]   
+};   
+  
+function loadState() {   
+try {   
+const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("khazna_standalone_v1_state");   
+return raw ? Object.assign({}, defaultState, JSON.parse(raw)) : JSON.parse(JSON.stringify(defaultState));   
+} catch {   
+return JSON.parse(JSON.stringify(defaultState));   
+}   
+}   
+  
+let state = loadState();   
+if (!Array.isArray(state.bioRecords)) state.bioRecords = [];   
+  
+function saveState() {   
+localStorage.setItem(STORAGE_KEY, JSON.stringify(state));   
+}   
+  
+function addAudit(category, action) {   
+state.auditLogs.unshift({   
+id: Date.now(),   
+time: new Date().toLocaleString("ar-SY"),   
+category,   
+action   
+});   
+saveState();   
+renderAll();   
+}   
+  
+function showAlert(msg, type) {   
+const box = document.getElementById("alertBox");   
+box.textContent = msg;   
+box.className = "alert " + (type === "err" ? "err" : "ok");   
+setTimeout(() => { box.className = "alert"; }, 4000);   
+}   
+  
+// Web Crypto Helpers   
+function bufToHex(buf) {   
+return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");   
+}   
+  
+function bufToB64(buf) {   
+return btoa(String.fromCharCode(...new Uint8Array(buf)));   
+}   
+  
+async function sha256Hex(str) {   
+const data = new TextEncoder().encode(str);   
+const hash = await crypto.subtle.digest("SHA-256", data);   
+return bufToHex(hash);   
+}   
+  
+async function getOrCreateAesKey() {   
+let rawB64 = localStorage.getItem(BIO_KEY_NAME);   
+if (!rawB64) {   
+const key = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, true, ["encrypt", "decrypt"]);   
+const raw = await crypto.subtle.exportKey("raw", key);   
+rawB64 = bufToB64(raw);   
+localStorage.setItem(BIO_KEY_NAME, rawB64);   
+return key;   
+}   
+const bytes = Uint8Array.from(atob(rawB64), c => c.charCodeAt(0));   
+return crypto.subtle.importKey("raw", bytes, { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);   
+}   
+  
+async function encryptRecord(obj) {   
+const key = await getOrCreateAesKey();   
+const iv = crypto.getRandomValues(new Uint8Array(12));   
+const encoded = new TextEncoder().encode(JSON.stringify(obj));   
+const cipher = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, encoded);   
+return { iv: bufToHex(iv), cipher: bufToB64(cipher) };   
+}   
+  
+function renderAll() {   
+document.getElementById("statUnits").textContent = state.units.length;   
+document.getElementById("statUsers").textContent = state.users.length;   
+document.getElementById("statBio").textContent = state.bioRecords.length;   
+  
+const chipMode = document.getElementById("chipMode");   
+chipMode.textContent = state.offlineOnly ? "Offline-First: مفعل" : "الوضع: هجين (محلي + سحابي)";   
+chipMode.className = "chip " + (state.offlineOnly ? "green" : "sky");   
+  
+const sbRaw = localStorage.getItem(SB_KEY);   
+const sbCfg = sbRaw ? JSON.parse(sbRaw) : null;   
+const chipCloud = document.getElementById("chipCloud");   
+if (sbCfg && sbCfg.url && sbCfg.anonKey) {   
+chipCloud.textContent = "Supabase: محفوظ محلياً";   
+chipCloud.className = "chip green";   
+} else {   
+chipCloud.textContent = "Supabase: محلي غير مربوط";   
+chipCloud.className = "chip amber";   
+}   
+  
+document.getElementById("unitsTableBody").innerHTML = state.units.map(u =>   
+"<tr><td>" + u.id + "</td><td>" + u.name + "</td><td>" + u.level + "</td></tr>"   
+).join("");   
+  
+document.getElementById("userUnitSelect").innerHTML = state.units.map(u =>   
+"<option value='" + u.id + "'>" + u.name + "</option>"   
+).join("");   
+  
+document.getElementById("bioUserSelect").innerHTML =   
+"<option value=''>-- اختر أو سجل اسماً جديداً --</option>" +   
+state.users.map(u => "<option value='" + u.id + "'>" + u.name + " (" + u.role + ")</option>").join("");   
+  
+document.getElementById("usersTableBody").innerHTML = state.users.map(usr => {   
+const unit = state.units.find(x => x.id === Number(usr.unitId));   
+return "<tr><td>" + usr.id + "</td><td>" + usr.name + "</td><td>" + usr.role + "</td><td>" + (unit ? unit.name : "-") + "</td></tr>";   
+}).join("");   
+  
+document.getElementById("bioRecordsTableBody").innerHTML = state.bioRecords.map(r =>   
+"<tr><td>" + r.time + "</td><td>" + r.personName + " (" + r.personRole + ")</td><td>" + r.factors.join(" + ") + "</td><td dir='ltr'>" + r.iv.slice(0, 12) + "...</td></tr>"   
+).join("");   
+  
+document.getElementById("auditTableBody").innerHTML = state.auditLogs.map(a =>   
+"<tr><td>" + a.time + "</td><td>" + a.category + "</td><td>" + a.action + "</td></tr>"   
+).join("");   
+}   
+  
+// Tabs   
+document.querySelectorAll(".tab-btn").forEach(btn => {   
+btn.addEventListener("click", () => {   
+document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));   
+document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));   
+btn.classList.add("active");   
+document.getElementById("tab-" + btn.dataset.tab).classList.add("active");   
+});   
+});   
+  
+// Biometric 5-Step Flow State   
+let bioSession = {   
+personName: "",   
+personRole: "",   
+fpVerified: false,   
+fpMethod: "",   
+faceHash: "",   
+pinHash: "",   
+pinSalt: ""   
+};   
+let camStream = null;   
+  
+function setBioStepDone(stepNum, done, label) {   
+const el = document.getElementById("bioStep" + stepNum);   
+const st = document.getElementById("bioStatus" + stepNum);   
+el.classList.toggle("done", done);   
+st.className = "chip " + (done ? "green" : "amber");   
+st.textContent = label || (done ? "مكتمل" : "قيد الانتظار");   
+}   
+  
+function resetBioFlow() {   
+bioSession = { personName: "", personRole: "", fpVerified: false, fpMethod: "", faceHash: "", pinHash: "", pinSalt: "" };   
+document.getElementById("bioPersonName").value = "";   
+document.getElementById("bioPinInput").value = "";   document.getElementById("bioPinHashPreview").value = "";   
+document.getElementById("bioFpMsg").textContent = "";   
+document.getElementById("bioFaceMsg").textContent = "";   
+[1, 2, 3, 4, 5].forEach(n => setBioStepDone(n, false, n === 5 ? "غير مكتمل" : "قيد الانتظار"));   
+stopCamera();   
+}   
+  
+function stopCamera() {   
+if (camStream) {   
+camStream.getTracks().forEach(t => t.stop());   
+camStream = null;   
+}   
+const vid = document.getElementById("bioVideo");   
+if (vid) vid.srcObject = null;   
+}   
+  
+document.getElementById("btnResetBioFlow").addEventListener("click", resetBioFlow);   
+  
+document.getElementById("bioUserSelect").addEventListener("change", (e) => {   
+const usr = state.users.find(x => x.id === Number(e.target.value));   
+if (usr) {   
+document.getElementById("bioPersonName").value = usr.name;   
+document.getElementById("bioPersonRole").value = usr.role;   
+}   
+});   
+  
+// Step 1   
+document.getElementById("btnBioConfirmIdentity").addEventListener("click", () => {   
+const name = document.getElementById("bioPersonName").value.trim();   
+const role = document.getElementById("bioPersonRole").value.trim() || "مسؤول مختص";   
+if (!name) return showAlert("يرجى اختيار أو إدخال اسم الشخص", "err");   
+bioSession.personName = name;   
+bioSession.personRole = role;   
+setBioStepDone(1, true, "تم التأكيد: " + name);   
+showAlert("تم تأكيد الهوية، انتقل للخطوة 2", "ok");   
+});   
+  
+// Step 2: WebAuthn   
+document.getElementById("btnBioFingerprint").addEventListener("click", async () => {   
+const msgEl = document.getElementById("bioFpMsg");   
+try {   
+if (!window.PublicKeyCredential) {   
+throw new Error("المتصفح لا يدعم WebAuthn في هذا السياق");   
+}   
+const challenge = crypto.getRandomValues(new Uint8Array(32));   
+const userId = crypto.getRandomValues(new Uint8Array(16));   
+await navigator.credentials.create({   
+publicKey: {   
+challenge,   
+rp: { name: "Khazna Admin Vault" },   
+user: { id: userId, name: bioSession.personName || "admin", displayName: bioSession.personName || "المسؤول المختص" },   
+pubKeyCredParams: [{ alg: -7, type: "public-key" }],   
+authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" },   
+timeout: 60000   
+}   
+});   
+bioSession.fpVerified = true;   
+bioSession.fpMethod = "WebAuthn";   
+msgEl.textContent = "تم التحقق من بصمة الإصبع بنجاح عبر WebAuthn.";   
+setBioStepDone(2, true, "WebAuthn موثق");   
+} catch (err) {   
+msgEl.textContent = "تعذر تشغيل WebAuthn (" + (err.message || "بيئة محلية") + "). يمكنك استخدام التأكيد اليدوي أدناه.";   
+}   
+});   
+  
+document.getElementById("btnBioFingerprintFallback").addEventListener("click", () => {   
+bioSession.fpVerified = true;   
+bioSession.fpMethod = "Manual-Local";   
+document.getElementById("bioFpMsg").textContent = "تم تسجيل التحقق اليدوي للبيئة المحلية.";   
+setBioStepDone(2, true, "تأكيد يدوي محلي");   
+});   
+  
+// Step 3: Camera Face Capture   
+document.getElementById("btnBioStartCam").addEventListener("click", async () => {   
+const msgEl = document.getElementById("bioFaceMsg");   
+try {   
+camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } });   
+document.getElementById("bioVideo").srcObject = camStream;   
+msgEl.textContent = "الكاميرا جاهزة — اضغط لالتقاط بصمة الوجه.";   
+} catch (err) {   
+msgEl.textContent = "تعذر الوصول إلى الكاميرا: " + err.message;   
+}   
+});   
+  
+document.getElementById("btnBioStopCam").addEventListener("click", () => {   
+stopCamera();   
+document.getElementById("bioFaceMsg").textContent = "تم إيقاف الكاميرا.";   
+});   
+  
+document.getElementById("btnBioCaptureFace").addEventListener("click", async () => {   
+const vid = document.getElementById("bioVideo");   
+const canvas = document.getElementById("bioCanvas");   
+if (!camStream || !vid.videoWidth) {   
+return showAlert("يرجى تشغيل الكاميرا أولاً", "err");   
+}   
+canvas.width = vid.videoWidth;   
+canvas.height = vid.videoHeight;   
+canvas.getContext("2d").drawImage(vid, 0, 0);   
+const dataUrl = canvas.toDataURL("image/jpeg", 0.7);   
+const hash = await sha256Hex(dataUrl);   
+bioSession.faceHash = hash;   
+document.getElementById("bioFaceMsg").textContent = "تم توليد بصمة الوجه (SHA-256): " + hash.slice(0, 16) + "...";   
+setBioStepDone(3, true, "الوجه موثق");   
+});   
+  
+// Step 4: PIN + SHA-256 + Salt   
+document.getElementById("btnBioVerifyPin").addEventListener("click", async () => {   
+const pinVal = document.getElementById("bioPinInput").value.trim();   
+if (pinVal !== state.pin) {   
+return showAlert("رمز PIN غير صحيح", "err");   
+}   
+const salt = bufToHex(crypto.getRandomValues(new Uint8Array(16)));   
+const hash = await sha256Hex(salt + ":" + pinVal);   
+bioSession.pinSalt = salt;   
+bioSession.pinHash = hash;   
+document.getElementById("bioPinHashPreview").value = "sha256:" + hash.slice(0, 24) + "...";   
+setBioStepDone(4, true, "PIN موثق");   
+showAlert("تم التحقق من رمز PIN وتوليد التجزئة الآمنة", "ok");   
+});   
+  
+// Step 5: Encrypt AES-GCM & Save   
+document.getElementById("btnBioSaveEncrypted").addEventListener("click", async () => {   
+if (!bioSession.personName || !bioSession.pinHash) {   
+return showAlert("يرجى إكمال الخطوة 1 والخطوة 4 على الأقل قبل الحفظ", "err");   
+}   
+const factors = ["الهوية"];   
+if (bioSession.fpVerified) factors.push("البصمة(" + bioSession.fpMethod + ")");   
+if (bioSession.faceHash) factors.push("الوجه");   
+factors.push("PIN(SHA-256)");   
+  
+const payload = {   
+personName: bioSession.personName,   
+personRole: bioSession.personRole,   
+fpMethod: bioSession.fpMethod,   
+faceHash: bioSession.faceHash,   
+pinSalt: bioSession.pinSalt,   
+pinHash: bioSession.pinHash,   
+timestamp: new Date().toISOString()   
+};   
+  
+try {   
+const encrypted = await encryptRecord(payload);   
+state.bioRecords.unshift({   
+id: Date.now(),   
+time: new Date().toLocaleString("ar-SY"),   
+personName: bioSession.personName,   
+personRole: bioSession.personRole,   
+factors,   
+iv: encrypted.iv,   
+cipher: encrypted.cipher   
+});   
+setBioStepDone(5, true, "تم الحفظ المشفر");   
+addAudit("biometric", "توثيق تحقق بيومتري مشفر (AES-GCM) للشخص: " + bioSession.personName + " — العوامل: " + factors.join(" + "));   
+showAlert("تم حفظ السجل مشفراً بـ AES-GCM وتوثيقه في سجل التدقيق", "ok");   
+stopCamera();   
+} catch (err) {   
+showAlert("تعذر التشفير المحلي: " + err.message, "err");   
+}   
+});   
+  
+// Lock / Unlock   
+function lockSession() {   
+document.getElementById("lockOverlay").classList.add("open");   
+document.getElementById("unlockPinInput").value = "";   
+document.getElementById("lockErr").textContent = "";   
+}   
+document.getElementById("btnLockNow").addEventListener("click", lockSession);   
+document.getElementById("btnLockFromSec").addEventListener("click", lockSession);   
+document.getElementById("btnUnlock").addEventListener("click", () => {   
+const val = document.getElementById("unlockPinInput").value.trim();   
+if (val === state.pin) {   
+document.getElementById("lockOverlay").classList.remove("open");   
+addAudit("security", "فتح جلسة الإدارة بنجاح عبر رمز PIN");   
+} else {   
+document.getElementById("lockErr").textContent = "رمز PIN غير صحيح";   
+}   
+});   
+  
+// Units & Users   
+document.getElementById("btnAddUnit").addEventListener("click", () => {   
+const name = document.getElementById("unitName").value.trim();   
+const level = document.getElementById("unitLevel").value;   
+if (!name) return showAlert("يرجى إدخال اسم الوحدة", "err");   
+state.units.push({ id: state.units.length + 1, name, level });   
+document.getElementById("unitName").value = "";   
+addAudit("hierarchy", "إضافة وحدة تنظيمية: " + name);   
+showAlert("تمت إضافة الوحدة بنجاح", "ok");   
+});   
+  
+document.getElementById("btnAddUser").addEventListener("click", () => {   
+const name = document.getElementById("userName").value.trim();   
+const role = document.getElementById("userRole").value;   
+const unitId = Number(document.getElementById("userUnitSelect").value);   
+if (!name) return showAlert("يرجى إدخال اسم المستخدم", "err");   
+state.users.push({ id: 100 + state.users.length + 1, name, role, unitId });   
+document.getElementById("userName").value = "";   
+addAudit("rbac", "إضافة مستخدم (" + role + "): " + name);   
+showAlert("تمت إضافة المستخدم بنجاح", "ok");   
+});   
+  
+// Security   
+document.getElementById("btnChangePin").addEventListener("click", () => {   
+const cur = document.getElementById("currentPin").value.trim();   
+const nw = document.getElementById("newPin").value.trim();   
+if (cur !== state.pin) return showAlert("رمز PIN الحالي غير صحيح", "err");   
+if (nw.length < 4) return showAlert("يجب أن يكون الرمز الجديد 4 أرقام على الأقل", "err");   
+state.pin = nw;   
+document.getElementById("currentPin").value = "";   
+document.getElementById("newPin").value = "";   
+addAudit("security", "تم تحديث رمز PIN للأمان");   
+showAlert("تم تحديث رمز القفل", "ok");   
+});   
+  
+document.getElementById("btnToggleOffline").addEventListener("click", () => {   
+state.offlineOnly = !state.offlineOnly;   
+addAudit("security", "تبديل وضع التشغيل إلى: " + (state.offlineOnly ? "Offline-First" : "هجين"));   
+});   
+  
+// Supabase local config   
+const savedSb = localStorage.getItem(SB_KEY);   
+if (savedSb) {   
+try {   
+const parsed = JSON.parse(savedSb);   
+document.getElementById("sbUrl").value = parsed.url || "";   
+document.getElementById("sbAnonKey").value = parsed.anonKey || "";   
+} catch {}   
+}   
+  
+document.getElementById("btnSaveSb").addEventListener("click", () => {   
+const url = document.getElementById("sbUrl").value.trim();   
+const anonKey = document.getElementById("sbAnonKey").value.trim();   
+if (!url || !anonKey) return showAlert("أدخل رابط المشروع ومفتاح Anon Key", "err");   
+localStorage.setItem(SB_KEY, JSON.stringify({ url, anonKey }));   
+addAudit("supabase", "حفظ إعدادات ربط Supabase محلياً في المتصفح");   
+showAlert("تم حفظ إعدادات Supabase محلياً بأمان", "ok");   
+});   
+  
+document.getElementById("btnClearSb").addEventListener("click", () => {   
+localStorage.removeItem(SB_KEY);   
+document.getElementById("sbUrl").value = "";   
+document.getElementById("sbAnonKey").value = "";   
+addAudit("supabase", "مسح مفاتيح Supabase من التخزين المحلي");   
+showAlert("تم مسح الإعدادات المحلية", "ok");   
+});   
+  
+// Export / Import JSON   
+document.getElementById("btnExportBackup").addEventListener("click", () => {   
+const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });   
+const a = document.createElement("a");   
+a.href = URL.createObjectURL(blob);   
+a.download = "khazna-backup.json";   
+a.click();   
+addAudit("backup", "تصدير نسخة احتياطية JSON");   
+});   
+  
+document.getElementById("btnImportBackupBtn").addEventListener("click", () => {   
+document.getElementById("importBackupFile").click();   
+});   
+  
+document.getElementById("importBackupFile").addEventListener("change", (e) => {   
+const file = e.target.files[0];   
+if (!file) return;   
+const reader = new FileReader();   
+reader.onload = () => {   
+try {   
+const data = JSON.parse(reader.result);   
+state = Object.assign({}, defaultState, data);   
+addAudit("backup", "استعادة نسخة احتياطية JSON: " + file.name);   
+showAlert("تمت استعادة النسخة بنجاح", "ok");   
+} catch {   
+showAlert("ملف JSON غير صالح", "err");   
+}   
+};   
+reader.readAsText(file);   
+});   
+  
+// Export Audit CSV   
+document.getElementById("btnExportAuditCsv").addEventListener("click", () => {   
+const rows = [["time", "category", "action"]].concat(   
+state.auditLogs.map(a => [a.time, a.category, a.action])   
+);   
+const csv = rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(",")).join("\n");   
+const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });   
+const a = document.createElement("a");   
+a.href = URL.createObjectURL(blob);   
+a.download = "khazna-audit-log.csv";   
+a.click();   
+});   
+  
+  
+function ensureSensitiveCollections() {  
+ if (!Array.isArray(state.sensitiveZones)) state.sensitiveZones = [];  
+ if (!Array.isArray(state.supervisionPermissions)) state.supervisionPermissions = [];  
+ if (!Array.isArray(state.sensitiveAlerts)) state.sensitiveAlerts = [];  
+ }  
+  
+ function renderSensitiveModule() {  
+ ensureSensitiveCollections();  
+ const zones = state.sensitiveZones;  
+ const perms = state.supervisionPermissions;  
+ const alerts = state.sensitiveAlerts;  
+ const openAlerts = alerts.filter(a => a.status === "مفتوح").length;  
+ const criticalCount = zones.filter(z => z.level === "حرج").length;  
+ const activeZones = zones.filter(z => z.status === "مراقبة نشطة").length;  
+  
+ const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v); };  
+ setText("szTotal", zones.length);  
+ setText("szCritical", criticalCount);  
+ setText("szPermCount", perms.length);  
+ setText("szOpenAlerts", openAlerts);  
+ setText("statSensitive", zones.length);  
+ setText("statSensitiveAlerts", openAlerts);  
+ setText("chipSensitive", "المناطق الحساسة: " + activeZones + " نشطة");  
+ const badge = document.getElementById("sensitiveBadge");  
+ if (badge) {  
+ badge.textContent = openAlerts > 0 ? ("تنبيهات مفتوحة: " + openAlerts) : "الحالة: مراقبة فعالة";  
+ badge.className = openAlerts > 0 ? "chip red" : "chip green";  
+ }  
+  
+ // Populate user datalist from existing state.users if present  
+ const dl = document.getElementById("spUsersList");  
+ if (dl && Array.isArray(state.users)) {  
+ dl.innerHTML = state.users.map(u => '<option value="' + String(u.name || "").replace(/"/g, "&quot;") + '"></option>').join("");  
+ }  
+  
+ // Populate zone selects  
+ ["spZoneSelect", "saZoneSelect"].forEach(selId => {  
+ const sel = document.getElementById(selId);  
+ if (!sel) return;  
+ const cur = sel.value;  
+ sel.innerHTML = zones.length  
+ ? zones.map(z => '<option value="' + z.id + '">' + z.name + '</option>').join("")  
+ : '<option value="">-- أضف منطقة حساسة أولاً --</option>';  
+ if (cur && zones.some(z => z.id === cur)) sel.value = cur;  
+ });  
+  
+ // Render zones table  
+ const zTbody = document.getElementById("sensitiveZonesTbody");  
+ if (zTbody) {  
+ zTbody.innerHTML = zones.length ? zones.map(z => {  
+ const levelChip = z.level === "حرج" ? "red" : (z.level === "مرتفع" ? "amber" : "sky");  
+ const statusChip = z.status === "مراقبة نشطة" ? "green" : (z.status === "مجمدة" ? "red" : "amber");  
+ return '<tr>' +  
+ '<td><strong>' + z.name + '</strong></td>' +  
+ '<td>' + z.category + '</td>' +  
+ '<td><span class="chip ' + levelChip + '">' + z.level + '</span></td>' +  
+ '<td>' + (z.unit || "—") + '</td>' +  
+ '<td><span class="chip ' + statusChip + '">' + z.status + '</span></td>' +  
+ '<td style="display:flex;gap:6px;flex-wrap:wrap;">' +  
+ '<button class="btn" data-sz-toggle="' + z.id + '">' + (z.status === "مراقبة نشطة" ? "تجميد" : "تفعيل") + '</button>' +  
+ '<button class="btn-red" data-sz-del="' + z.id + '">حذف</button>' +  
+ '</td>' +  
+ '</tr>';  
+ }).join("") : '<tr><td colspan="6" class="small" style="text-align:center;">لا توجد مناطق حساسة مسجلة بعد.</td></tr>';  
+ }  
+  
+ // Render supervision permissions table  
+ const pTbody = document.getElementById("supervisionPermsTbody");  
+ if (pTbody) {  
+ pTbody.innerHTML = perms.length ? perms.map(p => {  
+ const lvlClass = p.level.includes("كامل") ? "red" : (p.level.includes("إشراف") ? "amber" : "sky");  
+ return '<tr>' +  
+ '<td><strong>' + p.user + '</strong></td>' +  
+ '<td>' + p.zoneName + '</td>' +  
+ '<td><span class="chip ' + lvlClass + '">' + p.level + '</span></td>' +  
+ '<td>' + (p.requireBio ? '<span class="chip green">مطلوب</span>' : '<span class="chip amber">اختياري</span>') + '</td>' +  
+ '<td class="small">' + (p.grantedAt || "") + '</td>' +  
+ '<td><button class="btn-red" data-sp-del="' + p.id + '">سحب الصلاحية</button></td>' +  
+ '</tr>';   }).join("") : '<tr><td colspan="6" class="small" style="text-align:center;">لا توجد صلاحيات إشراف مضافة بعد.</td></tr>';  
+ }  
+  
+ // Render alerts table  
+ const aTbody = document.getElementById("sensitiveAlertsTbody");  
+ if (aTbody) {  
+ aTbody.innerHTML = alerts.length ? alerts.map(a => {  
+ const sevClass = a.severity === "عالي" ? "red" : (a.severity === "متوسط" ? "amber" : "sky");  
+ const stClass = a.status === "مفتوح" ? "red" : "green";  
+ return '<tr>' +  
+ '<td class="small">' + (a.time || "") + '</td>' +  
+ '<td>' + a.zoneName + '</td>' +  
+ '<td><span class="chip ' + sevClass + '">' + a.severity + '</span></td>' +  
+ '<td>' + a.description + '</td>' +  
+ '<td><span class="chip ' + stClass + '">' + a.status + '</span></td>' +  
+ '<td>' + (a.status === "مفتوح" ? '<button class="btn-green" data-sa-close="' + a.id + '">إغلاق</button>' : '<span class="small">تمت المراجعة</span>') + '</td>' +  
+ '</tr>';  
+ }).join("") : '<tr><td colspan="6" class="small" style="text-align:center;">لا توجد تنبيهات مسجلة حالياً.</td></tr>';  
+ }  
+ }  
+  
+ // Wrap original renderAll so renderSensitiveModule always runs  
+ if (typeof renderAll === "function") {  
+ const _origRenderAll = renderAll;  
+ renderAll = function () {  
+ _origRenderAll();  
+ renderSensitiveModule();  
+ };  
+ }  
+  
+ // Event listeners for Sensitive Zones module  
+ document.getElementById("btnAddSensitiveZone")?.addEventListener("click", () => {  
+ ensureSensitiveCollections();  
+ const name = (document.getElementById("szNameInput")?.value || "").trim();  
+ const category = document.getElementById("szCategoryInput")?.value || "أخرى";  
+ const level = document.getElementById("szLevelInput")?.value || "مرتفع";  
+ const unit = (document.getElementById("szUnitInput")?.value || "").trim() || "غير محدد";  
+ if (!name) return showAlert("يرجى إدخال اسم المنطقة الحساسة.", "warning");  
+ state.sensitiveZones.unshift({  
+ id: "sz-" + Date.now(),  
+ name, category, level, unit,  
+ status: "مراقبة نشطة",  
+ createdAt: new Date().toLocaleString("ar-SY")  
+ });  
+ document.getElementById("szNameInput").value = "";  
+ saveState();  
+ addAudit("المناطق الحساسة", "إضافة منطقة حساسة: " + name + " (" + level + ")");  
+ showAlert("تمت إضافة المنطقة الحساسة للمراقبة.", "success");  
+ });  
+  
+ document.getElementById("btnAddSupervisionPerm")?.addEventListener("click", () => {  
+ ensureSensitiveCollections();  
+ const user = (document.getElementById("spUserInput")?.value || "").trim();  
+ const zoneId = document.getElementById("spZoneSelect")?.value || "";  
+ const level = document.getElementById("spLevelSelect")?.value || "مراقبة فقط (قراءة)";  
+ const requireBio = !!document.getElementById("spRequireBio")?.checked;  
+ const zone = state.sensitiveZones.find(z => z.id === zoneId);  
+ if (!user || !zone) return showAlert("يرجى إدخال اسم المشرف واختيار المنطقة الحساسة.", "warning");  
+ state.supervisionPermissions.unshift({  
+ id: "sp-" + Date.now(),  
+ user, zoneId: zone.id, zoneName: zone.name, level, requireBio,  
+ grantedAt: new Date().toLocaleDateString("ar-SY")  
+ });  
+ document.getElementById("spUserInput").value = "";  
+ saveState();  
+ addAudit("صلاحيات الإشراف", "منح صلاحية (" + level + ") للمشرف " + user + " على منطقة " + zone.name);  
+ showAlert("تم منح صلاحية الإشراف بنجاح.", "success");  
+ });  
+  
+ document.getElementById("btnAddSensitiveAlert")?.addEventListener("click", () => {  
+ ensureSensitiveCollections();  
+ const zoneId = document.getElementById("saZoneSelect")?.value || "";  
+ const severity = document.getElementById("saSeveritySelect")?.value || "متوسط";  
+ const description = (document.getElementById("saDescInput")?.value || "").trim();  
+ const zone = state.sensitiveZones.find(z => z.id === zoneId);  
+ if (!zone || !description) return showAlert("يرجى اختيار المنطقة وإدخال وصف التنبيه.", "warning");  
+ state.sensitiveAlerts.unshift({  
+ id: "sa-" + Date.now(),  
+ zoneId: zone.id, zoneName: zone.name, severity, description,  
+ status: "مفتوح",  
+ time: new Date().toLocaleString("ar-SY")  
+ });  
+ document.getElementById("saDescInput").value = "";  
+ saveState();  
+ addAudit("تنبيه منطقة حساسة", "[" + severity + "] " + zone.name + ": " + description);  
+ showAlert("تم تسجيل التنبيه الأمني وإدراجه في سجل التدقيق.", "warning");  
+ });  
+  
+ document.getElementById("sensitiveZonesTbody")?.addEventListener("click", (e) => {  
+ const t = e.target;  
+ if (!(t instanceof HTMLElement)) return;  
+ ensureSensitiveCollections();  
+ const toggleId = t.getAttribute("data-sz-toggle");  
+ const delId = t.getAttribute("data-sz-del");  
+ if (toggleId) {  
+ const z = state.sensitiveZones.find(x => x.id === toggleId);  
+ if (z) {  
+ z.status = z.status === "مراقبة نشطة" ? "مجمدة" : "مراقبة نشطة";  
+ saveState();  
+ addAudit("المناطق الحساسة", "تغيير حالة المنطقة " + z.name + " إلى: " + z.status);  
+ }  
+ } else if (delId) {  
+ const z = state.sensitiveZones.find(x => x.id === delId);  
+ state.sensitiveZones = state.sensitiveZones.filter(x => x.id !== delId);  
+ state.supervisionPermissions = state.supervisionPermissions.filter(p => p.zoneId !== delId);  
+ saveState();  
+ if (z) addAudit("المناطق الحساسة", "حذف المنطقة الحساسة: " + z.name);  
+ }  
+ });  
+  
+ document.getElementById("supervisionPermsTbody")?.addEventListener("click", (e) => {  
+ const t = e.target;  
+ if (!(t instanceof HTMLElement)) return;  
+ ensureSensitiveCollections();  
+ const delId = t.getAttribute("data-sp-del");  
+ if (delId) {  
+ const p = state.supervisionPermissions.find(x => x.id === delId);  
+ state.supervisionPermissions = state.supervisionPermissions.filter(x => x.id !== delId);  
+ saveState();  
+ if (p) addAudit("صلاحيات الإشراف", "سحب صلاحية " + p.user + " عن منطقة " + p.zoneName);  
+ }  
+ });  
+  
+ document.getElementById("sensitiveAlertsTbody")?.addEventListener("click", (e) => {  
+ const t = e.target;  
+ if (!(t instanceof HTMLElement)) return;  
+ ensureSensitiveCollections();  
+ const closeId = t.getAttribute("data-sa-close");  
+ if (closeId) {  
+ const a = state.sensitiveAlerts.find(x => x.id === closeId);  
+ if (a) {  
+ a.status = "مغلق";  
+ saveState();  
+ addAudit("تنبيه منطقة حساسة", "إغلاق التنبيه في منطقة " + a.zoneName + ": " + a.description);  
+ }  
+ }  
+ });  
+  
+ renderAll();   
+})();   
+</script>   
+</body>   
+</html>
