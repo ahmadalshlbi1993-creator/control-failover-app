@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>المنصة المؤسسية الهرمية — المرحلة الأولى الكاملة</title>
+  <title>الخزنة برو — اختبار المنصة المؤسسية الهرمية</title>
   <style>
     :root {
       --bg: #0b132b; --surface: #131f3d; --surface-2: #1c2d54; --border: #2c4170;
@@ -11,641 +11,323 @@
       --danger: #c0392b; --warn: #b9770e; --ok: #27ae60; --radius: 12px;
     }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
-    header { background: var(--surface); border-bottom: 2px solid var(--gold); padding: 14px 18px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
-    .brand h1 { margin: 0; font-size: 20px; color: var(--gold); }
-    .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
-    .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .container { max-width: 1320px; margin: 18px auto; padding: 0 14px 50px; }
-    .notice { background: rgba(212,175,55,0.12); border: 1px solid var(--gold); border-radius: var(--radius); padding: 10px 14px; margin-bottom: 14px; font-size: 13px; color: #f8e9b5; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; background: var(--bg); color: var(--text); }
+    header { background: var(--surface); border-bottom: 2px solid var(--gold); padding: 14px 18px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; }
+    h1 { margin: 0; font-size: 20px; color: var(--gold); }
+    .muted { color: var(--muted); font-size: 13px; }
+    .wrap { max-width: 1240px; margin: 18px auto; padding: 0 14px 48px; }
     .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
-    .tab-btn { height: 42px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; }
-    .tab-btn.active { background: var(--gold); color: #0b132b; border-color: var(--gold); }
+    .tab { height: 42px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; font-weight: 600; }
+    .tab.active { background: var(--gold); color: #0b132b; border-color: var(--gold); }
     .panel { display: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
     .panel.active { display: block; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
     label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 5px; }
-    input, select, textarea { width: 100%; min-height: 52px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 17px; font-family: inherit; }
-    textarea { min-height: 82px; resize: vertical; }
-    button.btn { height: 44px; padding: 0 16px; border-radius: 10px; border: none; background: var(--gold); color: #0b132b; font-size: 14px; font-weight: 700; cursor: pointer; }
-    button.btn:hover { background: var(--gold-hover); }
-    button.btn-ghost { height: 38px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--text); font-size: 13px; cursor: pointer; }
-    button.btn-danger { height: 34px; padding: 0 10px; border-radius: 8px; border: none; background: var(--danger); color: #fff; font-size: 12px; cursor: pointer; }
-    button.btn-warn { height: 34px; padding: 0 10px; border-radius: 8px; border: none; background: var(--warn); color: #fff; font-size: 12px; cursor: pointer; }
-    button.btn-ok { height: 34px; padding: 0 10px; border-radius: 8px; border: none; background: var(--ok); color: #fff; font-size: 12px; cursor: pointer; }
-    .btn-sm { height: 34px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 12px; cursor: pointer; }
-    .tree-box { margin-top: 14px; padding: 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; overflow-x: auto; }
-    .tree-node { margin: 8px 0; padding: 10px; background: var(--surface-2); border: 1px solid var(--border); border-right: 4px solid var(--gold); border-radius: 10px; }
-    .tree-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
-    .node-info { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .badge { padding: 3px 8px; border-radius: 999px; font-size: 11px; background: rgba(212,175,55,0.18); color: var(--gold); border: 1px solid rgba(212,175,55,0.4); }
-    .badge-sub { padding: 2px 7px; border-radius: 999px; font-size: 11px; background: rgba(169,182,209,0.14); color: var(--muted); border: 1px solid var(--border); }
-    .dept-list { margin-top: 8px; padding: 8px; background: rgba(11,19,43,0.55); border: 1px dashed var(--border); border-radius: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
-    .dept-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; font-size: 12px; }
-    .dept-chip button { background: none; border: none; color: #ff8b80; cursor: pointer; font-weight: bold; }
-    .children { margin-right: 20px; padding-right: 12px; border-right: 1px dashed var(--border); }
-    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
-    th, td { border: 1px solid var(--border); padding: 9px; text-align: right; font-size: 13px; }
-    th { background: var(--surface-2); color: var(--gold); }
-    .switch-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px; }
-    .switch-row input[type="checkbox"] { width: 22px; min-height: 22px; height: 22px; cursor: pointer; }
-    .item-card { padding: 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 10px; font-size: 14px; }
-    .muted { color: var(--muted); font-size: 12px; }
-    .row-actions { display: flex; flex-wrap: wrap; gap: 6px; }
-    .sig { font-family: monospace; font-size: 12px; color: var(--gold); background: rgba(212,175,55,0.1); padding: 2px 6px; border-radius: 6px; }
-    .overlay { position: fixed; inset: 0; background: rgba(6,11,26,0.96); z-index: 9999; display: none; align-items: center; justify-content: center; padding: 20px; }
-    .overlay.show { display: flex; }
-    .lock-card { width: 100%; max-width: 380px; background: var(--surface); border: 2px solid var(--gold); border-radius: 16px; padding: 22px; text-align: center; }
-    footer { text-align: center; padding: 16px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--border); margin-top: 24px; }
+    input, select { width: 100%; min-height: 52px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 17px; }
+    button { height: 42px; padding: 0 14px; border-radius: 10px; border: none; cursor: pointer; font-weight: 700; }
+    .btn { background: var(--gold); color: #0b132b; }
+    .btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: var(--danger); color: #fff; height: 34px; font-size: 12px; }
+    .btn-ok { background: var(--ok); color: #fff; height: 34px; font-size: 12px; }
+    .card { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-top: 10px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+    .switch { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; background: var(--surface-2); border-radius: 10px; margin-top: 8px; }
+    .switch input[type="checkbox"] { width: 22px; min-height: 22px; height: 22px; }
+    .node { border-right: 4px solid var(--gold); padding: 10px; margin: 8px 0; background: var(--surface-2); border-radius: 10px; }
+    .kids { margin-right: 18px; border-right: 1px dashed var(--border); padding-right: 10px; }
+    .badge { padding: 2px 8px; border-radius: 999px; font-size: 12px; background: rgba(212,175,55,0.2); color: var(--gold); }
+    .lock { position: fixed; inset: 0; background: rgba(6,11,26,0.96); display: none; align-items: center; justify-content: center; z-index: 99; padding: 16px; }
+    .lock.show { display: flex; }
+    .lock-box { width: 100%; max-width: 380px; background: var(--surface); border: 2px solid var(--gold); border-radius: 16px; padding: 20px; text-align: center; }
   </style>
 </head>
 <body>
-
-  <!-- شاشة قفل PIN -->
-  <div id="lockOverlay" class="overlay show">
-    <div class="lock-card">
-      <h2 style="margin:0 0 6px;color:var(--gold);">قفل الأمان المحلي</h2>
-      <p class="muted">أدخل رمز PIN للدخول (الافتراضي: 1234)</p>
-      <input id="pinInput" type="password" inputmode="numeric" placeholder="••••" style="text-align:center;font-size:22px;letter-spacing:6px;margin:12px 0;" />
-      <div style="display:flex;gap:8px;justify-content:center;">
-        <button class="btn" onclick="unlockApp()">دخول</button>
-        <button class="btn-ghost" onclick="openCamouflage()">تمويه</button>
+  <div id="lockScreen" class="lock show">
+    <div class="lock-box">
+      <h2 style="margin:0 0 6px;color:var(--gold);">دخول المستخدم المستقل</h2>
+      <p class="muted">اختر حسابك وأدخل رمز PIN أو استخدم البصمة</p>
+      <select id="loginUser" style="margin-bottom:10px;"></select>
+      <input id="loginPin" type="password" inputmode="numeric" placeholder="رمز PIN" style="text-align:center;margin-bottom:10px;" />
+      <div class="row" style="justify-content:center;">
+        <button class="btn" onclick="loginByPin()">دخول بـ PIN</button>
+        <button class="btn-ghost" onclick="loginByBiometric()">بصمة الجهاز</button>
       </div>
-      <p id="pinError" style="color:#ff8b80;font-size:13px;margin-top:8px;"></p>
-    </div>
-  </div>
-
-  <!-- شاشة التمويه -->
-  <div id="camoOverlay" class="overlay">
-    <div class="lock-card">
-      <h3 style="margin:0 0 10px;color:#fff;" ondblclick="closeCamouflage()">حاسبة بسيطة</h3>
-      <input id="camoExpr" type="text" placeholder="مثال: 1500*2" style="margin-bottom:10px;text-align:left;" />
-      <button class="btn" style="width:100%;" onclick="calcCamo()">احسب</button>
-      <div id="camoRes" style="margin-top:12px;font-size:20px;color:var(--gold);">0</div>
-      <p class="muted" style="margin-top:16px;">اضغط مرتين على عنوان «حاسبة بسيطة» للعودة</p>
+      <p id="loginMsg" style="color:#ff8b80;font-size:13px;margin-top:8px;"></p>
     </div>
   </div>
 
   <header>
-    <div class="brand">
-      <h1 id="t_title">المنصة المؤسسية الهرمية</h1>
-      <p id="t_sub">المرحلة الأولى الكاملة — نواة هيكلية محلية خالية من الأسرار</p>
+    <div>
+      <h1>الخزنة برو — المنصة المؤسسية الهرمية</h1>
+      <div class="muted" id="sessionInfo">وضع الاختبار المحلي</div>
     </div>
-    <div class="header-actions">
-      <select id="langSelect" style="min-height:38px;height:38px;font-size:13px;width:auto;" onchange="setLang(this.value)">
-        <option value="ar">العربية</option>
-        <option value="en">English</option>
-        <option value="tr">Türkçe</option>
-      </select>
-      <button class="btn-ghost" onclick="openCamouflage()" id="t_camo">تمويه</button>
-      <button class="btn-ghost" onclick="lockApp()" id="t_lock">قفل</button>
-      <button class="btn-ghost" onclick="exportJSON()" id="t_export">تصدير JSON</button>
-      <label class="btn-ghost" style="display:inline-flex;align-items:center;margin:0;cursor:pointer;">
-        <span id="t_import">استيراد JSON</span>
-        <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)" />
-      </label>
-      <button class="btn-danger" style="height:38px;" onclick="resetAll()">إعادة ضبط</button>
+    <div class="row">
+      <button class="btn-ghost" onclick="lockScreen()">قفل الجلسة</button>
+      <button class="btn-ghost" onclick="exportState()">تصدير JSON</button>
     </div>
   </header>
 
-  <div class="container">
-    <div class="notice">
-      <strong>ملاحظة أمان:</strong> هذه المرحلة للمعاينة والتصميم المحلي فقط ولا تحتوي على أي مفاتيح سرية. تنتقل الصلاحيات النهائية والتوقيعات الحقيقية إلى خادم Firebase/Supabase في المرحلة الثانية.
-    </div>
-
+  <div class="wrap">
     <div class="tabs">
-      <button class="tab-btn active" onclick="openTab('tree', this)">1. الشجرة والأقسام</button>
-      <button class="tab-btn" onclick="openTab('roles', this)">2. الأدوار والتفويض</button>
-      <button class="tab-btn" onclick="openTab('features', this)">3. مفاتيح الميزات</button>
-      <button class="tab-btn" onclick="openTab('geo', this)">4. GPS والبصمة والكاميرا</button>
-      <button class="tab-btn" onclick="openTab('reports', this)">5. الدوام والتوقيع والإهمال</button>
-      <button class="tab-btn" onclick="openTab('messages', this)">6. المراسلة والشكاوى</button>
-      <button class="tab-btn" onclick="openTab('finance', this)">7. العملات وأسعار الصرف</button>
-      <button class="tab-btn" onclick="openTab('settings', this)">8. PIN وتخصيص الأعمدة</button>
-      <button class="tab-btn" onclick="openTab('trash', this)">9. السلة والاستعادة</button>
-      <button class="tab-btn" onclick="openTab('audit', this)">10. سجل التدقيق</button>
+      <button class="tab active" onclick="openTab('me', this)">1. حسابي (PIN + بصمة + جهاز)</button>
+      <button class="tab" onclick="openTab('tree', this)">2. الشجرة والأقسام</button>
+      <button class="tab" onclick="openTab('control', this)">3. تحكم الطبقات العليا (GPS والكاميرا)</button>
+      <button class="tab" onclick="openTab('trash', this)">4. السلة والاستعادة</button>
     </div>
 
-    <!-- 1. الشجرة -->
-    <section id="tab-tree" class="panel active">
-      <div class="row-actions" style="margin-bottom:12px;">
-        <span class="muted" style="align-self:center;">قوالب:</span>
-        <button class="btn-sm" onclick="loadTemplate('merchant')">تاجر فردي</button>
-        <button class="btn-sm" onclick="loadTemplate('state')">دولة / مؤسسة كاملة</button>
-        <button class="btn-sm" onclick="setAllCollapsed(false)">توسيع الكل</button>
-        <button class="btn-sm" onclick="setAllCollapsed(true)">طي الكل</button>
-      </div>
+    <section id="tab-me" class="panel active">
       <div class="grid">
-        <div><label>اسم الوحدة</label><input id="nodeName" type="text" placeholder="مثال: محافظة، مديرية، فرع، محل" /></div>
-        <div>
-          <label>النوع / الرتبة</label>
-          <select id="nodeType">
-            <option value="دولة / رئاسة">دولة / رئاسة</option>
-            <option value="وزارة / هيئة عليا">وزارة / هيئة عليا</option>
-            <option value="محافظة / قطاع">محافظة / قطاع</option>
-            <option value="مديرية / مؤسسة">مديرية / مؤسسة</option>
-            <option value="فرع / محل">فرع / محل</option>
-            <option value="موظف / عامل">موظف / عامل</option>
-          </select>
-        </div>
-        <div><label>يتبع لـ (الأب)</label><select id="nodeParent"></select></div>
+        <div><label>اسم المستخدم</label><input id="uName" type="text" /></div>
+        <div><label>الطبقة / الرتبة (1 عامل ← 5 إدارة عليا)</label><input id="uRank" type="number" min="1" max="5" /></div>
+        <div><label>رمز PIN الخاص به</label><input id="uPin" type="password" inputmode="numeric" /></div>
+        <div><label>معرّف الجهاز المربوط</label><input id="uDevice" type="text" readonly /></div>
       </div>
-      <div style="margin-top:10px;"><button class="btn" onclick="addNode()">+ إضافة وحدة</button></div>
-      <div class="tree-box" id="treeContainer"></div>
-    </section>
-
-    <!-- 2. الأدوار والتفويض -->
-    <section id="tab-roles" class="panel">
-      <p class="muted">كل طبقة تضبط صلاحياتها الطبقة التي تعلوها.</p>
-      <div class="grid" style="margin-bottom:10px;">
-        <div><label>اسم الدور الجديد</label><input id="newRoleName" type="text" placeholder="مثال: مفتش إقليمي" /></div>
-        <div><label>تضبطه طبقة</label><input id="newRoleParent" type="text" placeholder="مثال: مدير عام" /></div>
-      </div>
-      <button class="btn" onclick="addRole()">+ إضافة دور</button>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead><tr><th>الدور</th><th>تضبطه طبقة</th><th>عرض</th><th>إضافة</th><th>تعديل</th><th>حذف</th><th>استعادة</th><th>تفويض</th><th>تدقيق</th><th>حذف</th></tr></thead>
-          <tbody id="rolesBody"></tbody>
-        </table>
+      <div class="row" style="margin-top:12px;">
+        <button class="btn" onclick="saveProfile()">حفظ نسختي</button>
+        <button class="btn-ghost" onclick="bindCurrentDevice()">ربط هذا الجهاز</button>
+        <button class="btn-ghost" onclick="enrollBiometric()">تسجيل البصمة البيومترية</button>
+        <button class="btn-ghost" onclick="createUser()">+ إضافة مستخدم جديد</button>
       </div>
     </section>
 
-    <!-- 3. مفاتيح الميزات -->
-    <section id="tab-features" class="panel">
-      <div class="grid" style="margin-bottom:12px;">
-        <div><label>اختر الوحدة</label><select id="featureNodeSelect" onchange="renderFeatures()"></select></div>
-      </div>
-      <div id="featuresList"></div>
-    </section>
-
-    <!-- 4. GPS -->
-    <section id="tab-geo" class="panel">
-      <div class="grid" style="margin-bottom:12px;">
-        <div><label>الوحدة</label><select id="geoNodeSelect" onchange="loadGeoForm()"></select></div>
-        <div><label>خط العرض</label><input id="geoLat" type="text" placeholder="33.5138" /></div>
-        <div><label>خط الطول</label><input id="geoLng" type="text" placeholder="36.2765" /></div>
-        <div><label>نصف القطر (متر)</label><input id="geoRadius" type="number" placeholder="100" /></div>
-      </div>
-      <div class="row-actions" style="margin-bottom:12px;">
-        <button class="btn" onclick="saveGeo()">حفظ GPS</button>
-        <button class="btn-ghost" onclick="fillCurrentGPS()">التقاط موقعي الحالي</button>
-      </div>
-      <div class="item-card" id="geoFlags"></div>
-    </section>
-
-    <!-- 5. التقارير والتوقيع -->
-    <section id="tab-reports" class="panel">
+    <section id="tab-tree" class="panel">
       <div class="grid">
-        <div><label>الوحدة</label><select id="repNode"></select></div>
-        <div>
-          <label>نوع التقرير</label>
-          <select id="repType">
-            <option value="تقرير دوام تلقائي">تقرير دوام تلقائي</option>
-            <option value="إهمال عمل / تأخير">إهمال عمل / تأخير</option>
-            <option value="تصحيح خطأ حضور">تصحيح خطأ حضور</option>
-            <option value="تنبيه تلاعب">تنبيه تلاعب</option>
-          </select>
-        </div>
-        <div><label>المسؤول / الموظف</label><input id="repActor" type="text" placeholder="الاسم أو الرمز" /></div>
+        <div><label>اسم الوحدة</label><input id="nName" type="text" placeholder="مثال: مديرية، فرع، محل" /></div>
+        <div><label>تتبع لـ</label><select id="nParent"></select></div>
       </div>
-      <div style="margin-top:10px;"><label>التفاصيل</label><textarea id="repNote"></textarea></div>
-      <div style="margin-top:10px;"><button class="btn" onclick="addReport()">اعتماد وإصدار توقيع مختوم</button></div>
-      <div style="margin-top:14px;" id="reportsList"></div>
+      <button class="btn" style="margin-top:10px;" onclick="addUnit()">+ إضافة وحدة</button>
+      <div id="treeView" class="card"></div>
     </section>
 
-    <!-- 6. المراسلة والشكاوى -->
-    <section id="tab-messages" class="panel">
+    <section id="tab-control" class="panel">
       <div class="grid">
-        <div><label>الجهة المستهدفة</label><select id="msgTarget"></select></div>
-        <div>
-          <label>التصنيف</label>
-          <select id="msgKind">
-            <option value="إشعار إداري">إشعار إداري</option>
-            <option value="شكوى">شكوى</option>
-            <option value="تفتيش ورقابة">تفتيش ورقابة</option>
-            <option value="طوارئ">طوارئ</option>
-          </select>
-        </div>
-        <div>
-          <label>الأولوية</label>
-          <select id="msgPriority">
-            <option value="عادي">عادي</option>
-            <option value="مهم">مهم</option>
-            <option value="عاجل">عاجل</option>
-          </select>
-        </div>
+        <div><label>اختر الوحدة للتحكم بميزاتها</label><select id="cUnit" onchange="renderControl()"></select></div>
+        <div><label>الحد الأدنى لرتبة التحكم (الطبقة الأعلى فقط)</label><input id="cRank" type="number" min="1" max="5" onchange="updateUnitRank()" /></div>
+        <div><label>خط العرض (GPS)</label><input id="cLat" type="text" placeholder="33.5138" /></div>
+        <div><label>خط الطول (GPS)</label><input id="cLng" type="text" placeholder="36.2765" /></div>
       </div>
-      <div style="margin-top:10px;"><label>النص</label><textarea id="msgText"></textarea></div>
-      <div style="margin-top:10px;" class="row-actions">
-        <button class="btn" onclick="sendMessage()">إرسال</button>
-        <select id="msgFilter" style="min-height:44px;height:44px;width:auto;" onchange="renderMessages()">
-          <option value="الكل">عرض الكل</option>
-          <option value="شكوى">الشكاوى فقط</option>
-          <option value="تفتيش ورقابة">التفتيش فقط</option>
-          <option value="طوارئ">الطوارئ فقط</option>
-        </select>
-      </div>
-      <div style="margin-top:14px;" id="messagesList"></div>
+      <button class="btn" style="margin-top:10px;" onclick="saveGeo()">حفظ إحداثيات GPS</button>
+      <div id="switchesBox"></div>
     </section>
 
-    <!-- 7. العملات وأسعار الصرف -->
-    <section id="tab-finance" class="panel">
-      <div class="grid">
-        <div><label>رمز العملة</label><input id="curCode" type="text" placeholder="مثال: USD أو SYP أو EUR" /></div>
-        <div><label>الاسم</label><input id="curName" type="text" placeholder="مثال: دولار أمريكي" /></div>
-        <div><label>سعر الصرف مقابل العملة الأساسية</label><input id="curRate" type="number" step="any" placeholder="مثال: 11500" /></div>
-        <div>
-          <label>نوع السعر</label>
-          <select id="curMode"><option value="عائم / يومي">عائم / يومي</option><option value="ثابت">ثابت</option></select>
-        </div>
-      </div>
-      <div style="margin-top:10px;"><button class="btn" onclick="addCurrency()">+ إضافة / تحديث عملة</button></div>
-      <div style="margin-top:14px;" id="currenciesList"></div>
-    </section>
-
-    <!-- 8. PIN وتخصيص الأعمدة -->
-    <section id="tab-settings" class="panel">
-      <div class="grid">
-        <div class="item-card">
-          <strong>تغيير رمز القفل المحلي (PIN)</strong>
-          <label style="margin-top:8px;">الرمز الجديد</label>
-          <input id="newPinInput" type="password" inputmode="numeric" placeholder="مثال: 5678" />
-          <button class="btn" style="margin-top:8px;" onclick="saveNewPin()">حفظ الرمز</button>
-        </div>
-        <div class="item-card">
-          <strong>تخصيص الأعمدة الظاهرة في بطاقات الشجرة</strong>
-          <div id="customColsBox" style="margin-top:8px;"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 9. السلة -->
     <section id="tab-trash" class="panel">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <span class="muted">استعادة أي وحدة أو قسم أو دور أو تقرير محذوف.</span>
-        <button class="btn-danger" onclick="emptyTrash()">إفراغ السلة</button>
-      </div>
-      <div id="trashList"></div>
-    </section>
-
-    <!-- 10. التدقيق -->
-    <section id="tab-audit" class="panel">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <span class="muted">سجل الحركات المحلية.</span>
-        <button class="btn-sm" onclick="clearAudit()">مسح السجل</button>
-      </div>
-      <div id="auditList"></div>
+      <div id="trashBox"></div>
     </section>
   </div>
 
-  <footer>
-    حقوق الفكرة والتصميم — أحمد شحاده الشلبي | المرحلة الأولى (نواة هيكلية محلية قابلة للتوسع)
-  </footer>
-
   <script>
-    const KEY = "hierarchical_platform_v3_complete";
-    const I18N = {
-      ar: { dir: "rtl", title: "المنصة المؤسسية الهرمية", sub: "المرحلة الأولى الكاملة — نواة هيكلية محلية خالية من الأسرار", camo: "تمويه", lock: "قفل", exp: "تصدير JSON", imp: "استيراد JSON" },
-      en: { dir: "ltr", title: "Hierarchical Enterprise Platform", sub: "Full Phase 1 — Local Secret-Free Structural Core", camo: "Camouflage", lock: "Lock", exp: "Export JSON", imp: "Import JSON" },
-      tr: { dir: "ltr", title: "Hiyerarşik Kurumsal Platform", sub: "Tam Aşama 1 — Yerel Gizli Bilgisiz Çekirdek", camo: "Gizle", lock: "Kilitle", exp: "JSON Dışa Aktar", imp: "JSON İçe Aktar" }
-    };
-    const DEFAULT_FEATURES = [
-      { id: "attendance", label: "الحضور والانصراف" }, { id: "gps", label: "الحضور بـ GPS" },
-      { id: "biometric", label: "البصمة البيومترية" }, { id: "camera", label: "تقييد الكاميرا والباركود" },
-      { id: "messaging", label: "المراسلة الهرمية المعزولة" }, { id: "complaints", label: "الشكاوى وفلترتها" },
-      { id: "inspection", label: "التفتيش والرقابة" }, { id: "tamperAlert", label: "تنبيهات التلاعب والإهمال" },
-      { id: "emergency", label: "قنوات الطوارئ" }, { id: "reports", label: "التقارير التلقائية" }
-    ];
-    function defaultGeo() { return { lat: "", lng: "", radius: 100, requireGPS: false, requireBiometric: false, restrictCamera: false }; }
-    function defaultFeatures() { return { attendance: true, gps: false, biometric: false, camera: false, messaging: true, complaints: true, inspection: true, tamperAlert: true, emergency: false, reports: true }; }
-    function defaultState() {
+    const KEY = "khazna_pro_test_v1";
+    const DEVICE_ID = localStorage.getItem("device_fp") || ("DEV-" + Math.random().toString(36).slice(2, 10).toUpperCase());
+    localStorage.setItem("device_fp", DEVICE_ID);
+
+    function seed() {
       return {
-        pin: "1234", lang: "ar",
-        cols: { showType: true, showSubCount: true, showDepts: true },
-        nodes: [
-          { id: "n1", name: "الإدارة العليا / الدولة", type: "دولة / رئاسة", parentId: null, collapsed: false, departments: ["الرقابة العامة", "التخطيط"], features: defaultFeatures(), geo: defaultGeo() },
-          { id: "n2", name: "المحافظة / القطاع الأول", type: "محافظة / قطاع", parentId: "n1", collapsed: false, departments: ["الشؤون الإدارية"], features: defaultFeatures(), geo: defaultGeo() },
-          { id: "n3", name: "الفرع الرئيسي", type: "فرع / محل", parentId: "n2", collapsed: false, departments: ["المبيعات", "الصندوق"], features: defaultFeatures(), geo: defaultGeo() }
+        currentUserId: "u1",
+        users: [
+          { id: "u1", name: "المدير الأعلى", rank: 5, pin: "1234", deviceId: DEVICE_ID, bioCredId: "" },
+          { id: "u2", name: "مشرف فرع", rank: 3, pin: "2222", deviceId: "", bioCredId: "" }
         ],
-        roles: [
-          { id: "r1", name: "مالك / إدارة عليا", controlledBy: "النظام الأساسي", view: true, add: true, edit: true, del: true, restore: true, delegate: true, audit: true },
-          { id: "r2", name: "مدير قطاع", controlledBy: "مالك / إدارة عليا", view: true, add: true, edit: true, del: true, restore: true, delegate: true, audit: true },
-          { id: "r3", name: "مدير فرع / محل", controlledBy: "مدير قطاع", view: true, add: true, edit: true, del: false, restore: false, delegate: true, audit: true },
-          { id: "r4", name: "موظف / عامل", controlledBy: "مدير فرع / محل", view: true, add: false, edit: false, del: false, restore: false, delegate: false, audit: false }
+        units: [
+          { id: "n1", name: "الإدارة العامة", parentId: null, minControlRank: 5, lat: "", lng: "",
+            flags: { attendance: true, gps: true, cameraDisabled: false, deviceVerify: true, reports: true } },
+          { id: "n2", name: "الفرع الرئيسي", parentId: "n1", minControlRank: 4, lat: "", lng: "",
+            flags: { attendance: true, gps: true, cameraDisabled: true, deviceVerify: true, reports: true } }
         ],
-        currencies: [
-          { code: "USD", name: "دولار أمريكي", rate: 1, mode: "ثابت" },
-          { code: "SYP", name: "ليرة سورية", rate: 11500, mode: "عائم / يومي" }
-        ],
-        reports: [], messages: [], trash: [],
-        audit: [{ time: new Date().toLocaleString("ar"), text: "تهيئة النسخة الكاملة للمرحلة الأولى." }]
+        trash: []
       };
     }
 
-    let state = loadState();
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(KEY);
-        if (!raw) return defaultState();
-        const p = JSON.parse(raw);
-        return { ...defaultState(), ...p };
-      } catch { return defaultState(); }
-    }
-    function saveState() { localStorage.setItem(KEY, JSON.stringify(state)); }
-    function addLog(text) { state.audit.unshift({ time: new Date().toLocaleString("ar"), text }); if (state.audit.length > 300) state.audit.pop(); }
-    function escapeHtml(s) { return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
-    function makeSig(str) { let h=2166136261; for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);} return "SIG-"+(h>>>0).toString(16).toUpperCase().padStart(8,"0"); }
-
-    function unlockApp() {
-      const val = document.getElementById("pinInput").value.trim();
-      if (val === String(state.pin || "1234")) {
-        document.getElementById("lockOverlay").classList.remove("show");
-        document.getElementById("pinInput").value = "";
-        document.getElementById("pinError").textContent = "";
-      } else {
-        document.getElementById("pinError").textContent = "رمز PIN غير صحيح.";
-      }
-    }
-    function lockApp() { document.getElementById("lockOverlay").classList.add("show"); }
-    function openCamouflage() { document.getElementById("camoOverlay").classList.add("show"); }
-    function closeCamouflage() { document.getElementById("camoOverlay").classList.remove("show"); }
-    function calcCamo() {
-      const expr = document.getElementById("camoExpr").value.replace(/[^0-9+\-*/(). ]/g, "");
-      try { document.getElementById("camoRes").textContent = expr ? Function('"use strict";return (' + expr + ')')() : 0; } catch { document.getElementById("camoRes").textContent = "خطأ"; }
-    }
-    function saveNewPin() {
-      const v = document.getElementById("newPinInput").value.trim();
-      if (v.length < 4) return alert("استخدم 4 أرقام على الأقل.");
-      state.pin = v; document.getElementById("newPinInput").value = "";
-      addLog("تغيير رمز القفل المحلي PIN."); saveState(); alert("تم تحديث رمز PIN.");
-    }
-
-    function setLang(l) {
-      state.lang = l; const t = I18N[l] || I18N.ar;
-      document.documentElement.dir = t.dir; document.documentElement.lang = l;
-      document.getElementById("t_title").textContent = t.title;
-      document.getElementById("t_sub").textContent = t.sub;
-      document.getElementById("t_camo").textContent = t.camo;
-      document.getElementById("t_lock").textContent = t.lock;
-      document.getElementById("t_export").textContent = t.exp;
-      document.getElementById("t_import").textContent = t.imp;
-      saveState();
-    }
+    let db = JSON.parse(localStorage.getItem(KEY) || "null") || seed();
+    const save = () => localStorage.setItem(KEY, JSON.stringify(db));
+    const curUser = () => db.users.find(u => u.id === db.currentUserId) || db.users[0];
+    const esc = s => String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
 
     function openTab(id, btn) {
       document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-      document.getElementById("tab-" + id).classList.add("active"); btn.classList.add("active"); renderAll();
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      document.getElementById("tab-" + id).classList.add("active");
+      btn.classList.add("active");
+      renderAll();
     }
 
-    function collectDesc(rootId) {
-      const ids = [], q = [rootId];
-      while (q.length) { const c = q.shift(); state.nodes.forEach(n => { if (n.parentId === c) { ids.push(n.id); q.push(n.id); } }); }
-      return ids;
+    function lockScreen() {
+      const sel = document.getElementById("loginUser");
+      sel.innerHTML = db.users.map(u => `<option value="${u.id}">${esc(u.name)} (رتبة ${u.rank})</option>`).join("");
+      sel.value = db.currentUserId;
+      document.getElementById("lockScreen").classList.add("show");
     }
 
-    function populateSelects() {
-      const opts = state.nodes.map(n => `<option value="${n.id}">${escapeHtml(n.name)} (${escapeHtml(n.type)})</option>`).join("");
-      ["nodeParent","featureNodeSelect","geoNodeSelect","repNode","msgTarget"].forEach(id => {
-        const el = document.getElementById(id); if (!el) return;
-        const prev = el.value;
-        el.innerHTML = id === "nodeParent" ? `<option value="">— جذر رئيسي —</option>` + opts : opts;
-        if (prev && (prev === "" || state.nodes.some(n => n.id === prev))) el.value = prev;
-      });
+    function loginByPin() {
+      const uid = document.getElementById("loginUser").value;
+      const pin = document.getElementById("loginPin").value.trim();
+      const u = db.users.find(x => x.id === uid);
+      if (!u || u.pin !== pin) return (document.getElementById("loginMsg").textContent = "رمز PIN غير صحيح");
+      db.currentUserId = u.id; save();
+      document.getElementById("loginPin").value = "";
+      document.getElementById("loginMsg").textContent = "";
+      document.getElementById("lockScreen").classList.remove("show");
+      renderAll();
     }
 
-    function addNode() {
-      const name = document.getElementById("nodeName").value.trim();
-      const type = document.getElementById("nodeType").value;
-      const parentId = document.getElementById("nodeParent").value || null;
-      if (!name) return alert("اكتب اسم الوحدة.");
-      state.nodes.push({ id: "n"+Date.now()+"_"+Math.random().toString(36).slice(2,5), name, type, parentId, collapsed: false, departments: [], features: defaultFeatures(), geo: defaultGeo() });
-      document.getElementById("nodeName").value = ""; addLog(`إضافة وحدة "${name}".`); saveState(); renderAll();
+    async function enrollBiometric() {
+      if (!window.PublicKeyCredential) return alert("الجهاز لا يدعم WebAuthn للبصمة في هذا المتصفح.");
+      try {
+        const cred = await navigator.credentials.create({
+          publicKey: {
+            challenge: crypto.getRandomValues(new Uint8Array(16)),
+            rp: { name: "Khazna Pro" },
+            user: { id: new TextEncoder().encode(curUser().id), name: curUser().name, displayName: curUser().name },
+            pubKeyCredParams: [{ type: "public-key", alg: -7 }]
+          }
+        });
+        curUser().bioCredId = btoa(String.fromCharCode(...new Uint8Array(cred.rawId)));
+        save(); alert("تم تسجيل البصمة المحلية لهذا الحساب.");
+      } catch { alert("تعذر تسجيل البصمة."); }
     }
-    function quickAddChild(pid) {
-      const p = state.nodes.find(n => n.id === pid); if (!p) return;
-      const name = prompt(`اسم وحدة فرعية تحت "${p.name}":`); if (!name || !name.trim()) return;
-      p.collapsed = false;
-      state.nodes.push({ id: "n"+Date.now()+"_"+Math.random().toString(36).slice(2,5), name: name.trim(), type: "فرع / محل", parentId: pid, collapsed: false, departments: [], features: defaultFeatures(), geo: defaultGeo() });
-      addLog(`إضافة فرع "${name.trim()}" تحت "${p.name}".`); saveState(); renderAll();
+
+    async function loginByBiometric() {
+      const uid = document.getElementById("loginUser").value;
+      const u = db.users.find(x => x.id === uid);
+      if (!u || !u.bioCredId || !window.PublicKeyCredential) return (document.getElementById("loginMsg").textContent = "لا توجد بصمة مسجلة لهذا الحساب.");
+      try {
+        await navigator.credentials.get({ publicKey: { challenge: crypto.getRandomValues(new Uint8Array(16)), timeout: 40000 } });
+        db.currentUserId = u.id; save();
+        document.getElementById("lockScreen").classList.remove("show");
+        renderAll();
+      } catch { document.getElementById("loginMsg").textContent = "فشل التحقق بالبصمة."; }
     }
-    function addDept(nid) {
-      const n = state.nodes.find(x => x.id === nid); if (!n) return;
-      const d = prompt(`اسم القسم داخل "${n.name}":`); if (!d || !d.trim()) return;
-      if (!Array.isArray(n.departments)) n.departments = []; n.departments.push(d.trim());
-      addLog(`إضافة قسم "${d.trim()}" في "${n.name}".`); saveState(); renderTree();
+
+    function saveProfile() {
+      const u = curUser();
+      u.name = document.getElementById("uName").value.trim() || u.name;
+      u.rank = Math.min(5, Math.max(1, Number(document.getElementById("uRank").value) || u.rank));
+      const p = document.getElementById("uPin").value.trim();
+      if (p) u.pin = p;
+      save(); renderAll(); alert("تم حفظ نسختك.");
     }
-    function delDept(nid, idx) {
-      const n = state.nodes.find(x => x.id === nid); if (!n) return;
-      const [rem] = n.departments.splice(idx, 1);
-      state.trash.unshift({ kind: "department", time: new Date().toLocaleString("ar"), label: `قسم: ${rem} (${n.name})`, data: { nodeId: nid, deptName: rem } });
-      addLog(`نقل قسم "${rem}" للسلة.`); saveState(); renderAll();
+
+    function bindCurrentDevice() { curUser().deviceId = DEVICE_ID; save(); renderProfile(); }
+
+    function createUser() {
+      const name = prompt("اسم المستخدم الجديد:"); if (!name) return;
+      const u = { id: "u" + Date.now(), name: name.trim(), rank: 2, pin: "1111", deviceId: "", bioCredId: "" };
+      db.users.push(u); db.currentUserId = u.id; save(); renderAll();
     }
-    function renameNode(id) {
-      const n = state.nodes.find(x => x.id === id); if (!n) return;
-      const v = prompt("الاسم الجديد:", n.name); if (!v || !v.trim()) return;
-      n.name = v.trim(); addLog(`تعديل اسم إلى "${n.name}".`); saveState(); renderAll();
+
+    function addUnit() {
+      const name = document.getElementById("nName").value.trim(); if (!name) return;
+      const parentId = document.getElementById("nParent").value || null;
+      db.units.push({ id: "n" + Date.now(), name, parentId, minControlRank: 5, lat: "", lng: "",
+        flags: { attendance: true, gps: false, cameraDisabled: false, deviceVerify: true, reports: true } });
+      document.getElementById("nName").value = ""; save(); renderAll();
     }
-    function toggleCollapse(id) { const n = state.nodes.find(x => x.id === id); if (n) { n.collapsed = !n.collapsed; saveState(); renderTree(); } }
-    function setAllCollapsed(c) { state.nodes.forEach(n => n.collapsed = c); saveState(); renderTree(); }
-    function safeDeleteNode(id) {
-      const n = state.nodes.find(x => x.id === id); if (!n) return;
-      if (!confirm(`حذف "${n.name}" للسلة مع رفع أبنائه؟`)) return;
-      state.nodes.forEach(x => { if (x.parentId === id) x.parentId = n.parentId; });
-      state.nodes = state.nodes.filter(x => x.id !== id);
-      state.trash.unshift({ kind: "node_bundle", time: new Date().toLocaleString("ar"), label: `وحدة: ${n.name}`, data: [JSON.parse(JSON.stringify(n))] });
-      addLog(`نقل الوحدة "${n.name}" للسلة.`); saveState(); renderAll();
-    }
+
     function deleteCascade(id) {
-      const n = state.nodes.find(x => x.id === id); if (!n) return;
-      const desc = collectDesc(id);
-      if (!confirm(`نقل "${n.name}" مع ${desc.length} فرع تابع إلى السلة؟`)) return;
-      const set = new Set([id, ...desc]);
-      const bundle = state.nodes.filter(x => set.has(x.id)).map(x => JSON.parse(JSON.stringify(x)));
-      state.nodes = state.nodes.filter(x => !set.has(x.id));
-      state.trash.unshift({ kind: "node_bundle", time: new Date().toLocaleString("ar"), label: `فرع كامل: ${n.name} (${bundle.length})`, data: bundle });
-      addLog(`نقل فرع كامل "${n.name}" للسلة.`); saveState(); renderAll();
-    }
-    function loadTemplate(m) {
-      if (!confirm("استبدال الشجرة الحالية؟")) return;
-      if (m === "merchant") {
-        state.nodes = [
-          { id: "m1", name: "المتجر الرئيسي", type: "فرع / محل", parentId: null, collapsed: false, departments: ["الصندوق"], features: defaultFeatures(), geo: defaultGeo() },
-          { id: "m2", name: "العامل الأول", type: "موظف / عامل", parentId: "m1", collapsed: false, departments: [], features: defaultFeatures(), geo: defaultGeo() }
-        ];
-      } else { state.nodes = defaultState().nodes; }
-      saveState(); renderAll();
-    }
-
-    function renderBranch(pid) {
-      const kids = state.nodes.filter(n => (n.parentId || null) === pid);
-      if (!kids.length) return "";
-      const c = state.cols || { showType: true, showSubCount: true, showDepts: true };
-      return kids.map(n => {
-        const desc = collectDesc(n.id), direct = state.nodes.filter(x => x.parentId === n.id), depts = n.departments || [];
-        return `<div class="tree-node">
-          <div class="tree-row">
-            <div class="node-info">
-              ${direct.length ? `<button class="btn-sm" onclick="toggleCollapse('${n.id}')">${n.collapsed ? "+" : "−"}</button>` : `<span style="display:inline-block;width:28px;"></span>`}
-              <strong>${escapeHtml(n.name)}</strong>
-              ${c.showType ? `<span class="badge">${escapeHtml(n.type)}</span>` : ""}
-              ${c.showSubCount && desc.length ? `<span class="badge-sub">${desc.length} فرع</span>` : ""}
-            </div>
-            <div class="row-actions">
-              <button class="btn-sm" onclick="quickAddChild('${n.id}')">+ وحدة</button>
-              <button class="btn-sm" onclick="addDept('${n.id}')">+ قسم</button>
-              <button class="btn-sm" onclick="renameNode('${n.id}')">تعديل</button>
-              <button class="btn-warn" onclick="safeDeleteNode('${n.id}')">حذف آمن</button>
-              <button class="btn-danger" onclick="deleteCascade('${n.id}')">حذف كامل</button>
-            </div>
-          </div>
-          ${c.showDepts && depts.length ? `<div class="dept-list">${depts.map((d,i)=>`<span class="dept-chip">${escapeHtml(d)} <button onclick="delDept('${n.id}',${i})">×</button></span>`).join("")}</div>` : ""}
-          ${direct.length && !n.collapsed ? `<div class="children">${renderBranch(n.id)}</div>` : ""}
-        </div>`;
-      }).join("");
-    }
-    function renderTree() { document.getElementById("treeContainer").innerHTML = renderBranch(null) || `<p class="muted">لا توجد وحدات.</p>`; }
-
-    function addRole() {
-      const name = document.getElementById("newRoleName").value.trim();
-      const controlledBy = document.getElementById("newRoleParent").value.trim() || "الإدارة العليا";
-      if (!name) return alert("اكتب اسم الدور.");
-      state.roles.push({ id: "r"+Date.now(), name, controlledBy, view: true, add: false, edit: false, del: false, restore: false, delegate: false, audit: false });
-      document.getElementById("newRoleName").value = ""; document.getElementById("newRoleParent").value = "";
-      addLog(`إضافة دور "${name}".`); saveState(); renderRoles();
-    }
-    function toggleRole(i, f, v) { state.roles[i][f] = v; saveState(); }
-    function delRole(i) { const [r] = state.roles.splice(i,1); state.trash.unshift({ kind:"role", time:new Date().toLocaleString("ar"), label:`دور: ${r.name}`, data:r }); saveState(); renderAll(); }
-    function renderRoles() {
-      document.getElementById("rolesBody").innerHTML = state.roles.map((r,i)=>`<tr>
-        <td><strong>${escapeHtml(r.name)}</strong></td><td class="muted">${escapeHtml(r.controlledBy)}</td>
-        ${["view","add","edit","del","restore","delegate","audit"].map(f=>`<td><input type="checkbox" ${r[f]?"checked":""} onchange="toggleRole(${i},'${f}',this.checked)"/></td>`).join("")}
-        <td><button class="btn-danger" onclick="delRole(${i})">حذف</button></td></tr>`).join("");
-    }
-
-    function renderFeatures() {
-      const n = state.nodes.find(x => x.id === document.getElementById("featureNodeSelect").value);
-      const w = document.getElementById("featuresList"); if (!n) { w.innerHTML = ""; return; }
-      if (!n.features) n.features = defaultFeatures();
-      w.innerHTML = DEFAULT_FEATURES.map(f=>`<div class="switch-row"><strong>${f.label}</strong><input type="checkbox" ${n.features[f.id]?"checked":""} onchange="toggleFeature('${n.id}','${f.id}',this.checked)"/></div>`).join("");
-    }
-    function toggleFeature(nid, fid, v) { const n = state.nodes.find(x => x.id === nid); if (n) { n.features[fid] = v; saveState(); } }
-
-    function loadGeoForm() {
-      const n = state.nodes.find(x => x.id === document.getElementById("geoNodeSelect").value); if (!n) return;
-      if (!n.geo) n.geo = defaultGeo();
-      document.getElementById("geoLat").value = n.geo.lat || "";
-      document.getElementById("geoLng").value = n.geo.lng || "";
-      document.getElementById("geoRadius").value = n.geo.radius || 100;
-      document.getElementById("geoFlags").innerHTML = [
-        ["requireGPS","إلزام GPS عند الحضور"],["requireBiometric","إلزام البصمة البيومترية"],["restrictCamera","تقييد الكاميرا والتصوير"]
-      ].map(([k,l])=>`<div class="switch-row"><span>${l}</span><input type="checkbox" ${n.geo[k]?"checked":""} onchange="toggleGeo('${n.id}','${k}',this.checked)"/></div>`).join("");
-    }
-    function toggleGeo(nid, k, v) { const n = state.nodes.find(x => x.id === nid); if (n) { n.geo[k] = v; saveState(); } }
-    function saveGeo() {
-      const n = state.nodes.find(x => x.id === document.getElementById("geoNodeSelect").value); if (!n) return;
-      n.geo.lat = document.getElementById("geoLat").value.trim(); n.geo.lng = document.getElementById("geoLng").value.trim();
-      n.geo.radius = Number(document.getElementById("geoRadius").value) || 100;
-      addLog(`حفظ GPS لـ "${n.name}".`); saveState(); alert("تم الحفظ.");
-    }
-    function fillCurrentGPS() {
-      if (!navigator.geolocation) return alert("المتصفح لا يدعم GPS.");
-      navigator.geolocation.getCurrentPosition(p => {
-        document.getElementById("geoLat").value = p.coords.latitude.toFixed(6);
-        document.getElementById("geoLng").value = p.coords.longitude.toFixed(6);
-      }, () => alert("تعذر التقاط الموقع."));
-    }
-
-    function addReport() {
-      const n = state.nodes.find(x => x.id === document.getElementById("repNode").value);
-      const type = document.getElementById("repType").value;
-      const actor = document.getElementById("repActor").value.trim() || "غير محدد";
-      const note = document.getElementById("repNote").value.trim();
-      if (!n || !note) return alert("اختر الوحدة واكتب التفاصيل.");
-      const time = new Date().toLocaleString("ar");
-      const sig = makeSig(`${n.id}|${type}|${actor}|${note}|${time}`);
-      state.reports.unshift({ nodeName: n.name, type, actor, note, time, sig });
-      document.getElementById("repNote").value = ""; addLog(`اعتماد تقرير (${sig}).`); saveState(); renderReports();
-    }
-    function delReport(i) { const [r]=state.reports.splice(i,1); state.trash.unshift({kind:"report",time:new Date().toLocaleString("ar"),label:`تقرير: ${r.type}`,data:r}); saveState(); renderAll(); }
-    function renderReports() {
-      document.getElementById("reportsList").innerHTML = state.reports.length ? state.reports.map((r,i)=>`<div class="item-card"><div class="tree-row"><strong>${escapeHtml(r.type)} — ${escapeHtml(r.nodeName)}</strong><div class="row-actions"><span class="sig">${r.sig}</span><button class="btn-danger" onclick="delReport(${i})">حذف</button></div></div><p>${escapeHtml(r.note)}</p><span class="muted">${escapeHtml(r.actor)} | ${r.time}</span></div>`).join("") : `<p class="muted">لا توجد تقارير.</p>`;
-    }
-
-    function sendMessage() {
-      const t = state.nodes.find(x => x.id === document.getElementById("msgTarget").value);
-      const kind = document.getElementById("msgKind").value;
-      const priority = document.getElementById("msgPriority").value;
-      const text = document.getElementById("msgText").value.trim();
-      if (!t || !text) return alert("أكمل الحقول.");
-      state.messages.unshift({ targetName: t.name, kind, priority, text, time: new Date().toLocaleString("ar") });
-      document.getElementById("msgText").value = ""; saveState(); renderMessages();
-    }
-    function renderMessages() {
-      const f = document.getElementById("msgFilter").value;
-      const list = state.messages.filter(m => f === "الكل" || m.kind === f);
-      document.getElementById("messagesList").innerHTML = list.length ? list.map(m=>`<div class="item-card"><div class="tree-row"><strong>${escapeHtml(m.targetName)} (${escapeHtml(m.kind)})</strong><span class="badge">${escapeHtml(m.priority)}</span></div><p>${escapeHtml(m.text)}</p><span class="muted">${m.time}</span></div>`).join("") : `<p class="muted">لا توجد رسائل مطابقة.</p>`;
-    }
-
-    function addCurrency() {
-      const code = document.getElementById("curCode").value.trim().toUpperCase();
-      const name = document.getElementById("curName").value.trim();
-      const rate = parseFloat(document.getElementById("curRate").value) || 1;
-      const mode = document.getElementById("curMode").value;
-      if (!code || !name) return alert("أدخل رمز واسم العملة.");
-      const ex = state.currencies.find(c => c.code === code);
-      if (ex) { ex.name = name; ex.rate = rate; ex.mode = mode; } else { state.currencies.push({ code, name, rate, mode }); }
-      document.getElementById("curCode").value = ""; document.getElementById("curName").value = ""; document.getElementById("curRate").value = "";
-      saveState(); renderCurrencies();
-    }
-    function delCurrency(i) { state.currencies.splice(i,1); saveState(); renderCurrencies(); }
-    function renderCurrencies() {
-      document.getElementById("currenciesList").innerHTML = state.currencies.map((c,i)=>`<div class="item-card tree-row"><div><strong>${escapeHtml(c.code)} — ${escapeHtml(c.name)}</strong><div class="muted">السعر: ${c.rate} | ${escapeHtml(c.mode)}</div></div><button class="btn-danger" onclick="delCurrency(${i})">حذف</button></div>`).join("");
-    }
-
-    function renderCustomCols() {
-      if (!state.cols) state.cols = { showType: true, showSubCount: true, showDepts: true };
-      document.getElementById("customColsBox").innerHTML = [
-        ["showType","إظهار شارة النوع/الرتبة"],["showSubCount","إظهار عدد الفروع التابعة"],["showDepts","إظهار قائمة الأقسام"]
-      ].map(([k,l])=>`<div class="switch-row"><span>${l}</span><input type="checkbox" ${state.cols[k]?"checked":""} onchange="state.cols['${k}']=this.checked;saveState();renderTree();"/></div>`).join("");
+      const removeIds = new Set();
+      const q = [id];
+      while (q.length) { const c = q.shift(); removeIds.add(c); db.units.forEach(x => { if (x.parentId === c) q.push(x.id); }); }
+      const bundle = db.units.filter(x => removeIds.has(x.id));
+      db.units = db.units.filter(x => !removeIds.has(x.id));
+      db.trash.unshift({ time: new Date().toLocaleString("ar"), bundle });
+      save(); renderAll();
     }
 
     function restoreTrash(i) {
-      const [item] = state.trash.splice(i,1);
-      if (item.kind === "node_bundle") item.data.forEach(n => { if (!state.nodes.some(x => x.id === n.id)) state.nodes.push(n); });
-      else if (item.kind === "department") { const n = state.nodes.find(x => x.id === item.data.nodeId); if (n) n.departments.push(item.data.deptName); }
-      else if (item.kind === "role") state.roles.push(item.data);
-      else if (item.kind === "report") state.reports.unshift(item.data);
-      addLog(`استعادة: ${item.label}`); saveState(); renderAll();
-    }
-    function rmTrash(i) { if (!confirm("حذف نهائي؟")) return; state.trash.splice(i,1); saveState(); renderTrash(); }
-    function emptyTrash() { if (!confirm("إفراغ السلة؟")) return; state.trash = []; saveState(); renderTrash(); }
-    function renderTrash() {
-      document.getElementById("trashList").innerHTML = state.trash.length ? state.trash.map((t,i)=>`<div class="item-card tree-row"><div><strong>${escapeHtml(t.label)}</strong><div class="muted">${t.time}</div></div><div class="row-actions"><button class="btn-ok" onclick="restoreTrash(${i})">استعادة</button><button class="btn-danger" onclick="rmTrash(${i})">حذف نهائي</button></div></div>`).join("") : `<p class="muted">السلة فارغة.</p>`;
+      const [item] = db.trash.splice(i, 1);
+      item.bundle.forEach(u => { if (!db.units.some(x => x.id === u.id)) db.units.push(u); });
+      save(); renderAll();
     }
 
-    function renderAudit() { document.getElementById("auditList").innerHTML = state.audit.length ? state.audit.map(a=>`<div class="item-card"><strong>${escapeHtml(a.text)}</strong><div class="muted">${a.time}</div></div>`).join("") : `<p class="muted">السجل فارغ.</p>`; }
-    function clearAudit() { if (!confirm("مسح السجل؟")) return; state.audit = []; saveState(); renderAudit(); }
+    function renderBranch(pid) {
+      const list = db.units.filter(x => (x.parentId || null) === pid);
+      if (!list.length) return "";
+      return list.map(u => `
+        <div class="node">
+          <div class="row">
+            <div><strong>${esc(u.name)}</strong> <span class="badge">تحكم رتبة ${u.minControlRank}+</span></div>
+            <button class="btn-danger" onclick="deleteCascade('${u.id}')">حذف بالبفروع للسلة</button>
+          </div>
+          <div class="kids">${renderBranch(u.id)}</div>
+        </div>`).join("");
+    }
 
-    function exportJSON() {
+    function canControl(u) { return curUser().rank >= (u.minControlRank || 5); }
+
+    function renderControl() {
+      const sel = document.getElementById("cUnit");
+      const u = db.units.find(x => x.id === sel.value) || db.units[0];
+      if (!u) return;
+      sel.value = u.id;
+      document.getElementById("cRank").value = u.minControlRank || 5;
+      document.getElementById("cLat").value = u.lat || "";
+      document.getElementById("cLng").value = u.lng || "";
+      const allowed = canControl(u);
+      const labels = [
+        ["attendance", "الحضور والانصراف"],
+        ["gps", "إلزام الموقع الجغرافي (GPS)"],
+        ["cameraDisabled", "تعطيل الكاميرا والتصوير (مستقل عن الجهاز)"],
+        ["deviceVerify", "ربط والتحقق من الجهاز"],
+        ["reports", "التقارير التلقائية والتوقيع المختوم"]
+      ];
+      document.getElementById("switchesBox").innerHTML =
+        `<div class="muted" style="margin-top:8px;">${allowed ? "لديك صلاحية التحكم بهذه الوحدة." : "مقفل: التحكم بيد الطبقة الأعلى فقط."}</div>` +
+        labels.map(([k, lbl]) => `
+          <div class="switch">
+            <span>${lbl}</span>
+            <input type="checkbox" ${u.flags[k] ? "checked" : ""} ${allowed ? "" : "disabled"} onchange="toggleFlag('${u.id}','${k}',this.checked)" />
+          </div>`).join("");
+    }
+
+    function toggleFlag(uid, k, v) {
+      const u = db.units.find(x => x.id === uid);
+      if (!u || !canControl(u)) return alert("التحكم بيد الطبقة الأعلى فقط.");
+      u.flags[k] = v; save();
+    }
+
+    function updateUnitRank() {
+      const u = db.units.find(x => x.id === document.getElementById("cUnit").value);
+      if (!u || !canControl(u)) return alert("غير مسموح بتغيير رتبة التحكم.");
+      u.minControlRank = Math.min(5, Math.max(1, Number(document.getElementById("cRank").value) || 5));
+      save(); renderAll();
+    }
+
+    function saveGeo() {
+      const u = db.units.find(x => x.id === document.getElementById("cUnit").value);
+      if (!u || !canControl(u)) return alert("غير مسموح بتعديل GPS.");
+      u.lat = document.getElementById("cLat").value.trim();
+      u.lng = document.getElementById("cLng").value.trim();
+      save(); alert("تم حفظ GPS.");
+    }
+
+    function renderProfile() {
+      const u = curUser();
+      document.getElementById("uName").value = u.name;
+      document.getElementById("uRank").value = u.rank;
+      document.getElementById("uDevice").value = u.deviceId || "غير مربوط (جهازك الحالي: " + DEVICE_ID + ")";
+      document.getElementById("sessionInfo").textContent = `المستخدم: ${u.name} | الرتبة: ${u.rank} | الجهاز: ${DEVICE_ID}`;
+    }
+
+    function exportState() {
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([JSON.stringify(state,null,2)], {type:"application/json"}));
-      a.download = "hierarchical-platform-phase1-complete.json"; a.click();
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: "application/json" }));
+      a.download = "khazna-pro-test.json"; a.click();
     }
-    function importJSON(e) {
-      const f = e.target.files[0]; if (!f) return;
-      const r = new FileReader();
-      r.onload = () => { try { const p = JSON.parse(r.result); if (!Array.isArray(p.nodes)) throw new Error(); state = { ...defaultState(), ...p }; saveState(); renderAll(); } catch { alert("ملف غير صالح."); } };
-      r.readAsText(f);
-    }
-    function resetAll() { if (!confirm("إعادة ضبط؟")) return; state = defaultState(); saveState(); renderAll(); }
 
     function renderAll() {
-      populateSelects(); renderTree(); renderRoles(); renderFeatures(); loadGeoForm();
-      renderReports(); renderMessages(); renderCurrencies(); renderCustomCols(); renderTrash(); renderAudit();
+      renderProfile();
+      const opts = db.units.map(u => `<option value="${u.id}">${esc(u.name)}</option>`).join("");
+      const pSel = document.getElementById("nParent"); const pPrev = pSel.value;
+      pSel.innerHTML = `<option value="">— جذر رئيسي —</option>` + opts; pSel.value = pPrev;
+      const cSel = document.getElementById("cUnit"); const cPrev = cSel.value;
+      cSel.innerHTML = opts; if (cPrev) cSel.value = cPrev;
+      document.getElementById("treeView").innerHTML = renderBranch(null) || `<div class="muted">لا توجد وحدات.</div>`;
+      renderControl();
+      document.getElementById("trashBox").innerHTML = db.trash.length
+        ? db.trash.map((t, i) => `<div class="card row"><div><strong>${esc(t.bundle[0]?.name || "فرع")}</strong> <span class="muted">(${t.bundle.length} وحدة)</span></div><button class="btn-ok" onclick="restoreTrash(${i})">استعادة</button></div>`).join("")
+        : `<div class="muted">السلة فارغة.</div>`;
     }
-    setLang(state.lang || "ar");
-    document.getElementById("langSelect").value = state.lang || "ar";
+
+    lockScreen();
     renderAll();
   </script>
 </body>
