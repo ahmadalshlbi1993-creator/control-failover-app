@@ -1,187 +1,334 @@
-\<\!DOCTYPE html\> \ \ \ \ \ \الخزنة — الإدارة والتحكم والأمان والتحقق البيومتري\ \ :root { \--bg: \#0b1220; \--card: \#121c2e; \--card-2: \#18253c; \--border: \#263654; \--text: \#f1f5f9; \--muted: \#94a3b8; \--primary: \#38bdf8; \--success: \#22c55e; \--warning: \#f59e0b; \--danger: \#ef4444; } \* { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; } body { margin: 0; background: var(--bg); color: var(--text); padding: 12px 12px 40px; line-height: 1.5; } .container { max-width: 960px; margin: 0 auto; } .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 16px; margin-bottom: 14px; } .header-top { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 10px; } .title { font-size: 1.2rem; font-weight: 800; margin: 0; color: \#f8fafc; } .subtitle { font-size: 0.82rem; color: var(--muted); } .status-row { display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; } .status-row::-webkit-scrollbar { display: none; } .chip { font-size: 0.75rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--card-2); color: var(--muted); white-space: nowrap; flex-shrink: 0; } .chip.green { border-color: rgba(34,197,94,.5); color: \#86efac; background: rgba(34,197,94,.12); } .chip.amber { border-color: rgba(245,158,11,.5); color: \#fde68a; background: rgba(245,158,11,.12); } .chip.sky { border-color: rgba(56,189,248,.5); color: \#bae6fd; background: rgba(56,189,248,.12); } .chip.red { border-color: rgba(239,68,68,.55); color: \#fca5a5; background: rgba(239,68,68,.16); } .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; } .tab-btn { border: 1px solid var(--border); background: var(--card); color: var(--muted); padding: 9px 14px; border-radius: 12px; font-weight: 700; cursor: pointer; font-size: 0.86rem; } .tab-btn.active { background: var(--primary); border-color: var(--primary); color: \#04131f; } .panel { display: none; } .panel.active { display: block; } .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; } @media (max-width: 640px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } } label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; } input, select, textarea { width: 100%; background: var(--card-2); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 0.9rem; } button, .btn { border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; font-size: 0.88rem; font-weight: 700; cursor: pointer; color: var(--text); background: var(--card-2); display: inline-flex; align-items: center; justify-content: center; gap: 6px; } .btn-sky { background: \#0ea5e9; border-color: \#38bdf8; color: \#04131f; } .btn-green { background: \#16a34a; border-color: \#22c55e; color: \#fff; } .btn-amber { background: \#d97706; border-color: \#f59e0b; color: \#fff; } .btn-red { background: \#dc2626; border-color: \#ef4444; color: \#fff; } .alert { display: none; border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; font-size: 0.88rem; font-weight: 600; } .alert.ok { display: block; background: rgba(34,197,94,.14); border: 1px solid var(--success); color: \#bbf7d0; } .alert.err { display: block; background: rgba(239,68,68,.14); border: 1px solid var(--danger); color: \#fecaca; } table { width: 100%; border-collapse: collapse; font-size: 0.85rem; } th, td { text-align: right; padding: 9px 8px; border-bottom: 1px solid var(--border); } th { color: var(--muted); font-weight: 700; } .stat-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 14px; padding: 12px; } .stat-val { font-size: 1.4rem; font-weight: 800; color: var(--primary); } .lock-overlay { position: fixed; inset: 0; background: rgba(2,6,23,0.92); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; z-index: 999; padding: 16px; } .lock-overlay.open { display: flex; } .lock-card { width: 100%; max-width: 380px; background: var(--card); border: 1px solid var(--primary); border-radius: 20px; padding: 20px; text-align: center; } .small { font-size: 0.78rem; color: var(--muted); } .row-actions { display: flex; flex-wrap: wrap; gap: 6px; } .bio-step { background: var(--card-2); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; } .bio-step.done { border-color: rgba(34,197,94,.65); background: rgba(34,197,94,.06); } .bio-step-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; } .bio-step-title { font-weight: 800; font-size: 0.95rem; } video\#bioVideo { width: 100%; max-width: 320px; border-radius: 12px; border: 1px solid var(--border); background: \#000; display: block; margin-top: 8px; } canvas\#bioCanvas { display: none; } \ \ \ \
-\
-\
-قفل الأمان — الخزنة\ \
-أدخل رمز PIN لفتح لوحة الإدارة والتحكم\ \
-رمز PIN (الافتراضي: 1234)
- \فتح الجلسة\ \
-\ \ \ \
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الخزنة برو — اختبار المنصة المؤسسية الهرمية</title>
+  <style>
+    :root {
+      --bg: #0b132b; --surface: #131f3d; --surface-2: #1c2d54; --border: #2c4170;
+      --gold: #d4af37; --gold-hover: #e5c358; --text: #f5f7fa; --muted: #a9b6d1;
+      --danger: #c0392b; --warn: #b9770e; --ok: #27ae60; --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; background: var(--bg); color: var(--text); }
+    header { background: var(--surface); border-bottom: 2px solid var(--gold); padding: 14px 18px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; }
+    h1 { margin: 0; font-size: 20px; color: var(--gold); }
+    .muted { color: var(--muted); font-size: 13px; }
+    .wrap { max-width: 1240px; margin: 18px auto; padding: 0 14px 48px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .tab { height: 42px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; font-weight: 600; }
+    .tab.active { background: var(--gold); color: #0b132b; border-color: var(--gold); }
+    .panel { display: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+    .panel.active { display: block; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 5px; }
+    input, select { width: 100%; min-height: 52px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 17px; }
+    button { height: 42px; padding: 0 14px; border-radius: 10px; border: none; cursor: pointer; font-weight: 700; }
+    .btn { background: var(--gold); color: #0b132b; }
+    .btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: var(--danger); color: #fff; height: 34px; font-size: 12px; }
+    .btn-ok { background: var(--ok); color: #fff; height: 34px; font-size: 12px; }
+    .card { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-top: 10px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+    .switch { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; background: var(--surface-2); border-radius: 10px; margin-top: 8px; }
+    .switch input[type="checkbox"] { width: 22px; min-height: 22px; height: 22px; }
+    .node { border-right: 4px solid var(--gold); padding: 10px; margin: 8px 0; background: var(--surface-2); border-radius: 10px; }
+    .kids { margin-right: 18px; border-right: 1px dashed var(--border); padding-right: 10px; }
+    .badge { padding: 2px 8px; border-radius: 999px; font-size: 12px; background: rgba(212,175,55,0.2); color: var(--gold); }
+    .lock { position: fixed; inset: 0; background: rgba(6,11,26,0.96); display: none; align-items: center; justify-content: center; z-index: 99; padding: 16px; }
+    .lock.show { display: flex; }
+    .lock-box { width: 100%; max-width: 380px; background: var(--surface); border: 2px solid var(--gold); border-radius: 16px; padding: 20px; text-align: center; }
+  </style>
+</head>
+<body>
+  <div id="lockScreen" class="lock show">
+    <div class="lock-box">
+      <h2 style="margin:0 0 6px;color:var(--gold);">دخول المستخدم المستقل</h2>
+      <p class="muted">اختر حسابك وأدخل رمز PIN أو استخدم البصمة</p>
+      <select id="loginUser" style="margin-bottom:10px;"></select>
+      <input id="loginPin" type="password" inputmode="numeric" placeholder="رمز PIN" style="text-align:center;margin-bottom:10px;" />
+      <div class="row" style="justify-content:center;">
+        <button class="btn" onclick="loginByPin()">دخول بـ PIN</button>
+        <button class="btn-ghost" onclick="loginByBiometric()">بصمة الجهاز</button>
+      </div>
+      <p id="loginMsg" style="color:#ff8b80;font-size:13px;margin-top:8px;"></p>
+    </div>
+  </div>
 
-\
-\ \
-\
-\ \
-منظومة الخزنة — الإدارة والتحكم والأمان\ \
-نسخة مدمجة بوحدة التحقق البيومتري للمسؤول المختص (index\_khazna.html) — Offline-First • عزل سيادي كامل\ \ \
-\
-قفل الجلسة\ \تصدير نسخة JSON\ \استعادة JSON\ \ \ \ \
-\Offline-First: مفعل\ \التحقق البيومتري: مدمج\ \Supabase: محلي غير مربوط\ \سياسة RLS: مطلوبة سحابياً\ \سجل التدقيق: نشط\ \الدور: المسؤول المختص\ \المناطق الحساسة: 0 نشطة\ \ \ \
-\
-نظرة عامة\ \التحقق البيومتري (واجهة المسؤول)\ \الوحدات والمستخدمون\ \الأمان والوصول (Zero-Trust)\ \مراقبة المناطق الحساسة\ \ربط Supabase المحلي\ \سجل التدقيق (Audit Trail)\ \ \
-\
-\
-\
-الوحدات التنظيمية\\
-0\\ \
-\
-المستخدمون والمخولون\\
-0\\ \
-\
-سجلات التحقق البيومتري\\
-0\\ \
-\
-المناطق الحساسة\\
-0\\ \
-\
-تنبيهات المناطق الحساسة\\
-0\\ \ \
-\
-مبادئ الحوكمة والعزل السيادي\ \
-\فصل تام عن تطبيقات التجارة الخارجية (مثل تاجر برو أو سوق سوريا).\ \جميع مفاتيح الربط السحابي وسجلات التحقق البيومتري المشفرة (AES-GCM) تُحفظ محلياً فقط.\ \كل إجراء إداري أو تحقق بيومتري يُوثّق تلقائياً بطابع زمني في سجل التدقيق غير القابل للمحو.\ \ \ \ \
-\
-\ \
-وحدة التحقق البيومتري متعدد العوامل — واجهة المسؤول المختص\ \
-تسلسل التحقق من 5 خطوات: هوية الشخص ← بصمة الإصبع (WebAuthn) ← بصمة الوجه ← رمز PIN المجزأ (SHA-256 + Salt) ← حفظ مشفر (AES-GCM)\ \ \
-إعادة ضبط الجلسة\ \ \
-\
-\
-1. اختيار أو تسجيل الشخص (واجهة المسؤول المختص)\ \قيد الانتظار\ \ \
-\ \اختيار من المخولين المسجلين\ \
--- اختر أو سجل اسماً جديداً --\\ \ \ \اسم الشخص / المسؤول\ \
-الاسم الكامل
- \ \ \الصفة / المسمى الوظيفي\ \
-مسؤول مختص
- \ \ \
-\
-تأكيد الهوية والمتابعة\ \ \ \
-\
-\
-2. التحقق من بصمة الإصبع (WebAuthn / Passkeys)\ \قيد الانتظار\ \ \
-يستخدم واجهة WebAuthn المحلية للتحقق من البصمة البيومترية للجهاز (يتطلب سياق HTTPS أو localhost لدعم المستشعر).\ \
+  <header>
+    <div>
+      <h1>الخزنة برو — المنصة المؤسسية الهرمية</h1>
+      <div class="muted" id="sessionInfo">وضع الاختبار المحلي</div>
+    </div>
+    <div class="row">
+      <button class="btn-ghost" onclick="lockScreen()">قفل الجلسة</button>
+      <button class="btn-ghost" onclick="exportState()">تصدير JSON</button>
+    </div>
+  </header>
 
-\
-التحقق بالبصمة (WebAuthn)\ \تأكيد يدوي (بيئة محلية بدون HTTPS)\ \ \
-\ \ \
+  <div class="wrap">
+    <div class="tabs">
+      <button class="tab active" onclick="openTab('me', this)">1. حسابي (PIN + بصمة + جهاز)</button>
+      <button class="tab" onclick="openTab('tree', this)">2. الشجرة والأقسام</button>
+      <button class="tab" onclick="openTab('control', this)">3. تحكم الطبقات العليا (GPS والكاميرا)</button>
+      <button class="tab" onclick="openTab('trash', this)">4. السلة والاستعادة</button>
+    </div>
 
-\
-\
-3. التحقق من بصمة الوجه عبر الكاميرا (getUserMedia)\ \قيد الانتظار\ \ \
-\
-تشغيل الكاميرا\ \التقاط وتوليد بصمة الوجه (SHA-256)\ \إيقاف الكاميرا\ \ \
-تحقق وتوليد SHA-256 + Salt\ \ \
-\
-\
-5. حفظ السجل مشفراً بـ AES-GCM وربطه بسجل التدقيق\ \غير مكتمل\ \ \
-يُشفّر السجل محلياً بخوارزمية AES-GCM (256-bit) عبر Web Crypto API ويُضاف مباشرة إلى سجل التدقيق (Audit Trail).\ \
+    <section id="tab-me" class="panel active">
+      <div class="grid">
+        <div><label>اسم المستخدم</label><input id="uName" type="text" /></div>
+        <div><label>الطبقة / الرتبة (1 عامل ← 5 إدارة عليا)</label><input id="uRank" type="number" min="1" max="5" /></div>
+        <div><label>رمز PIN الخاص به</label><input id="uPin" type="password" inputmode="numeric" /></div>
+        <div><label>معرّف الجهاز المربوط</label><input id="uDevice" type="text" readonly /></div>
+      </div>
+      <div class="row" style="margin-top:12px;">
+        <button class="btn" onclick="saveProfile()">حفظ نسختي</button>
+        <button class="btn-ghost" onclick="bindCurrentDevice()">ربط هذا الجهاز</button>
+        <button class="btn-ghost" onclick="enrollBiometric()">تسجيل البصمة البيومترية</button>
+        <button class="btn-ghost" onclick="createUser()">+ إضافة مستخدم جديد</button>
+      </div>
+    </section>
 
-حفظ السجل المشفر وتوثيق العملية\ \ \
-\
-سجلات التحقق البيومتري المشفرة (AES-GCM)\ \ \\\الوقت\\الشخص\\العوامل الموثقة\\معرف التشفير (IV)\\\ \\ \ \ \
-\
-إدارة الوحدات والمستخدمين والصلاحيات\ \
-\ \اسم الوحدة التنظيمية\ \
-مثال: مديرية دمشق
- \ \ \المستوى الإداري\ \
-مثال: مراقب مستقل
- \ \ \الدور (RBAC)\ \
-\ \ \ \
-إضافة مستخدم\ \ \\\المعرف\\الاسم\\الدور\\الوحدة\\\ \\ \ \ \
-\
-إعدادات الأمان (Zero-Trust \\\& PIN)\ \
-\ \رمز PIN الحالي\ \
-\*\*\*\*
- \ \ \رمز PIN الجديد\ \
-4 أرقام على الأقل
- \ \ \
-تحديث رمز القفل\ \
-\
-\
-\
-القفل التلقائي للجلسة\ \
-تأمين الواجهة فوراً عند ترك الجهاز دون مراقبة.\ \
+    <section id="tab-tree" class="panel">
+      <div class="grid">
+        <div><label>اسم الوحدة</label><input id="nName" type="text" placeholder="مثال: مديرية، فرع، محل" /></div>
+        <div><label>تتبع لـ</label><select id="nParent"></select></div>
+      </div>
+      <button class="btn" style="margin-top:10px;" onclick="addUnit()">+ إضافة وحدة</button>
+      <div id="treeView" class="card"></div>
+    </section>
 
-تفعيل القفل الآن\ \ \
-\
-وضع التشغيل المعزول\ \
-يعمل محلياً بالكامل بدون إرسال بيانات لأي خادم خارجي.\ \
+    <section id="tab-control" class="panel">
+      <div class="grid">
+        <div><label>اختر الوحدة للتحكم بميزاتها</label><select id="cUnit" onchange="renderControl()"></select></div>
+        <div><label>الحد الأدنى لرتبة التحكم (الطبقة الأعلى فقط)</label><input id="cRank" type="number" min="1" max="5" onchange="updateUnitRank()" /></div>
+        <div><label>خط العرض (GPS)</label><input id="cLat" type="text" placeholder="33.5138" /></div>
+        <div><label>خط الطول (GPS)</label><input id="cLng" type="text" placeholder="36.2765" /></div>
+      </div>
+      <button class="btn" style="margin-top:10px;" onclick="saveGeo()">حفظ إحداثيات GPS</button>
+      <div id="switchesBox"></div>
+    </section>
 
-تبديل الوضع\ \ \ \ \
-\
-إعدادات ربط Supabase (منفصلة عن سوق سوريا)\ \
-تُحفظ الإعدادات محلياً في المتصفح (\localStorage\) فقط. يُنصح بتفعيل \Row Level Security (RLS)\ وعدم مشاركة مفاتيح الخدمة السرية (Service Role Key).\ \
+    <section id="tab-trash" class="panel">
+      <div id="trashBox"></div>
+    </section>
+  </div>
 
-\ \Supabase Project URL\ \
-https://xxxx.supabase.co
- \ \ \Anon Public Key\ \
-eyJhbGciOi...
- \ \ \
-\
-حفظ محلياً\ \مسح المفاتيح المحلية\ \ \ \
-\
-\
-\
-وحدة مراقبة المناطق الحساسة وصلاحيات الإشراف\ \
-إدارة المناطق الحساسة داخل الخزنة، وتعيين صلاحيات الإشراف والمراجعة (RBAC)، ومتابعة التنبيهات والحوادث الأمنية مع تسجيل تلقائي في سجل التدقيق.\ \ \الحالة: مراقبة فعالة\ \ \
+  <script>
+    const KEY = "khazna_pro_test_v1";
+    const DEVICE_ID = localStorage.getItem("device_fp") || ("DEV-" + Math.random().toString(36).slice(2, 10).toUpperCase());
+    localStorage.setItem("device_fp", DEVICE_ID);
 
-\
-\
-إجمالي المناطق الحساسة\\
-0\\ \
-\
-مناطق بمستوى حرج\\
-0\\ \
-\
-المشرفون المخولون\\
-0\\ \
-\
-تنبيهات مفتوحة\\
-0\\ \ \
-\
-1) إضافة منطقة حساسة جديدة\ \
-\
-\اسم المنطقة الحساسة\ \
-مثال: خزنة المفاتيح السرية
- \
-\
-\التصنيف\ \
-مفاتيح وتشفير\ \
- \حرج\ \مرتفع\ \متوسط\ \ \
-\
-\الوحدة المرتبطة\ \
-مثال: الإدارة العليا
- \
-\ \
-إضافة المنطقة للمراقبة\ \ \
-\
-المناطق الحساسة المسجلة\ \ \ \ \المنطقة\ \التصنيف\ \المستوى\ \الوحدة\ \الحالة\ \إجراءات\ \ \ \\ \ \ \
-\
-2) إدارة صلاحيات الإشراف على المناطق الحساسة\ \
-\
-\اسم المشرف / المسؤول\ \
-اختر أو اكتب الاسم
- \
-\
-\المنطقة الحساسة\ \
- \مراقبة فقط (قراءة)\ \إشراف ومراجعة\ \تحكم كامل وتجميد\ \ \
-\
-\\
-اشتراط التحقق البيومتري\ \ \ \
-منح صلاحية الإشراف\ \ \
-\
-قائمة صلاحيات الإشراف النشطة\ \ \ \ \المشرف\ \المنطقة الحساسة\ \الصلاحية\ \شرط بيومتري\ \تاريخ المنح\ \إجراء\ \ \ \\ \ \ \
-\
-3) تسجيل تنبيه / حادثة في منطقة حساسة\ \
-\
-\المنطقة\ \
- \عالي\ \متوسط\ \منخفض\ \ \
-\
-\وصف التنبيه أو الحادثة\ \
-مثال: محاولة وصول غير مصرح بها خارج أوقات الدوام
- \ \ \
-تسجيل التنبيه الأمني\ \ \
-\
-سجل تنبيهات وحوادث المناطق الحساسة\ \ \ \ \الوقت\ \المنطقة\ \الخطورة\ \الوصف\ \الحالة\ \إجراء\ \ \ \\ \ \ \ \
-\
-\
-سجل التدقيق الزمني (Audit Trail)\ \
-تصدير CSV\ \ \ \\\الوقت\\التصنيف\\الإجراء\\\ \\ \ \ \ \ (function () { const STORAGE\_KEY = "khazna\_standalone\_v2\_state"; const SB\_KEY = "khazna\_standalone\_supabase\_cfg"; const BIO\_KEY\_NAME = "khazna\_bio\_aes\_key\_v1"; const defaultState = { sensitiveZones: \[ { id: "sz-1", name: "خزنة مفاتيح التشفير (AES-GCM)", category: "مفاتيح وتشفير", level: "حرج", unit: "الأمان السيبراني", status: "مراقبة نشطة", createdAt: new Date().toLocaleString("ar-SY") }, { id: "sz-2", name: "سجلات التحقق البيومتري والأدوار", category: "سجلات أمنية", level: "مرتفع", unit: "الإدارة العليا", status: "مراقبة نشطة", createdAt: new Date().toLocaleString("ar-SY") } \], supervisionPermissions: \[ { id: "sp-1", user: "المسؤول المختص", zoneId: "sz-1", zoneName: "خزنة مفاتيح التشفير (AES-GCM)", level: "تحكم كامل وتجميد", requireBio: true, grantedAt: new Date().toLocaleDateString("ar-SY") } \], sensitiveAlerts: \[\], pin: "1234", offlineOnly: true, units: \[ { id: 1, name: "الإدارة المركزية", level: "دولة / مرجعية عليا" }, { id: 2, name: "وزارة المالية", level: "وزارة / هيئة" }, { id: 3, name: "مديرية دمشق", level: "محافظة / مديرية" } \], users: \[ { id: 101, name: "مرجعية النظام", role: "مالك / مرجعية", unitId: 1 }, { id: 102, name: "مراقب مستقل", role: "مراقب مستقل", unitId: 2 } \], bioRecords: \[\], auditLogs: \[ { id: 1, time: new Date().toLocaleString("ar-SY"), category: "system", action: "تهيئة النسخة المدمجة index\_khazna.html مع وحدة التحقق البيومتري للمسؤول المختص" } \] }; function loadState() { try { const raw = localStorage.getItem(STORAGE\_KEY) || localStorage.getItem("khazna\_standalone\_v1\_state"); return raw ? Object.assign({}, defaultState, JSON.parse(raw)) : JSON.parse(JSON.stringify(defaultState)); } catch { return JSON.parse(JSON.stringify(defaultState)); } } let state = loadState(); if (\!Array.isArray(state.bioRecords)) state.bioRecords = \[\]; function saveState() { localStorage.setItem(STORAGE\_KEY, JSON.stringify(state)); } function addAudit(category, action) { state.auditLogs.unshift({ id: Date.now(), time: new Date().toLocaleString("ar-SY"), category, action }); saveState(); renderAll(); } function showAlert(msg, type) { const box = document.getElementById("alertBox"); box.textContent = msg; box.className = "alert " + (type === "err" ? "err" : "ok"); setTimeout(() =\> { box.className = "alert"; }, 4000); } // Web Crypto Helpers function bufToHex(buf) { return Array.from(new Uint8Array(buf)).map(b =\> b.toString(16).padStart(2, "0")).join(""); } function bufToB64(buf) { return btoa(String.fromCharCode(...new Uint8Array(buf))); } async function sha256Hex(str) { const data = new TextEncoder().encode(str); const hash = await crypto.subtle.digest("SHA-256", data); return bufToHex(hash); } async function getOrCreateAesKey() { let rawB64 = localStorage.getItem(BIO\_KEY\_NAME); if (\!rawB64) { const key = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, true, \["encrypt", "decrypt"\]); const raw = await crypto.subtle.exportKey("raw", key); rawB64 = bufToB64(raw); localStorage.setItem(BIO\_KEY\_NAME, rawB64); return key; } const bytes = Uint8Array.from(atob(rawB64), c =\> c.charCodeAt(0)); return crypto.subtle.importKey("raw", bytes, { name: "AES-GCM" }, false, \["encrypt", "decrypt"\]); } async function encryptRecord(obj) { const key = await getOrCreateAesKey(); const iv = crypto.getRandomValues(new Uint8Array(12)); const encoded = new TextEncoder().encode(JSON.stringify(obj)); const cipher = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, encoded); return { iv: bufToHex(iv), cipher: bufToB64(cipher) }; } function renderAll() { document.getElementById("statUnits").textContent = state.units.length; document.getElementById("statUsers").textContent = state.users.length; document.getElementById("statBio").textContent = state.bioRecords.length; const chipMode = document.getElementById("chipMode"); chipMode.textContent = state.offlineOnly ? "Offline-First: مفعل" : "الوضع: هجين (محلي + سحابي)"; chipMode.className = "chip " + (state.offlineOnly ? "green" : "sky"); const sbRaw = localStorage.getItem(SB\_KEY); const sbCfg = sbRaw ? JSON.parse(sbRaw) : null; const chipCloud = document.getElementById("chipCloud"); if (sbCfg && sbCfg.url && sbCfg.anonKey) { chipCloud.textContent = "Supabase: محفوظ محلياً"; chipCloud.className = "chip green"; } else { chipCloud.textContent = "Supabase: محلي غير مربوط"; chipCloud.className = "chip amber"; } document.getElementById("unitsTableBody").innerHTML = state.units.map(u =\> "\\" + u.id + "\\" + u.name + "\\" + u.level + "\\" ).join(""); document.getElementById("userUnitSelect").innerHTML = state.units.map(u =\> "\" + u.name + "\" ).join(""); document.getElementById("bioUserSelect").innerHTML = "\-- اختر أو سجل اسماً جديداً --\" + state.users.map(u =\> "\" + u.name + " (" + u.role + ")\").join(""); document.getElementById("usersTableBody").innerHTML = state.users.map(usr =\> { const unit = state.units.find(x =\> x.id === Number(usr.unitId)); return "\\" + usr.id + "\\" + usr.name + "\\" + usr.role + "\\" + (unit ? unit.name : "-") + "\\"; }).join(""); document.getElementById("bioRecordsTableBody").innerHTML = state.bioRecords.map(r =\> "\\" + r.time + "\\" + r.personName + " (" + r.personRole + ")\\" + r.factors.join(" + ") + "\\" + r.iv.slice(0, 12) + "...\\" ).join(""); document.getElementById("auditTableBody").innerHTML = state.auditLogs.map(a =\> "\\" + a.time + "\\" + a.category + "\\" + a.action + "\\" ).join(""); } // Tabs document.querySelectorAll(".tab-btn").forEach(btn =\> { btn.addEventListener("click", () =\> { document.querySelectorAll(".tab-btn").forEach(b =\> b.classList.remove("active")); document.querySelectorAll(".panel").forEach(p =\> p.classList.remove("active")); btn.classList.add("active"); document.getElementById("tab-" + btn.dataset.tab).classList.add("active"); }); }); // Biometric 5-Step Flow State let bioSession = { personName: "", personRole: "", fpVerified: false, fpMethod: "", faceHash: "", pinHash: "", pinSalt: "" }; let camStream = null; function setBioStepDone(stepNum, done, label) { const el = document.getElementById("bioStep" + stepNum); const st = document.getElementById("bioStatus" + stepNum); el.classList.toggle("done", done); st.className = "chip " + (done ? "green" : "amber"); st.textContent = label || (done ? "مكتمل" : "قيد الانتظار"); } function resetBioFlow() { bioSession = { personName: "", personRole: "", fpVerified: false, fpMethod: "", faceHash: "", pinHash: "", pinSalt: "" }; document.getElementById("bioPersonName").value = ""; document.getElementById("bioPinInput").value = ""; document.getElementById("bioPinHashPreview").value = ""; document.getElementById("bioFpMsg").textContent = ""; document.getElementById("bioFaceMsg").textContent = ""; \[1, 2, 3, 4, 5\].forEach(n =\> setBioStepDone(n, false, n === 5 ? "غير مكتمل" : "قيد الانتظار")); stopCamera(); } function stopCamera() { if (camStream) { camStream.getTracks().forEach(t =\> t.stop()); camStream = null; } const vid = document.getElementById("bioVideo"); if (vid) vid.srcObject = null; } document.getElementById("btnResetBioFlow").addEventListener("click", resetBioFlow); document.getElementById("bioUserSelect").addEventListener("change", (e) =\> { const usr = state.users.find(x =\> x.id === Number(e.target.value)); if (usr) { document.getElementById("bioPersonName").value = usr.name; document.getElementById("bioPersonRole").value = usr.role; } }); // Step 1 document.getElementById("btnBioConfirmIdentity").addEventListener("click", () =\> { const name = document.getElementById("bioPersonName").value.trim(); const role = document.getElementById("bioPersonRole").value.trim() || "مسؤول مختص"; if (\!name) return showAlert("يرجى اختيار أو إدخال اسم الشخص", "err"); bioSession.personName = name; bioSession.personRole = role; setBioStepDone(1, true, "تم التأكيد: " + name); showAlert("تم تأكيد الهوية، انتقل للخطوة 2", "ok"); }); // Step 2: WebAuthn document.getElementById("btnBioFingerprint").addEventListener("click", async () =\> { const msgEl = document.getElementById("bioFpMsg"); try { if (\!window.PublicKeyCredential) { throw new Error("المتصفح لا يدعم WebAuthn في هذا السياق"); } const challenge = crypto.getRandomValues(new Uint8Array(32)); const userId = crypto.getRandomValues(new Uint8Array(16)); await navigator.credentials.create({ publicKey: { challenge, rp: { name: "Khazna Admin Vault" }, user: { id: userId, name: bioSession.personName || "admin", displayName: bioSession.personName || "المسؤول المختص" }, pubKeyCredParams: \[{ alg: -7, type: "public-key" }\], authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" }, timeout: 60000 } }); bioSession.fpVerified = true; bioSession.fpMethod = "WebAuthn"; msgEl.textContent = "تم التحقق من بصمة الإصبع بنجاح عبر WebAuthn."; setBioStepDone(2, true, "WebAuthn موثق"); } catch (err) { msgEl.textContent = "تعذر تشغيل WebAuthn (" + (err.message || "بيئة محلية") + "). يمكنك استخدام التأكيد اليدوي أدناه."; } }); document.getElementById("btnBioFingerprintFallback").addEventListener("click", () =\> { bioSession.fpVerified = true; bioSession.fpMethod = "Manual-Local"; document.getElementById("bioFpMsg").textContent = "تم تسجيل التحقق اليدوي للبيئة المحلية."; setBioStepDone(2, true, "تأكيد يدوي محلي"); }); // Step 3: Camera Face Capture document.getElementById("btnBioStartCam").addEventListener("click", async () =\> { const msgEl = document.getElementById("bioFaceMsg"); try { camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } }); document.getElementById("bioVideo").srcObject = camStream; msgEl.textContent = "الكاميرا جاهزة — اضغط لالتقاط بصمة الوجه."; } catch (err) { msgEl.textContent = "تعذر الوصول إلى الكاميرا: " + err.message; } }); document.getElementById("btnBioStopCam").addEventListener("click", () =\> { stopCamera(); document.getElementById("bioFaceMsg").textContent = "تم إيقاف الكاميرا."; }); document.getElementById("btnBioCaptureFace").addEventListener("click", async () =\> { const vid = document.getElementById("bioVideo"); const canvas = document.getElementById("bioCanvas"); if (\!camStream || \!vid.videoWidth) { return showAlert("يرجى تشغيل الكاميرا أولاً", "err"); } canvas.width = vid.videoWidth; canvas.height = vid.videoHeight; canvas.getContext("2d").drawImage(vid, 0, 0); const dataUrl = canvas.toDataURL("image/jpeg", 0.7); const hash = await sha256Hex(dataUrl); bioSession.faceHash = hash; document.getElementById("bioFaceMsg").textContent = "تم توليد بصمة الوجه (SHA-256): " + hash.slice(0, 16) + "..."; setBioStepDone(3, true, "الوجه موثق"); }); // Step 4: PIN + SHA-256 + Salt document.getElementById("btnBioVerifyPin").addEventListener("click", async () =\> { const pinVal = document.getElementById("bioPinInput").value.trim(); if (pinVal \!== state.pin) { return showAlert("رمز PIN غير صحيح", "err"); } const salt = bufToHex(crypto.getRandomValues(new Uint8Array(16))); const hash = await sha256Hex(salt + ":" + pinVal); bioSession.pinSalt = salt; bioSession.pinHash = hash; document.getElementById("bioPinHashPreview").value = "sha256:" + hash.slice(0, 24) + "..."; setBioStepDone(4, true, "PIN موثق"); showAlert("تم التحقق من رمز PIN وتوليد التجزئة الآمنة", "ok"); }); // Step 5: Encrypt AES-GCM & Save document.getElementById("btnBioSaveEncrypted").addEventListener("click", async () =\> { if (\!bioSession.personName || \!bioSession.pinHash) { return showAlert("يرجى إكمال الخطوة 1 والخطوة 4 على الأقل قبل الحفظ", "err"); } const factors = \["الهوية"\]; if (bioSession.fpVerified) factors.push("البصمة(" + bioSession.fpMethod + ")"); if (bioSession.faceHash) factors.push("الوجه"); factors.push("PIN(SHA-256)"); const payload = { personName: bioSession.personName, personRole: bioSession.personRole, fpMethod: bioSession.fpMethod, faceHash: bioSession.faceHash, pinSalt: bioSession.pinSalt, pinHash: bioSession.pinHash, timestamp: new Date().toISOString() }; try { const encrypted = await encryptRecord(payload); state.bioRecords.unshift({ id: Date.now(), time: new Date().toLocaleString("ar-SY"), personName: bioSession.personName, personRole: bioSession.personRole, factors, iv: encrypted.iv, cipher: encrypted.cipher }); setBioStepDone(5, true, "تم الحفظ المشفر"); addAudit("biometric", "توثيق تحقق بيومتري مشفر (AES-GCM) للشخص: " + bioSession.personName + " — العوامل: " + factors.join(" + ")); showAlert("تم حفظ السجل مشفراً بـ AES-GCM وتوثيقه في سجل التدقيق", "ok"); stopCamera(); } catch (err) { showAlert("تعذر التشفير المحلي: " + err.message, "err"); } }); // Lock / Unlock function lockSession() { document.getElementById("lockOverlay").classList.add("open"); document.getElementById("unlockPinInput").value = ""; document.getElementById("lockErr").textContent = ""; } document.getElementById("btnLockNow").addEventListener("click", lockSession); document.getElementById("btnLockFromSec").addEventListener("click", lockSession); document.getElementById("btnUnlock").addEventListener("click", () =\> { const val = document.getElementById("unlockPinInput").value.trim(); if (val === state.pin) { document.getElementById("lockOverlay").classList.remove("open"); addAudit("security", "فتح جلسة الإدارة بنجاح عبر رمز PIN"); } else { document.getElementById("lockErr").textContent = "رمز PIN غير صحيح"; } }); // Units & Users document.getElementById("btnAddUnit").addEventListener("click", () =\> { const name = document.getElementById("unitName").value.trim(); const level = document.getElementById("unitLevel").value; if (\!name) return showAlert("يرجى إدخال اسم الوحدة", "err"); state.units.push({ id: state.units.length + 1, name, level }); document.getElementById("unitName").value = ""; addAudit("hierarchy", "إضافة وحدة تنظيمية: " + name); showAlert("تمت إضافة الوحدة بنجاح", "ok"); }); document.getElementById("btnAddUser").addEventListener("click", () =\> { const name = document.getElementById("userName").value.trim(); const role = document.getElementById("userRole").value; const unitId = Number(document.getElementById("userUnitSelect").value); if (\!name) return showAlert("يرجى إدخال اسم المستخدم", "err"); state.users.push({ id: 100 + state.users.length + 1, name, role, unitId }); document.getElementById("userName").value = ""; addAudit("rbac", "إضافة مستخدم (" + role + "): " + name); showAlert("تمت إضافة المستخدم بنجاح", "ok"); }); // Security document.getElementById("btnChangePin").addEventListener("click", () =\> { const cur = document.getElementById("currentPin").value.trim(); const nw = document.getElementById("newPin").value.trim(); if (cur \!== state.pin) return showAlert("رمز PIN الحالي غير صحيح", "err"); if (nw.length \< 4) return showAlert("يجب أن يكون الرمز الجديد 4 أرقام على الأقل", "err"); state.pin = nw; document.getElementById("currentPin").value = ""; document.getElementById("newPin").value = ""; addAudit("security", "تم تحديث رمز PIN للأمان"); showAlert("تم تحديث رمز القفل", "ok"); }); document.getElementById("btnToggleOffline").addEventListener("click", () =\> { state.offlineOnly = \!state.offlineOnly; addAudit("security", "تبديل وضع التشغيل إلى: " + (state.offlineOnly ? "Offline-First" : "هجين")); }); // Supabase local config const savedSb = localStorage.getItem(SB\_KEY); if (savedSb) { try { const parsed = JSON.parse(savedSb); document.getElementById("sbUrl").value = parsed.url || ""; document.getElementById("sbAnonKey").value = parsed.anonKey || ""; } catch {} } document.getElementById("btnSaveSb").addEventListener("click", () =\> { const url = document.getElementById("sbUrl").value.trim(); const anonKey = document.getElementById("sbAnonKey").value.trim(); if (\!url || \!anonKey) return showAlert("أدخل رابط المشروع ومفتاح Anon Key", "err"); localStorage.setItem(SB\_KEY, JSON.stringify({ url, anonKey })); addAudit("supabase", "حفظ إعدادات ربط Supabase محلياً في المتصفح"); showAlert("تم حفظ إعدادات Supabase محلياً بأمان", "ok"); }); document.getElementById("btnClearSb").addEventListener("click", () =\> { localStorage.removeItem(SB\_KEY); document.getElementById("sbUrl").value = ""; document.getElementById("sbAnonKey").value = ""; addAudit("supabase", "مسح مفاتيح Supabase من التخزين المحلي"); showAlert("تم مسح الإعدادات المحلية", "ok"); }); // Export / Import JSON document.getElementById("btnExportBackup").addEventListener("click", () =\> { const blob = new Blob(\[JSON.stringify(state, null, 2)\], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "khazna-backup.json"; a.click(); addAudit("backup", "تصدير نسخة احتياطية JSON"); }); document.getElementById("btnImportBackupBtn").addEventListener("click", () =\> { document.getElementById("importBackupFile").click(); }); document.getElementById("importBackupFile").addEventListener("change", (e) =\> { const file = e.target.files\[0\]; if (\!file) return; const reader = new FileReader(); reader.onload = () =\> { try { const data = JSON.parse(reader.result); state = Object.assign({}, defaultState, data); addAudit("backup", "استعادة نسخة احتياطية JSON: " + file.name); showAlert("تمت استعادة النسخة بنجاح", "ok"); } catch { showAlert("ملف JSON غير صالح", "err"); } }; reader.readAsText(file); }); // Export Audit CSV document.getElementById("btnExportAuditCsv").addEventListener("click", () =\> { const rows = \[\["time", "category", "action"\]\].concat( state.auditLogs.map(a =\> \[a.time, a.category, a.action\]) ); const csv = rows.map(r =\> r.map(v =\> '"' + String(v).replace(/"/g, '""') + '"').join(",")).join("\\n"); const blob = new Blob(\["\\uFEFF" + csv\], { type: "text/csv;charset=utf-8;" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "khazna-audit-log.csv"; a.click(); }); function ensureSensitiveCollections() { if (\!Array.isArray(state.sensitiveZones)) state.sensitiveZones = \[\]; if (\!Array.isArray(state.supervisionPermissions)) state.supervisionPermissions = \[\]; if (\!Array.isArray(state.sensitiveAlerts)) state.sensitiveAlerts = \[\]; } function renderSensitiveModule() { ensureSensitiveCollections(); const zones = state.sensitiveZones; const perms = state.supervisionPermissions; const alerts = state.sensitiveAlerts; const openAlerts = alerts.filter(a =\> a.status === "مفتوح").length; const criticalCount = zones.filter(z =\> z.level === "حرج").length; const activeZones = zones.filter(z =\> z.status === "مراقبة نشطة").length; const setText = (id, v) =\> { const el = document.getElementById(id); if (el) el.textContent = String(v); }; setText("szTotal", zones.length); setText("szCritical", criticalCount); setText("szPermCount", perms.length); setText("szOpenAlerts", openAlerts); setText("statSensitive", zones.length); setText("statSensitiveAlerts", openAlerts); setText("chipSensitive", "المناطق الحساسة: " + activeZones + " نشطة"); const badge = document.getElementById("sensitiveBadge"); if (badge) { badge.textContent = openAlerts \> 0 ? ("تنبيهات مفتوحة: " + openAlerts) : "الحالة: مراقبة فعالة"; badge.className = openAlerts \> 0 ? "chip red" : "chip green"; } // Populate user datalist from existing state.users if present const dl = document.getElementById("spUsersList"); if (dl && Array.isArray(state.users)) { dl.innerHTML = state.users.map(u =\> '\\').join(""); } // Populate zone selects \["spZoneSelect", "saZoneSelect"\].forEach(selId =\> { const sel = document.getElementById(selId); if (\!sel) return; const cur = sel.value; sel.innerHTML = zones.length ? zones.map(z =\> '\' + z.name + '\').join("") : '\-- أضف منطقة حساسة أولاً --\'; if (cur && zones.some(z =\> z.id === cur)) sel.value = cur; }); // Render zones table const zTbody = document.getElementById("sensitiveZonesTbody"); if (zTbody) { zTbody.innerHTML = zones.length ? zones.map(z =\> { const levelChip = z.level === "حرج" ? "red" : (z.level === "مرتفع" ? "amber" : "sky"); const statusChip = z.status === "مراقبة نشطة" ? "green" : (z.status === "مجمدة" ? "red" : "amber"); return '\' + (z.status === "مراقبة نشطة" ? "تجميد" : "تفعيل") + '\' + '\حذف\' + '\' + '\'; }).join("") : '\\لا توجد مناطق حساسة مسجلة بعد.\\'; } // Render supervision permissions table const pTbody = document.getElementById("supervisionPermsTbody"); if (pTbody) { pTbody.innerHTML = perms.length ? perms.map(p =\> { const lvlClass = p.level.includes("كامل") ? "red" : (p.level.includes("إشراف") ? "amber" : "sky"); return '\' + '\\' + p.user + '\\' + '\' + p.zoneName + '\' + '\\' + p.level + '\\' + '\' + (p.requireBio ? '\مطلوب\' : '\اختياري\') + '\' + '\' + (p.grantedAt || "") + '\' + '\\سحب الصلاحية\\' + '\'; }).join("") : '\\لا توجد صلاحيات إشراف مضافة بعد.\\'; } // Render alerts table const aTbody = document.getElementById("sensitiveAlertsTbody"); if (aTbody) { aTbody.innerHTML = alerts.length ? alerts.map(a =\> { const sevClass = a.severity === "عالي" ? "red" : (a.severity === "متوسط" ? "amber" : "sky"); const stClass = a.status === "مفتوح" ? "red" : "green"; return '\' + '\' + (a.time || "") + '\' + '\' + a.zoneName + '\' + '\\' + a.severity + '\\' + '\' + a.description + '\' + '\\' + a.status + '\\' + '\' + (a.status === "مفتوح" ? '\إغلاق\' : '\تمت المراجعة\') + '\' + '\'; }).join("") : '\\لا توجد تنبيهات مسجلة حالياً.\\'; } } // Wrap original renderAll so renderSensitiveModule always runs if (typeof renderAll === "function") { const \_origRenderAll = renderAll; renderAll = function () { \_origRenderAll(); renderSensitiveModule(); }; } // Event listeners for Sensitive Zones module document.getElementById("btnAddSensitiveZone")?.addEventListener("click", () =\> { ensureSensitiveCollections(); const name = (document.getElementById("szNameInput")?.value || "").trim(); const category = document.getElementById("szCategoryInput")?.value || "أخرى"; const level = document.getElementById("szLevelInput")?.value || "مرتفع"; const unit = (document.getElementById("szUnitInput")?.value || "").trim() || "غير محدد"; if (\!name) return showAlert("يرجى إدخال اسم المنطقة الحساسة.", "warning"); state.sensitiveZones.unshift({ id: "sz-" + Date.now(), name, category, level, unit, status: "مراقبة نشطة", createdAt: new Date().toLocaleString("ar-SY") }); document.getElementById("szNameInput").value = ""; saveState(); addAudit("المناطق الحساسة", "إضافة منطقة حساسة: " + name + " (" + level + ")"); showAlert("تمت إضافة المنطقة الحساسة للمراقبة.", "success"); }); document.getElementById("btnAddSupervisionPerm")?.addEventListener("click", () =\> { ensureSensitiveCollections(); const user = (document.getElementById("spUserInput")?.value || "").trim(); const zoneId = document.getElementById("spZoneSelect")?.value || ""; const level = document.getElementById("spLevelSelect")?.value || "مراقبة فقط (قراءة)"; const requireBio = \!\!document.getElementById("spRequireBio")?.checked; const zone = state.sensitiveZones.find(z =\> z.id === zoneId); if (\!user || \!zone) return showAlert("يرجى إدخال اسم المشرف واختيار المنطقة الحساسة.", "warning"); state.supervisionPermissions.unshift({ id: "sp-" + Date.now(), user, zoneId: zone.id, zoneName: zone.name, level, requireBio, grantedAt: new Date().toLocaleDateString("ar-SY") }); document.getElementById("spUserInput").value = ""; saveState(); addAudit("صلاحيات الإشراف", "منح صلاحية (" + level + ") للمشرف " + user + " على منطقة " + zone.name); showAlert("تم منح صلاحية الإشراف بنجاح.", "success"); }); document.getElementById("btnAddSensitiveAlert")?.addEventListener("click", () =\> { ensureSensitiveCollections(); const zoneId = document.getElementById("saZoneSelect")?.value || ""; const severity = document.getElementById("saSeveritySelect")?.value || "متوسط"; const description = (document.getElementById("saDescInput")?.value || "").trim(); const zone = state.sensitiveZones.find(z =\> z.id === zoneId); if (\!zone || \!description) return showAlert("يرجى اختيار المنطقة وإدخال وصف التنبيه.", "warning"); state.sensitiveAlerts.unshift({ id: "sa-" + Date.now(), zoneId: zone.id, zoneName: zone.name, severity, description, status: "مفتوح", time: new Date().toLocaleString("ar-SY") }); document.getElementById("saDescInput").value = ""; saveState(); addAudit("تنبيه منطقة حساسة", "\[" + severity + "\] " + zone.name + ": " + description); showAlert("تم تسجيل التنبيه الأمني وإدراجه في سجل التدقيق.", "warning"); }); document.getElementById("sensitiveZonesTbody")?.addEventListener("click", (e) =\> { const t = e.target; if (\!(t instanceof HTMLElement)) return; ensureSensitiveCollections(); const toggleId = t.getAttribute("data-sz-toggle"); const delId = t.getAttribute("data-sz-del"); if (toggleId) { const z = state.sensitiveZones.find(x =\> x.id === toggleId); if (z) { z.status = z.status === "مراقبة نشطة" ? "مجمدة" : "مراقبة نشطة"; saveState(); addAudit("المناطق الحساسة", "تغيير حالة المنطقة " + z.name + " إلى: " + z.status); } } else if (delId) { const z = state.sensitiveZones.find(x =\> x.id === delId); state.sensitiveZones = state.sensitiveZones.filter(x =\> x.id \!== delId); state.supervisionPermissions = state.supervisionPermissions.filter(p =\> p.zoneId \!== delId); saveState(); if (z) addAudit("المناطق الحساسة", "حذف المنطقة الحساسة: " + z.name); } }); document.getElementById("supervisionPermsTbody")?.addEventListener("click", (e) =\> { const t = e.target; if (\!(t instanceof HTMLElement)) return; ensureSensitiveCollections(); const delId = t.getAttribute("data-sp-del"); if (delId) { const p = state.supervisionPermissions.find(x =\> x.id === delId); state.supervisionPermissions = state.supervisionPermissions.filter(x =\> x.id \!== delId); saveState(); if (p) addAudit("صلاحيات الإشراف", "سحب صلاحية " + p.user + " عن منطقة " + p.zoneName); } }); document.getElementById("sensitiveAlertsTbody")?.addEventListener("click", (e) =\> { const t = e.target; if (\!(t instanceof HTMLElement)) return; ensureSensitiveCollections(); const closeId = t.getAttribute("data-sa-close"); if (closeId) { const a = state.sensitiveAlerts.find(x =\> x.id === closeId); if (a) { a.status = "مغلق"; saveState(); addAudit("تنبيه منطقة حساسة", "إغلاق التنبيه في منطقة " + a.zoneName + ": " + a.description); } } }); renderAll(); })(); \ \ \
+    function seed() {
+      return {
+        currentUserId: "u1",
+        users: [
+          { id: "u1", name: "المدير الأعلى", rank: 5, pin: "1234", deviceId: DEVICE_ID, bioCredId: "" },
+          { id: "u2", name: "مشرف فرع", rank: 3, pin: "2222", deviceId: "", bioCredId: "" }
+        ],
+        units: [
+          { id: "n1", name: "الإدارة العامة", parentId: null, minControlRank: 5, lat: "", lng: "",
+            flags: { attendance: true, gps: true, cameraDisabled: false, deviceVerify: true, reports: true } },
+          { id: "n2", name: "الفرع الرئيسي", parentId: "n1", minControlRank: 4, lat: "", lng: "",
+            flags: { attendance: true, gps: true, cameraDisabled: true, deviceVerify: true, reports: true } }
+        ],
+        trash: []
+      };
+    }
+
+    let db = JSON.parse(localStorage.getItem(KEY) || "null") || seed();
+    const save = () => localStorage.setItem(KEY, JSON.stringify(db));
+    const curUser = () => db.users.find(u => u.id === db.currentUserId) || db.users[0];
+    const esc = s => String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+
+    function openTab(id, btn) {
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      document.getElementById("tab-" + id).classList.add("active");
+      btn.classList.add("active");
+      renderAll();
+    }
+
+    function lockScreen() {
+      const sel = document.getElementById("loginUser");
+      sel.innerHTML = db.users.map(u => `<option value="${u.id}">${esc(u.name)} (رتبة ${u.rank})</option>`).join("");
+      sel.value = db.currentUserId;
+      document.getElementById("lockScreen").classList.add("show");
+    }
+
+    function loginByPin() {
+      const uid = document.getElementById("loginUser").value;
+      const pin = document.getElementById("loginPin").value.trim();
+      const u = db.users.find(x => x.id === uid);
+      if (!u || u.pin !== pin) return (document.getElementById("loginMsg").textContent = "رمز PIN غير صحيح");
+      db.currentUserId = u.id; save();
+      document.getElementById("loginPin").value = "";
+      document.getElementById("loginMsg").textContent = "";
+      document.getElementById("lockScreen").classList.remove("show");
+      renderAll();
+    }
+
+    async function enrollBiometric() {
+      if (!window.PublicKeyCredential) return alert("الجهاز لا يدعم WebAuthn للبصمة في هذا المتصفح.");
+      try {
+        const cred = await navigator.credentials.create({
+          publicKey: {
+            challenge: crypto.getRandomValues(new Uint8Array(16)),
+            rp: { name: "Khazna Pro" },
+            user: { id: new TextEncoder().encode(curUser().id), name: curUser().name, displayName: curUser().name },
+            pubKeyCredParams: [{ type: "public-key", alg: -7 }]
+          }
+        });
+        curUser().bioCredId = btoa(String.fromCharCode(...new Uint8Array(cred.rawId)));
+        save(); alert("تم تسجيل البصمة المحلية لهذا الحساب.");
+      } catch { alert("تعذر تسجيل البصمة."); }
+    }
+
+    async function loginByBiometric() {
+      const uid = document.getElementById("loginUser").value;
+      const u = db.users.find(x => x.id === uid);
+      if (!u || !u.bioCredId || !window.PublicKeyCredential) return (document.getElementById("loginMsg").textContent = "لا توجد بصمة مسجلة لهذا الحساب.");
+      try {
+        await navigator.credentials.get({ publicKey: { challenge: crypto.getRandomValues(new Uint8Array(16)), timeout: 40000 } });
+        db.currentUserId = u.id; save();
+        document.getElementById("lockScreen").classList.remove("show");
+        renderAll();
+      } catch { document.getElementById("loginMsg").textContent = "فشل التحقق بالبصمة."; }
+    }
+
+    function saveProfile() {
+      const u = curUser();
+      u.name = document.getElementById("uName").value.trim() || u.name;
+      u.rank = Math.min(5, Math.max(1, Number(document.getElementById("uRank").value) || u.rank));
+      const p = document.getElementById("uPin").value.trim();
+      if (p) u.pin = p;
+      save(); renderAll(); alert("تم حفظ نسختك.");
+    }
+
+    function bindCurrentDevice() { curUser().deviceId = DEVICE_ID; save(); renderProfile(); }
+
+    function createUser() {
+      const name = prompt("اسم المستخدم الجديد:"); if (!name) return;
+      const u = { id: "u" + Date.now(), name: name.trim(), rank: 2, pin: "1111", deviceId: "", bioCredId: "" };
+      db.users.push(u); db.currentUserId = u.id; save(); renderAll();
+    }
+
+    function addUnit() {
+      const name = document.getElementById("nName").value.trim(); if (!name) return;
+      const parentId = document.getElementById("nParent").value || null;
+      db.units.push({ id: "n" + Date.now(), name, parentId, minControlRank: 5, lat: "", lng: "",
+        flags: { attendance: true, gps: false, cameraDisabled: false, deviceVerify: true, reports: true } });
+      document.getElementById("nName").value = ""; save(); renderAll();
+    }
+
+    function deleteCascade(id) {
+      const removeIds = new Set();
+      const q = [id];
+      while (q.length) { const c = q.shift(); removeIds.add(c); db.units.forEach(x => { if (x.parentId === c) q.push(x.id); }); }
+      const bundle = db.units.filter(x => removeIds.has(x.id));
+      db.units = db.units.filter(x => !removeIds.has(x.id));
+      db.trash.unshift({ time: new Date().toLocaleString("ar"), bundle });
+      save(); renderAll();
+    }
+
+    function restoreTrash(i) {
+      const [item] = db.trash.splice(i, 1);
+      item.bundle.forEach(u => { if (!db.units.some(x => x.id === u.id)) db.units.push(u); });
+      save(); renderAll();
+    }
+
+    function renderBranch(pid) {
+      const list = db.units.filter(x => (x.parentId || null) === pid);
+      if (!list.length) return "";
+      return list.map(u => `
+        <div class="node">
+          <div class="row">
+            <div><strong>${esc(u.name)}</strong> <span class="badge">تحكم رتبة ${u.minControlRank}+</span></div>
+            <button class="btn-danger" onclick="deleteCascade('${u.id}')">حذف بالبفروع للسلة</button>
+          </div>
+          <div class="kids">${renderBranch(u.id)}</div>
+        </div>`).join("");
+    }
+
+    function canControl(u) { return curUser().rank >= (u.minControlRank || 5); }
+
+    function renderControl() {
+      const sel = document.getElementById("cUnit");
+      const u = db.units.find(x => x.id === sel.value) || db.units[0];
+      if (!u) return;
+      sel.value = u.id;
+      document.getElementById("cRank").value = u.minControlRank || 5;
+      document.getElementById("cLat").value = u.lat || "";
+      document.getElementById("cLng").value = u.lng || "";
+      const allowed = canControl(u);
+      const labels = [
+        ["attendance", "الحضور والانصراف"],
+        ["gps", "إلزام الموقع الجغرافي (GPS)"],
+        ["cameraDisabled", "تعطيل الكاميرا والتصوير (مستقل عن الجهاز)"],
+        ["deviceVerify", "ربط والتحقق من الجهاز"],
+        ["reports", "التقارير التلقائية والتوقيع المختوم"]
+      ];
+      document.getElementById("switchesBox").innerHTML =
+        `<div class="muted" style="margin-top:8px;">${allowed ? "لديك صلاحية التحكم بهذه الوحدة." : "مقفل: التحكم بيد الطبقة الأعلى فقط."}</div>` +
+        labels.map(([k, lbl]) => `
+          <div class="switch">
+            <span>${lbl}</span>
+            <input type="checkbox" ${u.flags[k] ? "checked" : ""} ${allowed ? "" : "disabled"} onchange="toggleFlag('${u.id}','${k}',this.checked)" />
+          </div>`).join("");
+    }
+
+    function toggleFlag(uid, k, v) {
+      const u = db.units.find(x => x.id === uid);
+      if (!u || !canControl(u)) return alert("التحكم بيد الطبقة الأعلى فقط.");
+      u.flags[k] = v; save();
+    }
+
+    function updateUnitRank() {
+      const u = db.units.find(x => x.id === document.getElementById("cUnit").value);
+      if (!u || !canControl(u)) return alert("غير مسموح بتغيير رتبة التحكم.");
+      u.minControlRank = Math.min(5, Math.max(1, Number(document.getElementById("cRank").value) || 5));
+      save(); renderAll();
+    }
+
+    function saveGeo() {
+      const u = db.units.find(x => x.id === document.getElementById("cUnit").value);
+      if (!u || !canControl(u)) return alert("غير مسموح بتعديل GPS.");
+      u.lat = document.getElementById("cLat").value.trim();
+      u.lng = document.getElementById("cLng").value.trim();
+      save(); alert("تم حفظ GPS.");
+    }
+
+    function renderProfile() {
+      const u = curUser();
+      document.getElementById("uName").value = u.name;
+      document.getElementById("uRank").value = u.rank;
+      document.getElementById("uDevice").value = u.deviceId || "غير مربوط (جهازك الحالي: " + DEVICE_ID + ")";
+      document.getElementById("sessionInfo").textContent = `المستخدم: ${u.name} | الرتبة: ${u.rank} | الجهاز: ${DEVICE_ID}`;
+    }
+
+    function exportState() {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: "application/json" }));
+      a.download = "khazna-pro-test.json"; a.click();
+    }
+
+    function renderAll() {
+      renderProfile();
+      const opts = db.units.map(u => `<option value="${u.id}">${esc(u.name)}</option>`).join("");
+      const pSel = document.getElementById("nParent"); const pPrev = pSel.value;
+      pSel.innerHTML = `<option value="">— جذر رئيسي —</option>` + opts; pSel.value = pPrev;
+      const cSel = document.getElementById("cUnit"); const cPrev = cSel.value;
+      cSel.innerHTML = opts; if (cPrev) cSel.value = cPrev;
+      document.getElementById("treeView").innerHTML = renderBranch(null) || `<div class="muted">لا توجد وحدات.</div>`;
+      renderControl();
+      document.getElementById("trashBox").innerHTML = db.trash.length
+        ? db.trash.map((t, i) => `<div class="card row"><div><strong>${esc(t.bundle[0]?.name || "فرع")}</strong> <span class="muted">(${t.bundle.length} وحدة)</span></div><button class="btn-ok" onclick="restoreTrash(${i})">استعادة</button></div>`).join("")
+        : `<div class="muted">السلة فارغة.</div>`;
+    }
+
+    lockScreen();
+    renderAll();
+  </script>
+</body>
+</html>
